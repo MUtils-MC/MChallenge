@@ -5,6 +5,7 @@ import de.miraculixx.challenge.api.settings.*
 import de.miraculixx.challenge.api.utils.Icon
 import de.miraculixx.mchallenge.modules.mods.misc.areaTimer.AreaTimerMode
 import de.miraculixx.mchallenge.modules.mods.multiplayer.noSameItems.NoSameItemEnum
+import de.miraculixx.mchallenge.modules.mods.randomizer.chunkEnter.ChunkEnterMode
 import de.miraculixx.mchallenge.modules.mods.simple.damager.DamagerType
 import de.miraculixx.mchallenge.modules.mods.worldChanging.border.BorderMode
 import de.miraculixx.mcommons.statics.KHeads
@@ -76,7 +77,8 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
     RHYTHM_CRAFT(setOf(ChallengeTags.HARD, ChallengeTags.BETA), Icon("NOTE_BLOCK")),
     DEATH_HUNT(setOf(ChallengeTags.FUN, ChallengeTags.FORCE), Icon("TOTEM_OF_UNDYING")),
     MLG(setOf(ChallengeTags.HARD), Icon("WATER_BUCKET")),
-    BORDER(setOf(ChallengeTags.MEDIUM, ChallengeTags.FORCE), Icon("IRON_BARS"))
+    BORDER(setOf(ChallengeTags.MEDIUM, ChallengeTags.FORCE), Icon("IRON_BARS")),
+    CHUNK_RANDOMIZER(setOf(ChallengeTags.HARD, ChallengeTags.RANDOMIZER), Icon("SCULK_SENSOR"))
     ;
 
 
@@ -367,6 +369,11 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
                 ),
                 "mode" to ChallengeEnumSetting("CRAFTING_TABLE", BorderMode.ACHIEVEMENT.name, options = BorderMode.entries.map { it.name }),
                 "extra" to ChallengeIntSetting("DIAMOND", 1, max = 100, min = 0, step = 1)
+            )
+
+            CHUNK_RANDOMIZER -> mapOf(
+                "onlyNew" to ChallengeBoolSetting("FILLED_MAP", true),
+                "mode" to ChallengeEnumSetting("CRAFTING_TABLE", ChunkEnterMode.MIXED.name, options = ChunkEnterMode.entries.map { it.name })
             )
         }
     }

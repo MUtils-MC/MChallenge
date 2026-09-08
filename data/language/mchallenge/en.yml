@@ -429,6 +429,9 @@ items:
     BORDER:
       n: "Border"
       l: "A border will be created around you<br>which will grow with depending on your mode.<br>Can you handle the limited space?"
+    CHUNK_RANDOMIZER:
+      n: "Chunk Enter Randomizer"
+      l: "Every chunk you enter triggers a random action!<br>Fight a locked in mob, suffer a chunk bound<br>effect or watch the chunk turn into one block"
   chS:
     FLY:
       power:
@@ -856,6 +859,13 @@ items:
       extra:
         n: "Extra Settings"
         l: "Effect depending on the mode:<br>- TIMED: Minutes between each step<br>- ACHIEVEMENT: None"
+    CHUNK_RANDOMIZER:
+      onlyNew:
+        n: "Only New Chunks"
+        l: "Enabled: Only chunks nobody visited<br>before trigger an action,<br>Disabled: Every chunk switch triggers"
+      mode:
+        n: "Action Mode"
+        l: "What happens on entering a chunk:<br>- MOB: Random glowing mob spawns and a<br>border locks you in until it is dead<br>- EFFECT: A random effect while inside<br>- BLOCK: The whole chunk turns into one block<br>- MIXED: One of the three, picked randomly"
 
 
 tags:

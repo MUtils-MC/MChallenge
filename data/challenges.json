@@ -1,5 +1,19 @@
 [
   {
+    "key": "CHUNK_RANDOMIZER",
+    "version": 134,
+    "block": "sculk_sensor",
+    "tags": [
+      "HARD",
+      "RANDOMIZER"
+    ],
+    "settings": [
+      "onlyNew",
+      "mode"
+    ],
+    "new": true
+  },
+  {
     "key": "BORDER",
     "version": 122,
     "block": "iron_bars",

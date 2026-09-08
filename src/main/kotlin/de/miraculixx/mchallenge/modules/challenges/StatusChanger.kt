@@ -32,6 +32,7 @@ import de.miraculixx.mchallenge.modules.mods.multiplayer.noSameItems.NoSameItem
 import de.miraculixx.mchallenge.modules.mods.multiplayer.rivalCollect.RivalCollect
 import de.miraculixx.mchallenge.modules.mods.multiplayer.tron.Tron
 import de.miraculixx.mchallenge.modules.mods.randomizer.*
+import de.miraculixx.mchallenge.modules.mods.randomizer.chunkEnter.ChunkEnterRandomizer
 import de.miraculixx.mchallenge.modules.mods.randomizer.mobBlocks.MobBlocks
 import de.miraculixx.mchallenge.modules.mods.randomizer.runRandom.RunRandomizer
 import de.miraculixx.mchallenge.modules.mods.randomizer.sneakSpawn.SneakSpawn
@@ -127,6 +128,7 @@ class StatusChanger {
             Challenges.MLG -> MLGChallenge()
             Challenges.STACK_LIMIT -> StackLimit()
             Challenges.BORDER -> BorderChallenge()
+            Challenges.CHUNK_RANDOMIZER -> ChunkEnterRandomizer()
         }
     }
 

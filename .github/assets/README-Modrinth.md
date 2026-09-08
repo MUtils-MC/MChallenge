@@ -32,7 +32,7 @@ All challenges can be combined and played in multiplayer or singleplayer (some r
 You have an idea for a new Challenge?
 We would be happy to hear it in our [discord](https://dc.mutils.net)!
 
-**▪ Current Challenge count** ⇒ ``70``
+**▪ Current Challenge count** ⇒ ``71``
 
 
 
@@ -280,6 +280,18 @@ The world gone crazy and every few seconds the gravity switches between 4 new gr
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+</details><details><summary><b>Chunk Enter Randomizer</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/sculk_sensor.png' width='18'></summary>
+Every chunk you enter triggers a random action! Fight a locked in mob, suffer a chunk bound effect or watch the chunk turn into one block
+
+---
+
+⚙️ **Settings**
+- `Only New Chunks` - Enabled: Only chunks nobody visited before trigger an action, Disabled: Every chunk switch triggers
+- `Action Mode` - What happens on entering a chunk: - MOB: Random glowing mob spawns and a border locks you in until it is dead - EFFECT: A random effect while inside - BLOCK: The whole chunk turns into one block - MIXED: One of the three, picked randomly
+
+🏷️ **Tags**
+- `Hard` - Good for everyone searching a Challenge!
+- `Randomizer` - Parts of Minecraft are randomized and change each play through<br>*Currently requires full access*
 </details><details><summary><b>Border</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/iron_bars.png' width='18'></summary>
 A border will be created around you which will grow with depending on your mode. Can you handle the limited space?
 
