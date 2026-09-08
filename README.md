@@ -33,7 +33,7 @@ All challenges can be combined and played in multiplayer or singleplayer (some r
 You have an idea for a new Challenge?
 We would be happy to hear it in our [discord](https://dc.mutils.net)!
 
-**▪ Current Challenge count** ⇒ ``71``
+**▪ Current Challenge count** ⇒ ``72``
 
 <!-- modrinth_exclude.start -->
 > **Important**<br>
@@ -281,6 +281,19 @@ The world gone crazy and every few seconds the gravity switches between 4 new gr
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+</details><details><summary><b>Partner Items</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/barrel.png' width='18'></summary>
+If one player picks up an item, all others must collect the same item and amount in time. Nobody is allowed to collect anything else until all are done
+
+---
+
+⚙️ **Settings**
+- `Collect Time` - Time all other players have to collect the same item and amount
+- `Block Wrong Items` - Enabled: Picking up a wrong item is cancelled, Disabled: The player dies instead
+
+🏷️ **Tags**
+- `Hard` - Good for everyone searching a Challenge!
+- `Force` - You receive a task and are forced to finish it to proceed
+- `Multiplayer` - Needs 2 or more players. Perfect for a little party!<br>*Currently requires full access*
 </details><details><summary><b>Chunk Enter Randomizer</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/sculk_sensor.png' width='18'></summary>
 Every chunk you enter triggers a random action! Fight a locked in mob, suffer a chunk bound effect or watch the chunk turn into one block
 

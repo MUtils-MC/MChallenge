@@ -96,6 +96,9 @@ event:
     hitOrder: "<red><input-1> was not allowed do damage a mob"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
     mlg: "<red><input-1> failed the MLG!"
+    partnerItems:
+      wrongItem: "<red><input-1> collected a wrong item!"
+      timeout: "<red><input-1> did not collect the item in time!"
   mob_hunt:
     collect: "<green><input-1> found <input-2>!"
     success: "<green>Congratulations! You found all mobs"
@@ -116,6 +119,11 @@ event:
   noSameItem:
     duplicate: "<red><input-2></red> was already collected by <red><input-1></red>!"
     deathTitle: "<red>You are dead"
+  partnerItems:
+    timeLeft: "Time left:"
+    newTask: "<blue><input-1></blue> collected <blue><input-2>x <input-3></blue>! Collect the same amount within <blue><input-4>s</blue>"
+    finished: "<green>You completed the current item! Wait for the others"
+    success: "<green>All players collected the item! Next pickup starts a new task"
   forceHunt:
     height: "On Height"
     item: "Collect Item"
@@ -432,6 +440,9 @@ items:
     CHUNK_RANDOMIZER:
       n: "Chunk Enter Randomizer"
       l: "Every chunk you enter triggers a random action!<br>Fight a locked in mob, suffer a chunk bound<br>effect or watch the chunk turn into one block"
+    PARTNER_ITEMS:
+      n: "Partner Items"
+      l: "If one player picks up an item, all<br>others must collect the same item and<br>amount in time. Nobody is allowed to<br>collect anything else until all are done"
   chS:
     FLY:
       power:
@@ -859,6 +870,13 @@ items:
       extra:
         n: "Extra Settings"
         l: "Effect depending on the mode:<br>- TIMED: Minutes between each step<br>- ACHIEVEMENT: None"
+    PARTNER_ITEMS:
+      time:
+        n: "Collect Time"
+        l: "Time all other players have to<br>collect the same item and amount"
+      prevent:
+        n: "Block Wrong Items"
+        l: "Enabled: Picking up a wrong item<br>is cancelled,<br>Disabled: The player dies instead"
     CHUNK_RANDOMIZER:
       onlyNew:
         n: "Only New Chunks"

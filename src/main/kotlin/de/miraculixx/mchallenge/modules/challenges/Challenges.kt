@@ -78,7 +78,8 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
     DEATH_HUNT(setOf(ChallengeTags.FUN, ChallengeTags.FORCE), Icon("TOTEM_OF_UNDYING")),
     MLG(setOf(ChallengeTags.HARD), Icon("WATER_BUCKET")),
     BORDER(setOf(ChallengeTags.MEDIUM, ChallengeTags.FORCE), Icon("IRON_BARS")),
-    CHUNK_RANDOMIZER(setOf(ChallengeTags.HARD, ChallengeTags.RANDOMIZER), Icon("SCULK_SENSOR"))
+    CHUNK_RANDOMIZER(setOf(ChallengeTags.HARD, ChallengeTags.RANDOMIZER), Icon("SCULK_SENSOR")),
+    PARTNER_ITEMS(setOf(ChallengeTags.HARD, ChallengeTags.FORCE, ChallengeTags.MULTIPLAYER), Icon("BARREL"))
     ;
 
 
@@ -374,6 +375,11 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
             CHUNK_RANDOMIZER -> mapOf(
                 "onlyNew" to ChallengeBoolSetting("FILLED_MAP", true),
                 "mode" to ChallengeEnumSetting("CRAFTING_TABLE", ChunkEnterMode.MIXED.name, options = ChunkEnterMode.entries.map { it.name })
+            )
+
+            PARTNER_ITEMS -> mapOf(
+                "time" to ChallengeIntSetting("CLOCK", 300, "s", max = 1800, min = 30, step = 30),
+                "prevent" to ChallengeBoolSetting("SHIELD", true)
             )
         }
     }
