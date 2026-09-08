@@ -7,7 +7,6 @@ import de.miraculixx.kpaper.event.unregister
 import de.miraculixx.kpaper.extensions.onlinePlayers
 import de.miraculixx.kpaper.extensions.worlds
 import de.miraculixx.mchallenge.utils.fullBlocks
-import net.kyori.adventure.util.TriState
 import org.bukkit.*
 import org.bukkit.event.player.PlayerTeleportEvent
 import org.bukkit.generator.ChunkGenerator
