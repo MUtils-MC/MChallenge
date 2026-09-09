@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.modules.mods.misc.rhythm.entity
 
+import org.bukkit.World
 import org.bukkit.block.Block
 import org.bukkit.block.BlockFace
 import org.bukkit.entity.LivingEntity
@@ -28,8 +29,14 @@ abstract class RLivingEntity(private val entity: LivingEntity) {
         entity.setGravity(true)
     }
 
-    fun checkDead() = entity.isDead
+    val world: World get() = entity.world
 
+    fun checkDead() = entity.isDead || !entity.isValid
+
+    /**
+     * Move one block into [direction], resolving step up/down and falling.
+     * @return true if the entity actually changed its block, false if the step was blocked
+     */
     fun moveDirection(direction: BlockFace, view: Vector2f? = null, freeMode: Boolean = false): Boolean {
         val currentBlock = entity.location.block
         val directionBlock = currentBlock.getRelative(direction)
@@ -69,6 +76,7 @@ abstract class RLivingEntity(private val entity: LivingEntity) {
         // Check for other entities
         val isOccupied = targetLocation.getNearbyLivingEntities(0.1).isNotEmpty()
         val finalLocation = if (isOccupied) currentBlock.centerLocation() else targetLocation
+        val hasMoved = finalLocation.block != currentBlock
         checkFallDamage(finalLocation.block, isFalling)
 
         // Apply facing direction and teleport
@@ -86,7 +94,7 @@ abstract class RLivingEntity(private val entity: LivingEntity) {
                 else -> Unit
             }
         })
-        return isOccupied
+        return hasMoved
     }
 
     private fun calculateHeight(block: Block): Int {

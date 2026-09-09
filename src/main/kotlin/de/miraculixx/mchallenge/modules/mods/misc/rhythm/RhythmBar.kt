@@ -1,6 +1,5 @@
 package de.miraculixx.mchallenge.modules.mods.misc.rhythm
 
-import de.miraculixx.kpaper.runnables.task
 import de.miraculixx.mcommons.text.cError
 import de.miraculixx.mcommons.text.cmp
 import net.kyori.adventure.bossbar.BossBar
@@ -31,14 +30,12 @@ class RhythmBar(private val speed: Int) {
     }
 
     fun press() {
-       isPressed = 2
+        isPressed = 2
     }
 
-    private var spaces = 0
-
-    private val task = task(false, 0, 1) {
-        if (spaces <= 0) spaces = speed else spaces--
-//        onlinePlayers.forEach { p -> p.playSound(p, Sound.BLOCK_NOTE_BLOCK_HAT, 0.5f, (spaces.toFloat() / speed) * 2.0f) }
+    /** Draw the bar for one server tick. Driven by [RhythmClock], so the two never drift apart. */
+    fun render(phase: Int) {
+        val spaces = (speed - phase).coerceIn(0, speed)
 
         val textRight = buildString {
             repeat(spaces) { append(charEmpty) }
