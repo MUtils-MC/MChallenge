@@ -45,9 +45,13 @@ dependencies {
     // MC Libraries
     implementation("de.miraculixx:mc-commons:1.0.1")
     implementation("de.miraculixx:kpaper-light:1.2.2")
-    implementation("dev.jorel:commandapi-paper-shade:11.2.0")
-    implementation("dev.jorel:commandapi-kotlin-paper:11.2.0")
+    implementation("dev.jorel:commandapi-paper-shade:12.1.0")
+    implementation("dev.jorel:commandapi-kotlin-paper:12.1.0")
     implementation("io.github.matyrobbrt:javanbt:0.0.3")
+    // CommandAPI 12.1.0 metadata leaks unpublished internal modules via its "shadowed" variant
+    components.withModule("dev.jorel:commandapi-paper-shade") {
+        withVariant("shadowRuntimeElements") { withDependencies { clear() } }
+    }
 
     // Internal APIs
     implementation("de.miraculixx:mbridge:1.0.0")
