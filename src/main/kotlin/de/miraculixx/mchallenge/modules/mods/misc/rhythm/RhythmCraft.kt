@@ -9,8 +9,9 @@ import de.miraculixx.kpaper.event.unregister
 import de.miraculixx.kpaper.extensions.onlinePlayers
 import de.miraculixx.kpaper.extensions.worlds
 import de.miraculixx.mchallenge.modules.mods.misc.rhythm.entity.ActorRegistry
-import de.miraculixx.mchallenge.modules.mods.misc.rhythm.entity.RMelee
+import de.miraculixx.mchallenge.modules.mods.misc.rhythm.entity.RMob
 import de.miraculixx.mchallenge.modules.mods.misc.rhythm.entity.RPlayer
+import de.miraculixx.mchallenge.modules.mods.misc.rhythm.telegraph.DisplayTelegraph
 import de.miraculixx.mchallenge.modules.mods.misc.rhythm.input.RAction
 import org.bukkit.GameMode
 import org.bukkit.Input
@@ -22,8 +23,10 @@ import org.bukkit.craftbukkit.entity.CraftPlayer
 import org.bukkit.craftbukkit.inventory.CraftItemStack
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
+import org.bukkit.entity.Projectile
 import org.bukkit.event.Cancellable
 import org.bukkit.event.block.BlockBreakEvent
+import org.bukkit.event.block.BlockDamageEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityShootBowEvent
@@ -33,14 +36,16 @@ import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerTeleportEvent
+import org.bukkit.inventory.EquipmentSlot
+import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.CrossbowMeta
-import org.bukkit.util.Vector
 import java.util.*
 
 class RhythmCraft : Challenge {
     private val settings = RhythmSettings()
+    private val context = RhythmContext(settings)
     private val players = mutableMapOf<UUID, RPlayer>()
-    private val actors = ActorRegistry()
+    private val actors = ActorRegistry(context)
     private val bar = RhythmBar(settings.beatPeriod)
     private val clock = RhythmClock(settings, bar::render, ::onBeat)
 
@@ -53,7 +58,10 @@ class RhythmCraft : Challenge {
     private val faces = listOf(BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST)
 
     override fun start(): Boolean {
-        worlds.forEach { world -> world.livingEntities.forEach { actors.register(it) } }
+        worlds.forEach { world ->
+            DisplayTelegraph.sweep(world)
+            world.livingEntities.forEach { actors.register(it) }
+        }
         onlinePlayers.forEach { p ->
             if (p.gameMode == GameMode.CREATIVE || p.gameMode == GameMode.SPECTATOR) return@forEach
             players[p.uniqueId] = RPlayer(p).apply { onSpawn() }
@@ -66,6 +74,7 @@ class RhythmCraft : Challenge {
     override fun stop() {
         clock.stop()
         actors.clear()
+        context.projectiles.clear()
         players.forEach { (_, player) -> player.stop() }
         players.clear()
         onlinePlayers.forEach { p -> bar.hide(p) }
@@ -80,6 +89,7 @@ class RhythmCraft : Challenge {
         onQuit.register()
         onEntityAdd.register()
         onEntityRemove.register()
+        onBlockDamage.register()
         onBlockBreak.register()
         onBlockPlace.register()
         onShoot.register()
@@ -96,6 +106,7 @@ class RhythmCraft : Challenge {
         onQuit.unregister()
         onEntityAdd.unregister()
         onEntityRemove.unregister()
+        onBlockDamage.unregister()
         onBlockBreak.unregister()
         onBlockPlace.unregister()
         onShoot.unregister()
@@ -106,7 +117,8 @@ class RhythmCraft : Challenge {
     private fun onBeat(beat: Long) {
         bar.press()
         players.forEach { (_, player) -> player.resolve(beat) }
-        actors.tickAll()
+        context.projectiles.beatAll()
+        actors.beatAll(beat)
     }
 
     //
@@ -179,16 +191,17 @@ class RhythmCraft : Challenge {
         if (it.action.isLeftClick) return@listen
         val item = it.item ?: return@listen
         val player = it.player
+        if (!players.containsKey(player.uniqueId)) return@listen
         val material = item.type
-        if (!material.isEdible && material != Material.CROSSBOW) return@listen
+        val edible = material.isEdible
+        if (!edible && material != Material.CROSSBOW && material != Material.BOW) return@listen
         if (!gate(it, player, RAction.Interact)) return@listen
 
         when {
-            material.isEdible -> {
-                if (player.foodLevel < 20 || alwaysEdible.contains(material)) {
-                    // Eat current item
-                    (item as CraftItemStack).handle.finishUsingItem((it.player.world as CraftWorld).handle, (player as CraftPlayer).handle)
-                }
+            edible -> {
+                if (player.foodLevel >= 20 && !alwaysEdible.contains(material)) return@listen
+                it.isCancelled = true
+                eat(player, it.hand ?: EquipmentSlot.HAND, item)
             }
 
             material == Material.CROSSBOW -> {
@@ -204,28 +217,65 @@ class RhythmCraft : Challenge {
                     }
                 }
             }
+            // A bow draws the vanilla way. Only the release is on the beat - see onShoot.
         }
+    }
+
+    /**
+     * Finish the food in one go instead of over the vanilla use duration. Bukkit has no call
+     * for "apply this item's consume effects now", so this goes through the item's own finish
+     * handler and hands back whatever it leaves behind - a bowl, a bottle.
+     */
+    private fun eat(player: Player, hand: EquipmentSlot, item: ItemStack) {
+        val stack = (item as? CraftItemStack)?.handle ?: return
+        val remainder = stack.finishUsingItem((player.world as CraftWorld).handle, (player as CraftPlayer).handle)
+        if (remainder === stack) return
+        val leftover = CraftItemStack.asBukkitCopy(remainder)
+        if (leftover.type.isAir) return
+        if (player.inventory.getItem(hand).type.isAir) player.inventory.setItem(hand, leftover)
+        else player.inventory.addItem(leftover).values.forEach { rest -> player.world.dropItem(player.location, rest) }
     }
 
     private val onBlockPlace = listen<BlockPlaceEvent>(register = false) {
         gate(it, it.player, RAction.Interact)
     }
 
-    private val onBlockBreak = listen<BlockBreakEvent>(register = false) {
-        gate(it, it.player, RAction.Interact) // TODO P4: insta break or cancel
+    /**
+     * The dig. A block only comes out on a beat, and only when the held tool would leave
+     * something behind - otherwise the punch is refused outright rather than mined down over
+     * several beats, which is what makes mining a single timed action.
+     */
+    private val onBlockDamage = listen<BlockDamageEvent>(register = false) {
+        val player = it.player
+        val rhythmPlayer = players[player.uniqueId] ?: return@listen
+        val block = it.block
+        val tool = it.itemInHand
+        if (!block.isPreferredTool(tool) && block.getDrops(tool, player).isEmpty()) {
+            it.isCancelled = true
+            player.playSound(player, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.5f, 0.5f)
+            return@listen
+        }
+        if (!gate(it, player, RAction.Interact)) return@listen
+        rhythmPlayer.grantBreak(block)
+        it.instaBreak = true
     }
 
+    /** Only the break [onBlockDamage] authorised this tick gets through. */
+    private val onBlockBreak = listen<BlockBreakEvent>(register = false) {
+        val rhythmPlayer = players[it.player.uniqueId] ?: return@listen
+        if (!rhythmPlayer.consumeBreak(it.block)) it.isCancelled = true
+    }
+
+    /** Mobs fire through [RMob]; a player's bow shot is gated and taken onto the grid instead. */
     private val onShoot = listen<EntityShootBowEvent>(register = false) {
-        val entity = it.entity
-        if (entity !is Player) {
-            // Manage skeleton shooting
-        } else {
-            val projectile = it.projectile
-            val vector = projectile.velocity
-            val force = it.force
-            val proportionalityFactor = 1 / force
-            projectile.velocity = Vector(vector.x * proportionalityFactor, vector.y * proportionalityFactor, vector.z * proportionalityFactor)
+        val shooter = it.entity
+        if (shooter !is Player) {
+            it.isCancelled = true
+            return@listen
         }
+        if (!gate(it, shooter, RAction.Interact)) return@listen
+        val projectile = it.projectile as? Projectile ?: return@listen
+        context.projectiles.adopt(projectile, faces[Math.floorMod(Math.round(shooter.location.yaw / 90f), 4)])
     }
 
     private val onHit = listen<EntityDamageByEntityEvent>(register = false) {
@@ -234,7 +284,7 @@ class RhythmCraft : Challenge {
         if (!gate(it, damager, RAction.Interact)) return@listen
         val entity = it.entity as? LivingEntity ?: return@listen
         val actor = actors[entity.uniqueId]
-        if (actor is RMelee) actor.isStunned = true
+        if (actor is RMob) actor.isStunned = true
     }
 
     //
