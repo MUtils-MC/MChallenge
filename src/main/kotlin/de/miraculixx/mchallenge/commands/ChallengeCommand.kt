@@ -32,17 +32,24 @@ import org.bukkit.Sound
 import java.util.*
 
 class ChallengeCommand {
+    private val challengePermission = "command.challenge"
     private var apiCooldown = false
 
     private val command = commandTree("challenge") {
-        withPermission("command.challenge")
         withAliases("ch")
         playerExecutor { player, _ ->
+            if (!player.hasPermission(challengePermission)) {
+                player.sendMessage(prefix + player.msg("command.noPermission"))
+                return@playerExecutor
+            }
             GUITypes.MAIN_MENU.buildInventory(player, "GLOBAL_MENU", ItemsMenu(player.language()), ActionMenu())
             player.playSound(player, Sound.BLOCK_ENDER_CHEST_OPEN, 0.5f, 1f)
         }
 
+        teamCommand()
+
         literalArgument("addons") {
+            withPermission(challengePermission)
             playerExecutor { player, _ ->
                 if (ChallengeManager.getCustomChallenges().isEmpty()) {
                     player.sendMessage(prefix + player.msg("command.noAddons"))
@@ -60,6 +67,7 @@ class ChallengeCommand {
         }
 
         literalArgument("stop") {
+            withPermission(challengePermission)
             anyExecutor { sender, _ ->
                 val locale = sender.language()
                 if (ChallengeManager.stopChallenges()) {
@@ -70,6 +78,7 @@ class ChallengeCommand {
         }
 
         literalArgument("start") {
+            withPermission(challengePermission)
             anyExecutor { sender, _ ->
                 val locale = sender.language()
                 if (ChallengeManager.status == ChallengeStatus.RUNNING) {
@@ -82,6 +91,7 @@ class ChallengeCommand {
         }
 
         literalArgument("pause") {
+            withPermission(challengePermission)
             anyExecutor { sender, _ ->
                 val locale = sender.language()
                 if (ChallengeManager.pauseChallenges()) {
@@ -92,6 +102,7 @@ class ChallengeCommand {
         }
 
         literalArgument("resume") {
+            withPermission(challengePermission)
             anyExecutor { sender, _ ->
                 val locale = sender.language()
                 if (ChallengeManager.resumeChallenges()) {
@@ -101,7 +112,7 @@ class ChallengeCommand {
             }
         }
 
-        argument(LiteralArgument("login").withPermission("mutils.command.login")) {
+        argument(LiteralArgument("login").withPermission("mutils.command.login").withRequirement { it.hasPermission(challengePermission) }) {
             anyExecutor { sender, _ -> sender.sendMessage(prefix + cmp("Please provide a valid key", cError)) }
             stringArgument("key") {
                 playerExecutor { player, args ->
@@ -148,6 +159,7 @@ class ChallengeCommand {
 
         literalArgument("settings") {
             withPermission("mutils.command.settings")
+            withRequirement { it.hasPermission(challengePermission) }
             literalArgument("debug") {
                 booleanArgument("active") {
                     anyExecutor { sender, args ->

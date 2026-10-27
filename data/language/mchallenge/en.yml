@@ -70,6 +70,23 @@ command:
   notLoggedIn: "Connect your MUtils Account to unlock Premium Features"
   updateRule: "The rule <input-1> was updated to <input-2>"
   noRule: "<red>Please select a valid rule to change!"
+  noPermission: "<red>You do not have permission to use this command!"
+  team:
+    created: "<grey><input-1> created the team <b><input-2></b>"
+    joined: "<grey><input-1> joined the team <b><input-2></b>"
+    left: "<grey><input-1> left the team <b><input-2></b>"
+    kicked: "<grey><input-1> was removed from the team <b><input-2></b>"
+    deleted: "<grey>The team <b><input-1></b> was deleted"
+    color: "<grey>Changed the color of team <b><input-1></b>"
+    listEmpty: "<grey>No teams exist yet. Create one with <blue>/challenge team create"
+    locked: "<red>Teams can not be changed while challenges are running!"
+    invalidName: "<red>Team names may only contain letters, numbers and underscores (max 16 characters)"
+    exists: "<red>A team named <input-1> already exists!"
+    unknown: "<red>The team <input-1> does not exist!"
+    invalidColor: "<red><input-1> is not a valid color!"
+    notInTeam: "<red><input-1> is not in a team!"
+    alreadyMember: "<red>You are already in this team!"
+    noPermission: "<red>You are not allowed to modify this team!"
   registered: "<grey>Challenge Command: <blue>/<input-1></blue>"
 
 

@@ -66,6 +66,23 @@ command:
   notLoggedIn: "Verbinde deinen MUtils Account um alle Premium Funktionen freizuschalten"
   updateRule: "The rule <input-1> was updated to <input-2>"
   noRule: "<red>Please select a valid rule to change!"
+  noPermission: "<red>Du hast keine Berechtigung für diesen Befehl!"
+  team:
+    created: "<grey><input-1> hat das Team <b><input-2></b> erstellt"
+    joined: "<grey><input-1> ist dem Team <b><input-2></b> beigetreten"
+    left: "<grey><input-1> hat das Team <b><input-2></b> verlassen"
+    kicked: "<grey><input-1> wurde aus dem Team <b><input-2></b> entfernt"
+    deleted: "<grey>Das Team <b><input-1></b> wurde gelöscht"
+    color: "<grey>Die Farbe von Team <b><input-1></b> wurde geändert"
+    listEmpty: "<grey>Es gibt noch keine Teams. Erstelle eins mit <blue>/challenge team create"
+    locked: "<red>Teams können nicht geändert werden, während Challenges laufen!"
+    invalidName: "<red>Teamnamen dürfen nur Buchstaben, Zahlen und Unterstriche enthalten (max. 16 Zeichen)"
+    exists: "<red>Ein Team namens <input-1> existiert bereits!"
+    unknown: "<red>Das Team <input-1> existiert nicht!"
+    invalidColor: "<red><input-1> ist keine gültige Farbe!"
+    notInTeam: "<red><input-1> ist in keinem Team!"
+    alreadyMember: "<red>Du bist bereits in diesem Team!"
+    noPermission: "<red>Du darfst dieses Team nicht bearbeiten!"
 #-----------------------------------------#
 #Events                  #
 #Messages that occur on multiple places  #

@@ -16,6 +16,7 @@ import de.miraculixx.mchallenge.modules.global.DeathListener
 import de.miraculixx.mchallenge.modules.global.RuleListener
 import de.miraculixx.mchallenge.modules.packs.ResourcePacks
 import de.miraculixx.mchallenge.modules.spectator.Spectator
+import de.miraculixx.mchallenge.modules.teams.TeamManager
 import de.miraculixx.mchallenge.utils.config.ConfigManager
 import de.miraculixx.mcommons.text.*
 import dev.jorel.commandapi.CommandAPI
@@ -57,6 +58,7 @@ class MChallenge : KPaper() {
             // Run after init & sync
             taskRunLater(1) {
                 RuleListener
+                TeamManager.setup()
                 CoroutineScope(Dispatchers.Default).launch {
                     ResourcePacks.entries // pre load all resource pack data
                 }
@@ -87,6 +89,7 @@ class MChallenge : KPaper() {
         // Load configuration
         prefix = cmp("MChallenge", cHighlight) + _prefixSeparator
         ConfigManager.addConfigurable(ChallengeManager)
+        ConfigManager.addConfigurable(TeamManager)
         val settings = ConfigManager.settings
         debug = settings.debug
 

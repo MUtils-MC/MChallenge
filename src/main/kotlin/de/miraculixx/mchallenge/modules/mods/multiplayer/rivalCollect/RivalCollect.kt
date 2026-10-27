@@ -6,7 +6,6 @@ import de.miraculixx.kpaper.event.register
 import de.miraculixx.kpaper.event.unregister
 import de.miraculixx.kpaper.extensions.broadcast
 import de.miraculixx.kpaper.extensions.bukkit.msg
-import de.miraculixx.kpaper.extensions.bukkit.language
 import de.miraculixx.kpaper.extensions.onlinePlayers
 import de.miraculixx.kpaper.gui.items.skullTexture
 import de.miraculixx.kpaper.items.*
@@ -15,6 +14,7 @@ import de.miraculixx.mchallenge.modules.challenges.challenges
 import de.miraculixx.mchallenge.modules.challenges.getSetting
 import de.miraculixx.mchallenge.modules.challenges.interfaces.CommandChallenge
 import de.miraculixx.mchallenge.modules.spectator.Spectator
+import de.miraculixx.mchallenge.modules.teams.TeamManager
 import de.miraculixx.mchallenge.utils.command
 import de.miraculixx.mchallenge.utils.getItems
 import de.miraculixx.mcommons.extensions.enumOf
@@ -54,8 +54,10 @@ class RivalCollect : Challenge, CommandChallenge {
     private var modes: List<RivalCollectMode>
     private val jokerAmount: Int
 
-    private val progress: MutableMap<UUID, MutableList<CollectProgress>> = mutableMapOf()
-    private val playerData: MutableMap<UUID, RivalPlayerData> = mutableMapOf()
+    // Keyed by TeamManager group (team or solo player)
+    private val progress: MutableMap<String, MutableList<CollectProgress>> = mutableMapOf()
+    private val groupData: MutableMap<String, RivalGroupData> = mutableMapOf()
+    private val enrolled: MutableSet<UUID> = mutableSetOf()
 
     @Suppress("UNCHECKED_CAST")
     override val command = command("rivalscollect") {
@@ -74,13 +76,12 @@ class RivalCollect : Challenge, CommandChallenge {
         }
         literalArgument("score") {
             playerExecutor { player, _ ->
-                player.sendMessage(prefix + player.msg("event.rivalCollect.score", listOf(player.name, getScore(player.uniqueId).toString())))
+                sendScore(player, player.uniqueId)
             }
             entitySelectorArgumentOnePlayer("player") {
                 withPermission("mchallenge.command.rivalscollect.score.other")
                 anyExecutor { sender, args ->
-                    val target = args[0] as Player
-                    sender.sendMessage(prefix + sender.msg("event.rivalCollect.score", listOf(target.name, getScore(target.uniqueId).toString())))
+                    sendScore(sender, (args[0] as Player).uniqueId)
                 }
             }
         }
@@ -122,9 +123,7 @@ class RivalCollect : Challenge, CommandChallenge {
 
     override fun start(): Boolean {
         onlinePlayers.forEach { player ->
-            if (!player.isParticipant()) return@forEach
-            player.announceNext(null)
-            player.inventory.addItem(createJoker(jokerAmount))
+            if (player.isParticipant()) enroll(player)
         }
         registerCommand()
         return true
@@ -133,14 +132,15 @@ class RivalCollect : Challenge, CommandChallenge {
     override fun stop() {
         unregisterCommand()
         progress.clear()
-        playerData.forEach { (p, b) ->
-            val player = Bukkit.getPlayer(p) ?: return@forEach
-            player.hideBossBar(b.bossBar)
+        onlinePlayers.forEach { player ->
+            groupData.values.forEach { player.hideBossBar(it.bossBar) }
+            if (player.uniqueId !in enrolled) return@forEach
             player.inventory.forEach { item ->
                 if (item.isJoker()) player.inventory.removeItem(item)
             }
         }
-        playerData.clear()
+        groupData.clear()
+        enrolled.clear()
     }
 
     override fun register() {
@@ -197,12 +197,8 @@ class RivalCollect : Challenge, CommandChallenge {
 
     private val onJoin = listen<PlayerJoinEvent>(register = false) {
         val player = it.player
-        val data = playerData[player.uniqueId]
-        if (data != null) player.showBossBar(data.bossBar)
-        else if (player.isParticipant()) {
-            player.announceNext(null)
-            player.inventory.addItem(createJoker(jokerAmount))
-        }
+        if (player.uniqueId in enrolled) groupData[TeamManager.groupOf(player.uniqueId)]?.let { data -> player.showBossBar(data.bossBar) }
+        else if (player.isParticipant()) enroll(player)
     }
 
     private val onDeath = listen<PlayerDeathEvent>(register = false) {
@@ -216,9 +212,9 @@ class RivalCollect : Challenge, CommandChallenge {
         val item = player.inventory.itemInMainHand
         if (item.isJoker()) {
             //A Joker has been activated
-            val uuid = player.uniqueId
-            val key = progress[uuid]?.lastOrNull()?.key ?: return@listen
-            when (playerData[uuid]?.currentType) {
+            val group = TeamManager.groupOf(player.uniqueId)
+            val key = progress[group]?.lastOrNull()?.key ?: return@listen
+            when (groupData[group]?.currentType) {
                 RivalCollectMode.ITEMS -> {
                     val newItem = enumOf<Material>(key) ?: Material.STONE
                     player.inventory.addItem(ItemStack(newItem))
@@ -245,18 +241,31 @@ class RivalCollect : Challenge, CommandChallenge {
         }
     }
 
-    private fun getScore(uuid: UUID) = progress[uuid]?.size?.minus(1)?.coerceAtLeast(0) ?: 0
+    private fun getScore(group: String) = progress[group]?.size?.minus(1)?.coerceAtLeast(0) ?: 0
+
+    private fun sendScore(sender: CommandSender, target: UUID) {
+        val group = TeamManager.groupOf(target)
+        sender.sendMessage(prefix + sender.msg("event.rivalCollect.score", listOf(TeamManager.tagOf(group), getScore(group).toString())))
+    }
+
+    private fun enroll(player: Player) {
+        if (enrolled.add(player.uniqueId)) player.inventory.addItem(createJoker(jokerAmount))
+        val group = TeamManager.groupOf(player.uniqueId)
+        val data = groupData[group]
+        if (data != null) player.showBossBar(data.bossBar)
+        else announceNext(group, null, null)
+    }
 
     private fun getLeaderboard(): List<Component> = buildList {
         add(miniMessage.deserialize("<blue><st>          </st>[ Leaderboard ]<st>          "))
-        progress.keys.sortedByDescending { getScore(it) }.forEachIndexed { index, uuid ->
+        progress.keys.sortedByDescending { getScore(it) }.forEachIndexed { index, group ->
             val rank = when (index) {
                 0 -> cmp("①", cError, bold = true)
                 1 -> cmp("②", NamedTextColor.GOLD, bold = true)
                 2 -> cmp("③", NamedTextColor.YELLOW, bold = true)
                 else -> cmp("${index + 1}", NamedTextColor.GRAY)
             }
-            add(rank + cmp(" - ") + cmp("${Bukkit.getOfflinePlayer(uuid).name} (${getScore(uuid)})", NamedTextColor.WHITE))
+            add(rank + cmp(" - ") + miniMessage.deserialize(TeamManager.tagOf(group)) + cmp(" (${getScore(group)})", NamedTextColor.WHITE))
         }
     }
 
@@ -281,36 +290,27 @@ class RivalCollect : Challenge, CommandChallenge {
     private fun Player.isParticipant() = !Spectator.isSpectator(uniqueId) && gameMode != GameMode.SPECTATOR
 
     private fun checkItem(player: Player, material: Material) {
-        val uuid = player.uniqueId
-        val list = progress[uuid] ?: return
-        val current = list.last()
-        if (current.key == material.name) {
-            player.announceNext(material.translationKey())
-        }
+        val group = TeamManager.groupOf(player.uniqueId)
+        val current = progress[group]?.lastOrNull() ?: return
+        if (current.key == material.name) announceNext(group, player, material.translationKey())
     }
 
     private fun checkBiome(player: Player, biome: Biome) {
-        val uuid = player.uniqueId
-        val list = progress[uuid] ?: return
-        val current = list.last()
-        if (current.key == biome.key.key) {
-            player.announceNext(biome.translationKey())
-        }
+        val group = TeamManager.groupOf(player.uniqueId)
+        val current = progress[group]?.lastOrNull() ?: return
+        if (current.key == biome.key.key) announceNext(group, player, biome.translationKey())
     }
 
     private fun checkMob(player: Player, mob: EntityType) {
-        val uuid = player.uniqueId
-        val list = progress[uuid] ?: return
-        val current = list.last()
-        if (current.key == mob.name) {
-            player.announceNext(mob.translationKey())
-        }
+        val group = TeamManager.groupOf(player.uniqueId)
+        val current = progress[group]?.lastOrNull() ?: return
+        if (current.key == mob.name) announceNext(group, player, mob.translationKey())
     }
 
-    private fun Player.announceNext(oldKey: String?) {
+    private fun announceNext(group: String, finder: Player?, oldKey: String?) {
         // Calculate Next Task
         val newMode = modes.random()
-        val progress = this@RivalCollect.progress.getOrPut(uniqueId) { mutableListOf() }
+        val progress = this@RivalCollect.progress.getOrPut(group) { mutableListOf() }
         val data = when (newMode) {
             RivalCollectMode.ITEMS -> {
                 val copy = items.toMutableList()
@@ -335,20 +335,21 @@ class RivalCollect : Challenge, CommandChallenge {
         }
         progress.add(CollectProgress(data.enumKey, newMode))
 
-        val locale = language()
-        playSound(this, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.5f)
-        if (oldKey != null) {
+        if (finder != null && oldKey != null) {
             onlinePlayers.forEach {
-                if (it != player) it.sendMessage(prefix + locale.msg("event.rivalCollect.itemFound", listOf(name, "<lang:$oldKey>")))
+                if (it != finder) it.sendMessage(prefix + it.msg("event.rivalCollect.itemFound", listOf(finder.name, "<lang:$oldKey>")))
             }
         }
-        sendMessage(prefix + locale.msg("event.rivalCollect.newItem", listOf("<lang:${data.translationKey}>")))
 
         // Apply new data
-        val playerData = playerData.getOrPut(uniqueId) { RivalPlayerData(BossBar.bossBar(cmp("Loading...", cError), 1f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS), newMode) }
-        playerData.currentType = newMode
-        playerData.bossBar.name(cmpTranslatableVanilla(data.translationKey, data.color, true))
-        player?.showBossBar(playerData.bossBar)
+        val groupData = groupData.getOrPut(group) { RivalGroupData(BossBar.bossBar(cmp("Loading...", cError), 1f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS), newMode) }
+        groupData.currentType = newMode
+        groupData.bossBar.name(cmpTranslatableVanilla(data.translationKey, data.color, true))
+        TeamManager.membersOf(group).mapNotNull { Bukkit.getPlayer(it) }.forEach { member ->
+            member.playSound(member, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.5f)
+            member.sendMessage(prefix + member.msg("event.rivalCollect.newItem", listOf("<lang:${data.translationKey}>")))
+            member.showBossBar(groupData.bossBar)
+        }
     }
 
     private data class CollectProgress(
@@ -356,7 +357,7 @@ class RivalCollect : Challenge, CommandChallenge {
         val type: RivalCollectMode
     )
 
-    private data class RivalPlayerData(
+    private data class RivalGroupData(
         var bossBar: BossBar,
         var currentType: RivalCollectMode
     )
