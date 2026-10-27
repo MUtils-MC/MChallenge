@@ -11,7 +11,7 @@ import de.miraculixx.mchallenge.modules.global.DeathListener
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
-import org.bukkit.event.entity.EntityDamageByEntityEvent
+import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.persistence.PersistentDataType
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
@@ -44,28 +44,23 @@ class NoDoubleKills : Challenge {
     }
 
 
-    private val onKill = listen<EntityDamageByEntityEvent>(register = false) {
+    private val onKill = listen<EntityDeathEvent>(register = false) {
         val entity = it.entity
-        if (entity !is LivingEntity) return@listen
-        if (it.damager !is Player) return@listen
-        val player = it.damager as Player
-        if ((entity.health - it.finalDamage) <= 0) {
-            //KILL
-            val type = entity.type
-            if (global) {
-                if (lastEntity == type) {
-                    //DOUBLE KILL
-                    doubleKill(entity, player)
-                }
-                lastEntity = type
-            } else {
-                val uuid = player.uniqueId
-                if (lastEntities[uuid] == type) {
-                    //DOUBLE KILL
-                    doubleKill(entity, player)
-                }
-                lastEntities[uuid] = type
+        val player = entity.killer ?: return@listen
+        val type = entity.type
+        if (global) {
+            if (lastEntity == type) {
+                //DOUBLE KILL
+                doubleKill(entity, player)
             }
+            lastEntity = type
+        } else {
+            val uuid = player.uniqueId
+            if (lastEntities[uuid] == type) {
+                //DOUBLE KILL
+                doubleKill(entity, player)
+            }
+            lastEntities[uuid] = type
         }
     }
 

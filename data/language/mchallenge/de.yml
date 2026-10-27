@@ -121,6 +121,7 @@ event:
   rivalCollect:
     itemFound: "<grey><input-1> hat gerade <blue><input-2></blue> gefunden!"
     newItem: "<grey>Deine nächste Aufgabe ist <blue><input-1> zu finden/töten"
+    jokerGiven: "<grey><blue><input-1></blue> Joker an <blue><input-2></blue> Spieler vergeben"
   worldPeace:
     death: "Das Mob <blue><input-1></blue> ist gestorben :("
     alreadyTraded: "Du hast bereits mit mir gehandelt. Danke für das Item :)"

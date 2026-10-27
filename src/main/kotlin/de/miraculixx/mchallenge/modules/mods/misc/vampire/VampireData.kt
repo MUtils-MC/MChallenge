@@ -20,10 +20,8 @@ import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.*
 import org.bukkit.attribute.Attribute
-import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
-import org.bukkit.entity.Projectile
-import org.bukkit.event.entity.EntityDamageByEntityEvent
+import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityRegainHealthEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
 import org.bukkit.inventory.ItemFlag
@@ -65,15 +63,10 @@ class VampireData(private val uuid: UUID) {
     private val bar = BossBar.bossBar(cmp("Wait for server...", cError), 1f, BossBar.Color.RED, BossBar.Overlay.PROGRESS)
     private var cachedPlayer: Player?
 
-    private val killEntity = listen<EntityDamageByEntityEvent>(register = false) {
-        val target = it.entity as? LivingEntity ?: return@listen
-        if (target.health - it.finalDamage > 0) return@listen
-
-        val damager = it.damager
-        val source = if (damager is Projectile) {
-            val shooter = damager.shooter
-            if (shooter is Player && shooter.uniqueId == uuid) shooter else return@listen
-        } else if (damager is Player && damager.uniqueId == uuid) damager else return@listen
+    private val killEntity = listen<EntityDeathEvent>(register = false) {
+        val target = it.entity
+        val source = target.killer ?: return@listen
+        if (source.uniqueId != uuid) return@listen
 
         val rewardedBlood = (target.getAttribute(Attribute.MAX_HEALTH)!!.baseValue * healthToBlood).toInt()
         if (source.isSneaking) {
@@ -138,6 +131,11 @@ class VampireData(private val uuid: UUID) {
         return if (cachedPlayer == null || cachedPlayer?.isOnline == false) {
             Bukkit.getPlayer(uuid)
         } else cachedPlayer
+    }
+
+    fun showBar(player: Player) {
+        cachedPlayer = player
+        player.showBossBar(bar)
     }
 
     fun stop() {

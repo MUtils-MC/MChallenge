@@ -5,6 +5,7 @@ import de.miraculixx.kpaper.event.listen
 import de.miraculixx.kpaper.event.register
 import de.miraculixx.kpaper.event.unregister
 import de.miraculixx.kpaper.extensions.broadcast
+import de.miraculixx.kpaper.extensions.bukkit.msg
 import de.miraculixx.kpaper.extensions.bukkit.language
 import de.miraculixx.kpaper.extensions.onlinePlayers
 import de.miraculixx.kpaper.gui.items.skullTexture
@@ -12,30 +13,39 @@ import de.miraculixx.kpaper.items.*
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.challenges
 import de.miraculixx.mchallenge.modules.challenges.getSetting
+import de.miraculixx.mchallenge.modules.challenges.interfaces.CommandChallenge
 import de.miraculixx.mchallenge.modules.spectator.Spectator
+import de.miraculixx.mchallenge.utils.command
 import de.miraculixx.mchallenge.utils.getItems
 import de.miraculixx.mcommons.extensions.enumOf
 import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mcommons.statics.KColors
 import de.miraculixx.mcommons.text.*
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
+import dev.jorel.commandapi.kotlindsl.integerArgument
+import dev.jorel.commandapi.kotlindsl.literalArgument
+import dev.jorel.commandapi.kotlindsl.playerExecutor
 import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.*
 import org.bukkit.block.Biome
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.EntityType
-import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
-import org.bukkit.event.entity.EntityDamageByEntityEvent
+import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityPickupItemEvent
+import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.player.PlayerInteractEvent
+import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.SkullMeta
 import java.util.*
 
-class RivalCollect : Challenge {
+class RivalCollect : Challenge, CommandChallenge {
     private var items: List<Material>
     private var biomes: List<Biome>
     private var mobs: List<EntityType>
@@ -44,6 +54,23 @@ class RivalCollect : Challenge {
 
     private val progress: MutableMap<UUID, MutableList<CollectProgress>> = mutableMapOf()
     private val playerData: MutableMap<UUID, RivalPlayerData> = mutableMapOf()
+
+    @Suppress("UNCHECKED_CAST")
+    override val command = command("rivalscollect") {
+        withPermission("mchallenge.command.rivalscollect")
+        literalArgument("joker") {
+            integerArgument("amount", 1, 64) {
+                playerExecutor { player, args ->
+                    giveJokers(player, listOf(player), args[0] as Int)
+                }
+                entitySelectorArgumentManyPlayers("players") {
+                    anyExecutor { sender, args ->
+                        giveJokers(sender, args[1] as Collection<Player>, args[0] as Int)
+                    }
+                }
+            }
+        }
+    }
 
     init {
         val settings = challenges.getSetting(Challenges.RIVALS_COLLECT).settings
@@ -74,35 +101,23 @@ class RivalCollect : Challenge {
     }
 
     override fun start(): Boolean {
-        val jokerItem = itemStack(Material.PLAYER_HEAD) {
-            meta<SkullMeta> {
-                name = cmp("Joker", cError, bold = true)
-                customModel = 501
-                amount = jokerAmount
-                skullTexture(
-                    "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTJkZDExZGEwNDI1MmY3NmI2OTM0YmMyNjYxMmY1NGYyNjRmMzBlZWQ3NGRmODk5NDEyMDllMTkxYmViYzBhMiJ9fX0="
-                )
-            }
-        }
-
         onlinePlayers.forEach { player ->
-            if (Spectator.isSpectator(player.uniqueId) || player.gameMode == GameMode.SPECTATOR) return@forEach
+            if (!player.isParticipant()) return@forEach
             player.announceNext(null)
-            player.inventory.addItem(jokerItem)
+            player.inventory.addItem(createJoker(jokerAmount))
         }
-
+        registerCommand()
         return true
     }
 
     override fun stop() {
+        unregisterCommand()
         progress.clear()
         playerData.forEach { (p, b) ->
             val player = Bukkit.getPlayer(p) ?: return@forEach
             player.hideBossBar(b.bossBar)
             player.inventory.forEach { item ->
-                if (item?.type == Material.PLAYER_HEAD && item.itemMeta?.customModel == 501) {
-                    player.inventory.removeItem(item)
-                }
+                if (item.isJoker()) player.inventory.removeItem(item)
             }
         }
         playerData.clear()
@@ -110,6 +125,8 @@ class RivalCollect : Challenge {
 
     override fun register() {
         onJokerClick.register()
+        onJoin.register()
+        onDeath.register()
 
         if (modes.contains(RivalCollectMode.ITEMS)) {
             onCollect.register()
@@ -121,6 +138,8 @@ class RivalCollect : Challenge {
 
     override fun unregister() {
         onJokerClick.unregister()
+        onJoin.unregister()
+        onDeath.unregister()
 
         if (modes.contains(RivalCollectMode.ITEMS)) {
             onCollect.unregister()
@@ -164,19 +183,31 @@ class RivalCollect : Challenge {
         checkBiome(it.player, biome)
     }
 
-    private val onKill = listen<EntityDamageByEntityEvent>(register = false) {
-        val damager = it.damager
-        val entity = it.entity
-        if (entity !is LivingEntity || damager !is Player) return@listen
-        if (entity.health.minus(it.finalDamage) <= 0)
-            checkMob(damager, entity.type)
+    private val onKill = listen<EntityDeathEvent>(register = false) {
+        val killer = it.entity.killer ?: return@listen
+        checkMob(killer, it.entityType)
+    }
+
+    private val onJoin = listen<PlayerJoinEvent>(register = false) {
+        val player = it.player
+        val data = playerData[player.uniqueId]
+        if (data != null) player.showBossBar(data.bossBar)
+        else if (player.isParticipant()) {
+            player.announceNext(null)
+            player.inventory.addItem(createJoker(jokerAmount))
+        }
+    }
+
+    private val onDeath = listen<PlayerDeathEvent>(register = false) {
+        val jokers = it.drops.filter { item -> item.isJoker() }
+        it.drops.removeAll(jokers)
+        it.itemsToKeep.addAll(jokers)
     }
 
     private val onJokerClick = listen<PlayerInteractEvent>(register = false) {
         val player = it.player
         val item = player.inventory.itemInMainHand
-        if (item.type != Material.PLAYER_HEAD) return@listen
-        if (item.itemMeta?.customModel == 501) {
+        if (item.isJoker()) {
             //A Joker has been activated
             val uuid = player.uniqueId
             val key = progress[uuid]?.lastOrNull()?.key ?: return@listen
@@ -206,6 +237,26 @@ class RivalCollect : Challenge {
             it.isCancelled = true
         }
     }
+
+    private fun giveJokers(sender: CommandSender, targets: Collection<Player>, amount: Int) {
+        targets.forEach { it.inventory.addItem(createJoker(amount)) }
+        sender.sendMessage(prefix + sender.msg("event.rivalCollect.jokerGiven", listOf(amount.toString(), targets.size.toString())))
+    }
+
+    private fun createJoker(amount: Int) = itemStack(Material.PLAYER_HEAD) {
+        meta<SkullMeta> {
+            name = cmp("Joker", cError, bold = true)
+            customModel = 501
+            skullTexture(
+                "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTJkZDExZGEwNDI1MmY3NmI2OTM0YmMyNjYxMmY1NGYyNjRmMzBlZWQ3NGRmODk5NDEyMDllMTkxYmViYzBhMiJ9fX0="
+            )
+        }
+        this.amount = amount
+    }
+
+    private fun ItemStack?.isJoker() = this?.type == Material.PLAYER_HEAD && itemMeta?.customModel == 501
+
+    private fun Player.isParticipant() = !Spectator.isSpectator(uniqueId) && gameMode != GameMode.SPECTATOR
 
     private fun checkItem(player: Player, material: Material) {
         val uuid = player.uniqueId

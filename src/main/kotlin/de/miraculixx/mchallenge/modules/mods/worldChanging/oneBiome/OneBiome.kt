@@ -7,6 +7,7 @@ import de.miraculixx.kpaper.event.unregister
 import org.bukkit.Bukkit
 import org.bukkit.World
 import org.bukkit.WorldCreator
+import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerPortalEvent
 
 class OneBiome : Challenge {
@@ -18,12 +19,18 @@ class OneBiome : Challenge {
 
     override fun register() {
         onPortal.register()
+        onJoin.register()
         switcher.paused = false
     }
 
     override fun unregister() {
         onPortal.unregister()
+        onJoin.unregister()
         switcher.paused = true
+    }
+
+    private val onJoin = listen<PlayerJoinEvent>(register = false) {
+        switcher.addPlayer(it.player)
     }
 
     private val onPortal = listen<PlayerPortalEvent>(register = false) {

@@ -9,13 +9,11 @@ import de.miraculixx.mchallenge.modules.spectator.Spectator
 import org.bukkit.GameMode
 import org.bukkit.Material
 import org.bukkit.entity.EntityType
-import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Player
 import org.bukkit.entity.Zombie
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.EntityCombustEvent
-import org.bukkit.event.entity.EntityDamageByEntityEvent
+import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.entity.EntityExplodeEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerSwapHandItemsEvent
@@ -108,15 +106,9 @@ class Checkpoints : Challenge {
         }
     }
 
-    private val onKill = listen<EntityDamageByEntityEvent>(register = false) {
-        val damager = it.damager
-        if (damager !is Player) return@listen
-        val taker = it.entity
-        if (taker !is LivingEntity) return@listen
-        if (actionList[damager.uniqueId] == null) return@listen
-        if (taker.health - it.damage <= 0.0) {
-            actionList[damager.uniqueId]?.addEntity(taker)
-        }
+    private val onKill = listen<EntityDeathEvent>(register = false) {
+        val killer = it.entity.killer ?: return@listen
+        actionList[killer.uniqueId]?.addEntity(it.entity)
     }
 
     private val onChestOpen = listen<PlayerInteractEvent>(register = false) {

@@ -39,13 +39,15 @@ class Vampire : Challenge {
         dataMap.clear()
     }
 
-    private val onJoin = listen<PlayerJoinEvent>(priority = EventPriority.HIGHEST) {
+    private val onJoin = listen<PlayerJoinEvent>(priority = EventPriority.HIGHEST, register = false) {
         val player = it.player
         //if (Spectator.isSpectator(player.uniqueId)) return@listen
-        dataMap.getOrPut(player.uniqueId) { VampireData(player.uniqueId) }.running = true
+        val data = dataMap.getOrPut(player.uniqueId) { VampireData(player.uniqueId) }
+        data.running = true
+        data.showBar(player)
     }
 
-    private val onQuit = listen<PlayerQuitEvent> {
+    private val onQuit = listen<PlayerQuitEvent>(register = false) {
         dataMap[it.player.uniqueId]?.running = false
     }
 }
