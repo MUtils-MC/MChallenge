@@ -23,10 +23,12 @@ import de.miraculixx.mcommons.statics.KColors
 import de.miraculixx.mcommons.text.*
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
+import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.integerArgument
 import dev.jorel.commandapi.kotlindsl.literalArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import net.kyori.adventure.bossbar.BossBar
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.*
@@ -57,8 +59,8 @@ class RivalCollect : Challenge, CommandChallenge {
 
     @Suppress("UNCHECKED_CAST")
     override val command = command("rivalscollect") {
-        withPermission("mchallenge.command.rivalscollect")
         literalArgument("joker") {
+            withPermission("mchallenge.command.rivalscollect.joker")
             integerArgument("amount", 1, 64) {
                 playerExecutor { player, args ->
                     giveJokers(player, listOf(player), args[0] as Int)
@@ -68,6 +70,24 @@ class RivalCollect : Challenge, CommandChallenge {
                         giveJokers(sender, args[1] as Collection<Player>, args[0] as Int)
                     }
                 }
+            }
+        }
+        literalArgument("score") {
+            playerExecutor { player, _ ->
+                player.sendMessage(prefix + player.msg("event.rivalCollect.score", listOf(player.name, getScore(player.uniqueId).toString())))
+            }
+            entitySelectorArgumentOnePlayer("player") {
+                withPermission("mchallenge.command.rivalscollect.score.other")
+                anyExecutor { sender, args ->
+                    val target = args[0] as Player
+                    sender.sendMessage(prefix + sender.msg("event.rivalCollect.score", listOf(target.name, getScore(target.uniqueId).toString())))
+                }
+            }
+        }
+        literalArgument("leaderboard") {
+            withPermission("mchallenge.command.rivalscollect.leaderboard")
+            anyExecutor { sender, _ ->
+                getLeaderboard().forEach { sender.sendMessage(it) }
             }
         }
     }
@@ -150,20 +170,7 @@ class RivalCollect : Challenge, CommandChallenge {
 
         //Announce Stats
         onlinePlayers.forEach { it.playSound(it, Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1f) }
-        broadcast(miniMessage.deserialize("<blue><st>          </st>[ Leaderboard ]<st>          "))
-        val ranking = progress.entries.sortedByDescending { it.value.size }.map { it.key }
-        var counter = 1
-        ranking.forEach {
-            val name = Bukkit.getPlayer(it)?.name
-            val rank = when (counter) {
-                1 -> cmp("①", cError, bold = true)
-                2 -> cmp("②", NamedTextColor.GOLD, bold = true)
-                3 -> cmp("③", NamedTextColor.YELLOW, bold = true)
-                else -> cmp("$counter", NamedTextColor.GRAY)
-            }
-            broadcast(rank + cmp(" - ") + cmp("$name (${progress[it]?.size?.minus(1) ?: 0})", NamedTextColor.WHITE))
-            counter++
-        }
+        getLeaderboard().forEach { broadcast(it) }
     }
 
     private val onCollect = listen<EntityPickupItemEvent>(register = false) {
@@ -235,6 +242,21 @@ class RivalCollect : Challenge, CommandChallenge {
             else item.type = Material.AIR
             player.inventory.setItemInMainHand(item)
             it.isCancelled = true
+        }
+    }
+
+    private fun getScore(uuid: UUID) = progress[uuid]?.size?.minus(1)?.coerceAtLeast(0) ?: 0
+
+    private fun getLeaderboard(): List<Component> = buildList {
+        add(miniMessage.deserialize("<blue><st>          </st>[ Leaderboard ]<st>          "))
+        progress.keys.sortedByDescending { getScore(it) }.forEachIndexed { index, uuid ->
+            val rank = when (index) {
+                0 -> cmp("①", cError, bold = true)
+                1 -> cmp("②", NamedTextColor.GOLD, bold = true)
+                2 -> cmp("③", NamedTextColor.YELLOW, bold = true)
+                else -> cmp("${index + 1}", NamedTextColor.GRAY)
+            }
+            add(rank + cmp(" - ") + cmp("${Bukkit.getOfflinePlayer(uuid).name} (${getScore(uuid)})", NamedTextColor.WHITE))
         }
     }
 

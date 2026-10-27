@@ -122,6 +122,7 @@ event:
     itemFound: "<input-1> just found <blue><input-2></blue>!"
     newItem: "Your next task is to find/kill <input-1>"
     jokerGiven: "Gave <input-1> joker(s) to <input-2> player(s)"
+    score: "<input-1> has completed <input-2> task(s)"
   worldPeace:
     death: "The mob <blue><input-1></blue> died :("
     alreadyTraded: "You already traded with me. Thank you for the item :)"
