@@ -726,7 +726,8 @@
     ],
     "settings": [
       "mode",
-      "joker"
+      "joker",
+      "announce"
     ]
   },
   {

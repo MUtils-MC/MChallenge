@@ -183,7 +183,8 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
                     "KNOWLEDGE_BOOK", mapOf(
                         "items" to ChallengeBoolSetting("CHEST", true), "biomes" to ChallengeBoolSetting("OAK_SAPLING", false), "mobs" to ChallengeBoolSetting("PHANTOM_SPAWN_EGG", false)
                     )
-                ), "joker" to ChallengeIntSetting("ENDER_CHEST", 3, max = 64, min = 0)
+                ), "joker" to ChallengeIntSetting("ENDER_CHEST", 3, max = 64, min = 0),
+                "announce" to ChallengeBoolSetting("BELL", true)
             )
 
             ROCKET -> mapOf("capacity" to ChallengeIntSetting("REDSTONE_TORCH", 5, "s", max = 60, min = 1))

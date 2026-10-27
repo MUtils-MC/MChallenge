@@ -582,6 +582,9 @@ items:
       joker:
         n: "Joker"
         l: "Amount of joker to skip a task"
+      announce:
+        n: "Announcements"
+        l: "Notify all players in chat<br>when someone finds a goal"
     ROCKET:
       capacity:
         n: "Fuel Capacity"

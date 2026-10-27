@@ -53,6 +53,7 @@ class RivalCollect : Challenge, CommandChallenge {
     private var mobs: List<EntityType>
     private var modes: List<RivalCollectMode>
     private val jokerAmount: Int
+    private val announce: Boolean
 
     // Keyed by TeamManager group (team or solo player)
     private val progress: MutableMap<String, MutableList<CollectProgress>> = mutableMapOf()
@@ -119,6 +120,7 @@ class RivalCollect : Challenge, CommandChallenge {
             } ?: emptyList()
         }
         jokerAmount = settings["joker"]?.toInt()?.getValue() ?: 3
+        announce = settings["announce"]?.toBool()?.getValue() ?: true
     }
 
     override fun start(): Boolean {
@@ -335,7 +337,7 @@ class RivalCollect : Challenge, CommandChallenge {
         }
         progress.add(CollectProgress(data.enumKey, newMode))
 
-        if (finder != null && oldKey != null) {
+        if (announce && finder != null && oldKey != null) {
             onlinePlayers.forEach {
                 if (it != finder) it.sendMessage(prefix + it.msg("event.rivalCollect.itemFound", listOf(finder.name, "<lang:$oldKey>")))
             }
