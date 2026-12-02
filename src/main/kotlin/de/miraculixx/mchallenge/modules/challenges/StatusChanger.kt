@@ -3,6 +3,7 @@ package de.miraculixx.mchallenge.modules.challenges
 import de.miraculixx.challenge.api.modules.challenges.Challenge
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
 import de.miraculixx.mchallenge.modules.ChallengeManager
+import de.miraculixx.mchallenge.modules.ChallengeMetrics
 import de.miraculixx.mchallenge.modules.mods.force.forceHunt.ForceHunt
 import de.miraculixx.mchallenge.modules.mods.force.huntDeath.DeathHunt
 import de.miraculixx.mchallenge.modules.mods.force.huntItems.ItemHunt
@@ -147,6 +148,7 @@ class StatusChanger {
         val actives = Challenges.entries.filter { challenges.getSetting(it).active }
         val addons = ChallengeManager.getCustomChallenges().filter { it.value.data.active }.map { ChallengeAddon(it.value.tags, it.key, it.value.challenge) }
         val history = ChallengeManager.historyChallenges
+        val started = ArrayList<String>()
 
         // Internal Challenges
         actives.forEach {
@@ -154,6 +156,7 @@ class StatusChanger {
             if (startChallenge(it.filter, status, instance, it, null)) {
                 success = true
                 activated.add(instance)
+                started.add(it.name)
                 val universal = UniversalChallenge(it, null)
                 history.remove(universal)
                 history.add(0, universal)
@@ -176,6 +179,7 @@ class StatusChanger {
             return null
         }
         registerChallenges(activated)
+        ChallengeMetrics.started(started)
         return activated
     }
 

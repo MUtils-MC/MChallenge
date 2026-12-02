@@ -10,7 +10,8 @@ data class SettingsData(
     var language: @Serializable(with = LocaleSerializer::class) Locale = Locale.ENGLISH,
     val gui: GuiSettings = GuiSettings(),
     var reset: Boolean = false,
-    var resetSeed: String? = null
+    var resetSeed: String? = null,
+    var metrics: Boolean = true
 )
 
 @Serializable

@@ -48,6 +48,7 @@ object ChallengeManager : MChallengeAPI(), Configurable {
     override fun stopChallenges(): Boolean {
         if (status == ChallengeStatus.STOPPED) return false
         statusChanger.stopChallenges(activatedChallenges)
+        ChallengeMetrics.stopped()
         status = ChallengeStatus.STOPPED
         return true
     }
@@ -55,6 +56,7 @@ object ChallengeManager : MChallengeAPI(), Configurable {
     override fun pauseChallenges(): Boolean {
         if (status != ChallengeStatus.RUNNING) return false
         statusChanger.unregisterChallenges(activatedChallenges)
+        ChallengeMetrics.paused()
         status = ChallengeStatus.PAUSED
         return true
     }
@@ -62,6 +64,7 @@ object ChallengeManager : MChallengeAPI(), Configurable {
     override fun resumeChallenges(): Boolean {
         if (status != ChallengeStatus.PAUSED) return false
         statusChanger.registerChallenges(activatedChallenges)
+        ChallengeMetrics.resumed()
         status = ChallengeStatus.RUNNING
         return true
     }

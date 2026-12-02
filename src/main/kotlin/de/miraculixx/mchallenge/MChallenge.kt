@@ -11,6 +11,7 @@ import de.miraculixx.mbridge.data.MUtilsPlatform
 import de.miraculixx.mchallenge.commands.*
 import de.miraculixx.mchallenge.commands.utils.*
 import de.miraculixx.mchallenge.modules.ChallengeManager
+import de.miraculixx.mchallenge.modules.ChallengeMetrics
 import de.miraculixx.mchallenge.modules.challenges.challenges
 import de.miraculixx.mchallenge.modules.global.DeathListener
 import de.miraculixx.mchallenge.modules.global.RuleListener
@@ -90,6 +91,7 @@ class MChallenge : KPaper() {
         prefix = cmp("MChallenge", cHighlight) + _prefixSeparator
         ConfigManager.addConfigurable(ChallengeManager)
         ConfigManager.addConfigurable(TeamManager)
+        ConfigManager.addConfigurable(ChallengeMetrics)
         val settings = ConfigManager.settings
         debug = settings.debug
 
@@ -99,7 +101,8 @@ class MChallenge : KPaper() {
             Spectator.loadData()
 
             // Connect Bridge
-            bridgeAPI = MUtilsBridge(MUtilsPlatform.PAPER, MUtilsModule.CHALLENGES, server.minecraftVersion, server.port, debug)
+            bridgeAPI = MUtilsBridge(MUtilsPlatform.PAPER, MUtilsModule.CHALLENGES, server.minecraftVersion, server.port, debug, pluginMeta.version.toIntOrNull() ?: 0)
+            ChallengeMetrics.start()
 //            val version = bridgeAPI.versionCheck(description.version.toIntOrNull() ?: 0, File("plugins/update"))
             //bridgeAPI.modrinthUpdate(File("plugins/update"))
             // TODO Prompt with click to update
