@@ -1,0 +1,327 @@
+# MChallenge on Fabric: plan
+
+## Short version
+
+- We build a Fabric mod that runs on both server and client. It will replace the Paper plugin later.
+- It starts with 61 of the 62 challenges. Rhythm Craft is a TODO.
+- Estimated work: **about 114 days** for one person. The Timer adds 8–11 at the end. These are rough guesses, not measurements.
+- Paper and Fabric get separate challenge code. Paper will probably be retired, so sharing would not pay off.
+
+## Why
+
+A Paper plugin can only change the server. That forces workarounds:
+- Hiding blocks needs a generated resource pack.
+- Ghost replaces real blocks with scaffolding, for every player.
+
+A mod on both sides can do these things properly. Every challenge must work at least as well as today, and
+multiplayer must keep working.
+
+## Decisions
+
+| Topic | Decision |
+|---|---|
+| Players without the mod | Each challenge decides: mod *not needed*, *optional* or *required* |
+| Repo | One repo, separate `paper` and `fabric` folders |
+| Premium | The host's account counts. Guests need nothing |
+| Login | Through the Minecraft account, verified by the API |
+| Custom worlds | Built ourselves, no extra library |
+| Anti-cheat | None. It is mostly played among friends |
+| MBridge, Challenge-API | Move into this repo |
+| Rhythm Craft | TODO, not part of this plan |
+| Timer | Moves into this repo, as the last step before release (section 7) |
+
+## 1. What exists today
+
+| | |
+|---|---|
+| Challenges | 62, of which 19 are free. (`CLAUDE.md` says ~69) |
+| Code | About 18,300 lines. 12,700 of them are challenges |
+| Tied to Paper | 115 of 131 challenge files |
+| Event listeners | 269, for 56 kinds of events. 13 kinds make up 64% |
+| Create their own world | 5 challenges |
+| Use a resource pack | 5 challenges |
+
+| Part | What happens to it |
+|---|---|
+| Texts, setting definitions, config format | Reuse |
+| MBridge, Challenge-API, Timer-API, MC-Commons | Reuse. They contain no Paper code |
+| `ChallengeManager`, `StatusChanger`, `TeamManager` | Reuse with small changes |
+| Commands and menus | Rewrite |
+| Challenges | Rewrite, same rules |
+| Competition, invsee, hide, backpack, position | Rewrite, after the challenges |
+| Spectator | Drop. It is never switched on today |
+
+## 2. Repo layout
+
+```
+buildSrc/                     build scripts, based on Veinminer
+data/                         texts, used by both versions
+libs/mbridge/                 login code
+libs/challenge-api/           same Maven name, so addons keep working
+challenge/common/             code without any Paper or Minecraft parts
+challenge/paper/              today's code, moved
+challenge/fabric/             the new mod
+fabric-core/                  shared Fabric tools: packets, HUD, events, worlds
+timer/                        later
+```
+
+- `common` holds the challenge list, settings, config and team data.
+- MC-Commons is used on both sides. KPaper-light stays Paper only, because it is built on Paper.
+- Rhythm Craft stays in the shared list, but Fabric hides it.
+
+**Careful when moving Paper**
+- `craftReadme` uses paths that depend on the folder.
+- `shadowJar` only packs the groups `de.miraculixx` and `dev.jorel`.
+- MBridge is built with Ktor 2.3.9 but runs with 3.4.3. Update it.
+
+## 3. The Fabric base
+
+**One session per world.** Today the challenge state is global. In singleplayer you can switch worlds without
+closing the game, so old state would leak into the next world. Each world therefore gets its own
+`ChallengeSession`, which is thrown away when the world closes.
+
+**Events.** Fabric listeners cannot be removed. So we hook each event once and pass it on only to challenges that
+are running. `listen<...>` looks the same as today. Fabric already offers about half of what we need. The rest
+(moving, picking up, dropping, placing, crafting, changing damage and so on) needs 15–20 *mixins*: small patches to
+Minecraft's own code.
+
+**Menu.** Players with the mod get a real settings screen. Others use `/challenge` commands.
+
+**On-screen display.** One shared widget with bar, icon and timer. Players without the mod see a bossbar.
+
+**Custom worlds, no library.** In 26.3 a world needs only a generator and a dimension type, given directly to
+`ServerLevel`. Minecraft's list of worlds is private, so one small accessor mixin adds ours. I checked this in the
+game's code but have not run it. About 2 days, instead of 4.
+
+**World reset.** On a dedicated server, the mod deletes the world before start, like today. In singleplayer it offers
+"new world, same settings".
+
+### Login with the Minecraft account
+
+This uses the same check Minecraft uses when you join a server:
+
+1. The mod asks our API for a random one-time code.
+2. The player's game tells Mojang: "I am joining server <code>" (`SessionService.joinServer`).
+3. The API asks Mojang whether that really happened (`hasJoined`). Mojang answers with the verified account.
+4. The API returns a short-lived token for that account.
+
+The player's secret Minecraft login token goes only to Mojang, **never to our API**.
+
+| Case | What happens |
+|---|---|
+| Singleplayer / LAN | The hosting player's game does it on world start |
+| Dedicated server | It has no account. An admin with the mod runs `/challenge login` once. The server stores the token |
+| Renewing | Every hour, like today's check. If the account loses premium, premium turns off |
+| Offline or cracked account | Mojang says no, so only free challenges |
+| API unreachable | Show a clear message. Suggestion: keep a still valid token working until it expires |
+
+- Never run step 2 while the game is joining a server, or the two checks could overwrite each other.
+- `MUtilsBridge` gets this as a second login method. Paper keeps its key login.
+- New API endpoints: get code, verify, renew, log out. The token is tied to the account, not to an IP and port.
+- About 2 days in the mod. API work is not counted.
+
+## 4. Packets every challenge can use
+
+There is one packet to the client and one to the server. Challenges share them and never register their own.
+
+```kotlin
+class Ghost(ctx: ChallengeContext) : FabricChallenge(ctx) {
+    override val clientSupport = ClientSupport.REQUIRED
+
+    val phase = ctx.playerState("phase", GhostPhase.serializer(), GhostPhase.NONE)
+    val pulse = ctx.event("pulse", Pulse.serializer())
+    val toggle = ctx.request("toggle", Toggle.serializer()) { player, msg -> }
+}
+
+@ClientSide(Challenges.GHOST)
+class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx)
+```
+
+| The challenge wants to… | It uses |
+|---|---|
+| Keep a value up to date on the client | `playerState` / `globalState`. Sent again after join, respawn and resume |
+| Play a one-time effect | `event` |
+| React to a key press | `request` |
+| Store data on an entity, chunk or world | Fabric data attachments |
+
+**How the server knows who has the mod.** Before a player enters, the server sends a hello message. A client with the
+mod answers with its version. A client that cannot receive it is marked as *vanilla*.
+
+**Built-in rules**, for stability and not against cheating:
+- Every packet has a session number, so leftovers from a stopped challenge are ignored.
+- Handlers run on the main thread. A broken packet is logged and skipped.
+- Unknown packets are ignored, so slightly older clients can still join.
+- Addons use the same calls under their own name.
+
+| Situation | Result |
+|---|---|
+| Starting a *required* challenge with a vanilla player online | Refused. Chat names the missing players |
+| Vanilla player joins while one is running | Kicked with an explanation and link, or let in as spectator (option) |
+| *Optional* challenge with a vanilla player | Works, with bossbar and particles |
+| Mod on the client, but a Paper or vanilla server | The mod does nothing |
+| Singleplayer / LAN | Same packets, no special case |
+
+## 5. The challenges
+
+Sizes: S = 0.5 day, M = 1.25 days, L = 3 days. Total: 27 S, 21 M, 13 L.
+
+### Mod required (6)
+
+| Challenge | Size | Today | On Fabric |
+|---|---|---|---|
+| WORLD_DECAY | L | Builds and uploads a resource pack, full reload each step | Server sends a list of hidden blocks, client redraws. No MWeb |
+| LOW_VISION | L | Same, per player | Same, with one list per player |
+| GHOST | L | Puts scaffolding into the real world | Only that player can walk through. World untouched |
+| BLOCK_ASYNC | L | Resends fake blocks over and over | A real block view per player |
+| LIMITED_SKILLS | M | Hides mobs on the server and guesses hits | Client does not draw them. Hits work normally |
+| ROCKET | M | Unfinished, boost never starts | Jetpack with key input and fuel display |
+
+Ghost, Block Async and Limited Skills work without a client mod on Paper. On Fabric they will need it.
+
+### Mod optional (33)
+
+| Challenge | Size | What gets better |
+|---|---|---|
+| ITEM_DECAY | M | Timer drawn as a bar, not rewritten item text |
+| STACK_LIMIT | M | Changes the real stack size. Fixes villager trading |
+| FLY | M | Gliding without swapping the chestplate |
+| GRAVITY | L | Real gravity and smooth movement |
+| IN_TIME | M | Timers above heads, only drawn nearby |
+| CHECKPOINTS | M | Ghost figure, saves complete block data |
+| TRON, SNAKE | M | Drawn trail, world blocks stay |
+| REALISTIC | L | Smooth falling trees |
+| CHUNK_RANDOMIZER | L | Real walls instead of particles |
+| BORDER | M | Own wall per player |
+| MINEFIELD_WORLD | L | Own mine look, faster world |
+| RIGHT_TOOL | S | Wrong tool cannot start mining |
+| STAY_AWAY, ANVIL_CRUSHER, BLOCK_WALL | S | Danger circle, shadow, wall preview |
+| TRAFFIC_LIGHT, TICK_RATE, HIT_ORDER, FORCE_COLLECT, AREA_TIMER, MOB_HUNT, ITEM_HUNT, DEATH_HUNT, RUN_RANDOMIZER, HP_DRAIN, DAMAGER | S | Display with icons instead of a bossbar |
+| VAMPIRE, COLLECT_BATTLE, NO_SAME_ITEM, RIVALS_COLLECT, PARTNER_ITEMS, MIRROR | M | Display, marked items in the inventory |
+
+### Server only (22)
+
+| Challenge | Size | What gets better |
+|---|---|---|
+| RANDOMIZER_BLOCK, RANDOMIZER_ENTITY | M | Covers every way something drops |
+| RANDOMIZER_CHESTS, RANDOMIZER_DAMAGE | S | Direct hooks |
+| RANDOMIZER_MOBS, MOB_BLOCKS | M | Replaces the mob before it spawns |
+| CHUNK_FLATTENER, CHUNK_BLOCK_BREAK, CHUNK_DECAY, CHUNK_CLEARER | S | Less lag |
+| CHUNK_SYNC | M | Also syncs chests |
+| ONE_BIOME, RANDOMIZER_BIOMES, BLOCK_WORLD, MLG, DIM_SWAP | L | Proper temporary worlds |
+| DAMAGE_MULTIPLIER | S | Multiplies before armor. Today armor counts twice |
+| DISABLED | S | Blocks trading and crafting before the menu opens |
+| NO_DOUBLE_KILL, DAMAGE_DUELL, BOOST_UP, SNEAK_SPAWN | S | Same rules |
+
+### TODO, not planned yet
+
+**RHYTHM_CRAFT** (roughly 10 days). Design notes are in `misc/rhythm/DESIGN.md`.
+
+### Bugs in the Paper version that we should not copy
+
+Found by reading the code, not by playing.
+
+| Where | Problem |
+|---|---|
+| LOW_VISION, WORLD_DECAY | Look for a plugin called `MUtils-Web`, but the build says `MWeb`. If that is its name, they never start |
+| `ResetCommand`, `build.gradle.kts` | Look for `MUtils-Timer` and `MTimer`. The Timer calls itself `Timer` |
+| TICK_RATE | Ignores its settings. Uses a full CPU core while paused |
+| IN_TIME | Player and mob times are swapped |
+| CHUNK_CLEARER | Compares `from.y` with `to.x` |
+| ONE_BIOME | The portal creates a world with the wrong name |
+| DISABLED, RANDOMIZER_CHESTS, BORDER, TRAFFIC_LIGHT, FORCE_COLLECT | Some listeners are active before the start |
+
+## 6. Order of work
+
+| # | Step | Days | Done when |
+|---|---|---|---|
+| 0 | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
+| 1 | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
+| 2 | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
+| 3 | Packets, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
+| 4 | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
+| 5 | M challenges | 26 | 50 finished |
+| 6 | Custom worlds and the other L challenges | 35 | All 61 finished |
+| 7 | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
+| 8 | Release | – | Paper only gets fixes and game updates, then retires |
+
+## 7. Moving the Timer in
+
+| | Today | In one repo |
+|---|---|---|
+| Repos touched by a shared change | Up to 4 | 1 |
+| Minecraft update | Done twice. Timer is on 26.1.2, MChallenge on 26.3 | Done once |
+| Versions | MChallenge uses Timer-API 1.1.3, the source is 1.2.0 | Always match |
+| Timer ↔ challenge link | Finds plugins by name, with wrong names | Checked by the compiler |
+
+- **Cost:** 2–3 days to move, 6–8 days for the Fabric version.
+- **Saves:** about 1 day per Minecraft update, and about 5 days by not building a second Fabric base.
+- **Decided:** yes, as step 7, so it does not delay the challenges. Keep two separate downloads.
+- **Before that:** the licenses differ. Timer's build says MIT, Timer-API says GPL-3, this repo is AGPL-3. Pick one.
+- You would do the actual git move (`git subtree` keeps the history).
+
+## 8. One code base for Paper and Fabric, using Silk?
+
+I looked again, this time at the open pull requests. The one I found for Paper is **#97 "Fix silk-paper"**. It has
+243 new lines and is not merged. If you meant a different one, tell me.
+
+| | Main branch | With #97 |
+|---|---|---|
+| Minecraft version for Paper | 1.21.1, switched off | 26.3, switched on |
+| Commands on Paper | No | **Yes** |
+| Chest menus on Paper | No | **Yes** |
+| Saved data on Paper | No | **Yes** |
+| Test mod runs on Paper | No | **Yes** |
+| Events on Paper | Join, quit, login, server start/stop, damage | The same |
+| Packets on Paper | Not connected | The same |
+
+- **#99** builds on #97. It only checks which events are missing on Paper.
+- **#74** adds death, spawn, chat and interact events for both. It is from June 2025 and not merged.
+
+So #97 solves commands and menus. The biggest part is still missing: we need 56 kinds of events, and Silk would
+offer about 8 even with #74.
+
+| Extra days compared with Fabric only | A: separate | B: share all 61 | C: share only new server challenges |
+|---|---|---|---|
+| Update silk-paper | 0 | 0 (#97) | 0 (#97) |
+| Connect events on Paper | 0 | 9–11 | 3–4 |
+| Menus, commands, tasks | 0 | 1–2 | 1–2 |
+| Test again on Paper | 0 | ~15 | 0 |
+| **Total** | **0** | **25–28 (+22–25%)** | **4–6** |
+| Before #97 I had estimated | 0 | 32–39 | 7–11 |
+| Pays off after this many new challenges on both | – | 50–56 | 8–12 |
+
+Also, the 6 *required* challenges and all client displays can never be shared with Paper.
+
+**Recommendation: A, without Silk.** If Paper is retired, B and C have nothing to pay off. If you later keep Paper
+after all, choose C, and #97 makes that clearly cheaper than I first thought. A does not block it.
+
+## 9. Risks
+
+| Risk | Answer |
+|---|---|
+| Hidden blocks may clash with Sodium | Use Fabric's own model system. Tested in step 0 |
+| Text library (Adventure) on 26.3 | Paper's docs name `adventure-platform-mod-shared` 7.2.0. Tested in step 0 |
+| Custom worlds behave oddly | One test world in step 0: create, enter, leave, delete |
+| Login depends on the API update | Build the mod side against a test server first |
+| Game updates break mixins | Keep them few and in one place |
+
+## 10. How we test
+
+- **Step 1:** build Paper, start the server with an old config, start/pause/stop 5 challenges, run `craftReadme`.
+- **Each challenge:** singleplayer, LAN and dedicated server. Start, pause, resume, stop, rejoin, die, change dimension.
+- **Compare:** a list of Paper vs Fabric. A challenge is done when every Paper setting works.
+- **Packets:** two modded players, one vanilla player, one with an older mod version.
+- **Login:** valid account, offline account, expired token, API switched off.
+- **Automatic:** Fabric game tests for start/stop, packets and each mixin. The repo has no tests today.
+
+## First files to touch
+
+- `settings.gradle.kts`, `build.gradle.kts`, new `buildSrc/`
+- `Challenges.kt`, `StatusChanger.kt`, `ChallengeManager.kt`, `TeamManager.kt`
+- `utils/config/*`, `loader/MChallengeBootstrap.java`
+- `MUtilsBridge.kt` (from MBridge)
+- `CLAUDE.md` after step 1
+
+Sources: [Adventure for mods](https://docs.papermc.io/adventure/platform/modded/),
+[Silk #97](https://github.com/SilkMC/silk/pull/97), [#99](https://github.com/SilkMC/silk/pull/99),
+[#74](https://github.com/SilkMC/silk/pull/74)

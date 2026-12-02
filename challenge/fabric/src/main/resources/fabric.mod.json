@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "mchallenge",
+  "version": "${version}",
+  "name": "MChallenge",
+  "license": "AGPL-3.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [{ "adapter": "kotlin", "value": "de.miraculixx.mchallenge.fabric.MChallengeFabric" }],
+    "client": [{ "adapter": "kotlin", "value": "de.miraculixx.mchallenge.fabric.client.MChallengeFabricClient" }]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*",
+    "mutils_fabric_core": "*"
+  }
+}
