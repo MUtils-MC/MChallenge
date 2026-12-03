@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "mchallenge_test",
+  "version": "1",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      { "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.EventTests" },
+      { "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.ChallengeTests" }
+    ],
+    "fabric-client-gametest": [{ "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.ClientTests" }]
+  },
+  "depends": { "mchallenge": "*" }
+}

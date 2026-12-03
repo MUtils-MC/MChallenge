@@ -1,0 +1,371 @@
+package de.miraculixx.mchallenge.test
+
+import de.miraculixx.mutils.fabric.ServerScope
+import de.miraculixx.mutils.fabric.event.*
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps
+import net.fabricmc.fabric.api.gametest.v1.GameTest
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.HashedStack
+import net.minecraft.network.protocol.game.*
+import net.minecraft.resources.Identifier
+import net.minecraft.server.network.ServerGamePacketListenerImpl
+import net.minecraft.util.Prediction
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.player.Input
+import net.minecraft.world.inventory.ContainerInput
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.portal.TeleportTransition
+import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.phys.Vec3
+
+/** One test for each mixin and the Fabric events we pass on */
+class EventTests {
+    @GameTest
+    fun brokenListenerDoesNotStopOthers(helper: GameTestHelper) {
+        val bus = EventBus()
+        var called = 0
+        val player = helper.player()
+        bus.listen<PlayerJoinEvent> { error("expected by the test") }
+        val second = bus.listen<PlayerJoinEvent> { called++ }
+        bus.call(PlayerJoinEvent(player))
+        second.unregister()
+        bus.call(PlayerJoinEvent(player))
+        checkEquals(1, called, "calls")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun joinQuitRespawn(helper: GameTestHelper) {
+        checkEquals(1, helper.recording<PlayerJoinEvent> { helper.player().also { p ->
+            p.health = 0f
+            checkEquals(1, helper.recording<PlayerRespawnEvent> { helper.level.server.playerList.respawn(p, false, Entity.RemovalReason.KILLED) }.size, "respawn")
+        } }.size, "join")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun move(helper: GameTestHelper) {
+        val player = helper.player()
+        // Only one move per tick is allowed
+        val received = ServerGamePacketListenerImpl::class.java.getDeclaredField("receivedPositionThisTick").apply { isAccessible = true }
+        helper.cancelling<PlayerMoveEvent>({
+            received.setBoolean(player.connection, false)
+            val to = player.position().add(0.2, 0.0, 0.0)
+            player.connection.handleMovePlayer(ServerboundMovePlayerPacket.Pos(to, true, false))
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(!cancelled, player.position() == events.single().to, "moved")
+            (1..20).forEach { runCatching { player.connection.handleAcceptTeleportPacket(ServerboundAcceptTeleportationPacket(it, player.x, player.y, player.z, 0f, 0f)) } }
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun teleport(helper: GameTestHelper) {
+        val player = helper.player()
+        val start = player.position()
+        val target = start.add(0.0, 5.0, 0.0)
+        helper.cancelling<PlayerTeleportEvent>({
+            player.teleport(TeleportTransition(helper.level, target, Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING))
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) start else target, player.position(), "position")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun sneak(helper: GameTestHelper) {
+        val player = helper.player()
+        fun input(shift: Boolean) = player.connection.handlePlayerInput(ServerboundPlayerInputPacket(Input(false, false, false, false, false, shift, false)))
+        val events = helper.recording<PlayerSneakEvent> {
+            input(true)
+            input(true)
+            input(false)
+        }
+        checkEquals(listOf(true, false), events.map { it.sneaking }, "sneaking")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun swapHands(helper: GameTestHelper) {
+        val player = helper.player()
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.STONE))
+        helper.cancelling<PlayerSwapHandsEvent>({
+            player.connection.handlePlayerAction(ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN))
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(!cancelled, player.offhandItem.`is`(Items.STONE), "swapped")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun selectSlot(helper: GameTestHelper) {
+        val player = helper.player()
+        helper.cancelling<PlayerSelectSlotEvent>({ player.connection.handleSetCarriedItem(ServerboundSetCarriedItemPacket(4)) }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 0 else 4, player.inventory.selectedSlot, "slot")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun click(helper: GameTestHelper) {
+        val player = helper.player()
+        player.inventory.setItem(0, ItemStack(Items.STONE, 3))
+        helper.cancelling<InventoryClickEvent>({
+            val menu = player.containerMenu
+            player.connection.handleContainerClick(
+                ServerboundContainerClickPacket(menu.containerId, menu.stateId, 36, 0, ContainerInput.PICKUP, Int2ObjectMaps.emptyMap(), HashedStack.EMPTY)
+            )
+        }) { cancelled, events ->
+            checkEquals(36, events.single().slot, "slot")
+            checkEquals(if (cancelled) 0 else 3, player.containerMenu.carried.count, "carried")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun drop(helper: GameTestHelper) {
+        val player = helper.player()
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.STONE, 3))
+        helper.cancelling<PlayerDropItemEvent>({ player.drop(true) }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 3 else 0, player.inventory.countItem(Items.STONE), "kept")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun cancelledDropWithFullInventoryLosesNothing(helper: GameTestHelper) {
+        val player = helper.player()
+        (0 until 36).forEach { player.inventory.setItem(it, ItemStack(Items.DIRT, 64)) }
+        player.inventory.setItem(0, ItemStack(Items.STONE, 62))
+        var dropped: ItemEntity? = null
+        helper.recording<PlayerDropItemEvent>(true) { dropped = player.drop(ItemStack(Items.STONE, 5), true, Prediction.SERVER_ONLY) }
+        checkEquals(64, player.inventory.countItem(Items.STONE), "kept")
+        checkEquals(3, dropped?.item?.count, "dropped")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun pickup(helper: GameTestHelper) {
+        val player = helper.player()
+        val item = ItemEntity(helper.level, player.x, player.y, player.z, ItemStack(Items.STONE, 2)).apply { setNoPickUpDelay() }
+        helper.cancelling<PlayerPickupItemEvent>({ item.playerTouch(player) }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 0 else 2, player.inventory.countItem(Items.STONE), "picked up")
+        }
+        (0 until 36).forEach { player.inventory.setItem(it, ItemStack(Items.DIRT, 64)) }
+        val second = ItemEntity(helper.level, player.x, player.y, player.z, ItemStack(Items.STONE)).apply { setNoPickUpDelay() }
+        checkEquals(0, helper.recording<PlayerPickupItemEvent> { second.playerTouch(player) }.size, "events with a full inventory")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest(maxTicks = 100)
+    fun merge(helper: GameTestHelper) {
+        val pos = helper.absoluteVec(Vec3(1.5, 1.0, 1.5))
+        val items = listOf(1, 2).map { ItemEntity(helper.level, pos.x, pos.y, pos.z, ItemStack(Items.STONE), 0.0, 0.0, 0.0).also { e ->
+            e.isNoGravity = true
+            helper.level.addFreshEntity(e)
+        } }
+        val events = ArrayList<ItemMergeEvent>()
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<ItemMergeEvent> {
+            if (it.entity in items) {
+                events.add(it)
+                it.cancelled = true
+            }
+        }
+        helper.runAfterDelay(60) {
+            listener.unregister()
+            check(events.isNotEmpty(), "no event")
+            check(items.all { it.isAlive && it.item.count == 1 }, "merged although cancelled")
+            items.forEach { it.discard() }
+            helper.succeed()
+        }
+    }
+
+    @GameTest
+    fun consume(helper: GameTestHelper) {
+        val player = helper.player()
+        val complete = LivingEntity::class.java.getDeclaredMethod("completeUsingItem").apply { isAccessible = true }
+        helper.cancelling<PlayerConsumeEvent>({
+            player.foodData.foodLevel = 10
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.APPLE, 2))
+            player.startUsingItem(InteractionHand.MAIN_HAND)
+            complete.invoke(player)
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 2 else 1, player.mainHandItem.count, "apples")
+            checkEquals(false, player.isUsingItem, "still eating")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun advancement(helper: GameTestHelper) {
+        val player = helper.player()
+        val advancement = helper.level.server.advancements.get(Identifier.withDefaultNamespace("story/root"))!!
+        val events = helper.recording<PlayerAdvancementEvent> {
+            advancement.value().criteria().keys.forEach { player.advancements.award(advancement, it) }
+        }
+        checkEquals(listOf(advancement), events.map { it.advancement }.filter { it.id() == advancement.id() }, "advancements")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun place(helper: GameTestHelper) {
+        val player = helper.player()
+        val floor = helper.absolutePos(BlockPos(3, 0, 3))
+        helper.level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState())
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack(Items.DIRT, 2))
+        helper.cancelling<BlockPlaceEvent>({
+            val hit = BlockHitResult(Vec3.atCenterOf(floor).add(0.0, 0.5, 0.0), Direction.UP, floor, false)
+            player.gameMode.useItemOn(player, helper.level, player.mainHandItem, InteractionHand.MAIN_HAND, hit)
+        }) { cancelled, events ->
+            checkEquals(floor.above(), events.single().pos, "position")
+            checkEquals(!cancelled, helper.level.getBlockState(floor.above()).`is`(Blocks.DIRT), "placed")
+            checkEquals(if (cancelled) 2 else 1, player.mainHandItem.count, "blocks left")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun breakBlock(helper: GameTestHelper) {
+        val player = helper.player()
+        val pos = helper.absolutePos(BlockPos(3, 1, 3))
+        helper.level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState())
+        helper.cancelling<BlockBreakEvent>({ player.gameMode.destroyBlock(pos) }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(cancelled, helper.level.getBlockState(pos).`is`(Blocks.DIRT), "still there")
+        }
+        helper.level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState())
+        checkEquals(1, helper.recording<BlockBrokenEvent> { player.gameMode.destroyBlock(pos) }.size, "broken")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun interact(helper: GameTestHelper) {
+        val player = helper.player()
+        val pos = helper.absolutePos(BlockPos(3, 1, 3))
+        val hit = BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)
+        checkEquals(1, helper.recording<PlayerUseBlockEvent> { player.gameMode.useItemOn(player, helper.level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit) }.size, "use block")
+        checkEquals(1, helper.recording<PlayerUseItemEvent> { player.gameMode.useItem(player, helper.level, ItemStack(Items.SNOWBALL), InteractionHand.MAIN_HAND) }.size, "use item")
+        val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+        helper.cancelling<PlayerAttackEntityEvent>({ player.attack(pig) }) { cancelled, events ->
+            checkEquals(1, events.size, "attack")
+            checkEquals(cancelled, pig.health == pig.maxHealth, "unhurt")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun explosion(helper: GameTestHelper) {
+        val pos = helper.absolutePos(BlockPos(3, 2, 3))
+        helper.cancelling<ExplosionEvent>({
+            helper.level.setBlockAndUpdate(pos.east(), Blocks.DIRT.defaultBlockState())
+            helper.level.explode(null, pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, 1.5f, Level.ExplosionInteraction.TNT)
+        }) { cancelled, events ->
+            check(pos.east() in events.single().blocks, "block missing")
+            checkEquals(cancelled, helper.level.getBlockState(pos.east()).`is`(Blocks.DIRT), "still there")
+        }
+        val bus = ServerScope.of(helper.level.server)!!.events
+        val listener = bus.listen<ExplosionEvent> { it.blocks.clear() }
+        helper.level.setBlockAndUpdate(pos.east(), Blocks.DIRT.defaultBlockState())
+        helper.level.explode(null, pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, 1.5f, Level.ExplosionInteraction.TNT)
+        listener.unregister()
+        check(helper.level.getBlockState(pos.east()).`is`(Blocks.DIRT), "block list is ignored")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun damage(helper: GameTestHelper) {
+        val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+        fun source(): DamageSource = helper.level.damageSources().generic()
+        helper.cancelling<EntityDamageEvent>({
+            pig.health = 10f
+            pig.resetCooldown()
+            pig.hurtServer(helper.level, source(), 2f)
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 10f else 8f, pig.health, "health")
+        }
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<EntityDamageEvent> { if (it.entity === pig) it.amount *= 3 }
+        pig.health = 10f
+        pig.resetCooldown()
+        pig.hurtServer(helper.level, source(), 2f)
+        listener.unregister()
+        checkEquals(4f, pig.health, "health with changed damage")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun heal(helper: GameTestHelper) {
+        val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+        helper.cancelling<EntityHealEvent>({
+            pig.health = 5f
+            pig.heal(2f)
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 5f else 7f, pig.health, "health")
+        }
+        helper.succeed()
+    }
+
+    @GameTest
+    fun death(helper: GameTestHelper) {
+        val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<EntityDeathEvent> {
+            it.entity.health = 5f
+            it.cancelled = true
+        }
+        pig.hurtServer(helper.level, helper.level.damageSources().generic(), 100f)
+        listener.unregister()
+        checkEquals(5f, pig.health, "health")
+        pig.resetCooldown()
+        checkEquals(1, helper.recording<EntityDiedEvent> { pig.hurtServer(helper.level, helper.level.damageSources().generic(), 100f) }.size, "died")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun spawn(helper: GameTestHelper) {
+        val pos = helper.absoluteVec(Vec3(2.0, 1.0, 2.0))
+        helper.cancelling<EntitySpawnEvent>({
+            helper.level.addFreshEntity(ItemEntity(helper.level, pos.x, pos.y, pos.z, ItemStack(Items.EMERALD)))
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(cancelled, helper.level.getEntity(events.single().entity.uuid) == null, "missing")
+        }
+        helper.succeed()
+    }
+
+    private fun LivingEntity.resetCooldown() {
+        damageCooldownTime = 0
+    }
+}

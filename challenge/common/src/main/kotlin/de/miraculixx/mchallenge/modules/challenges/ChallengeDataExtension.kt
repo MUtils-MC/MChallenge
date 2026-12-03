@@ -15,5 +15,5 @@ fun MutableMap<Challenges, ChallengeData>.getSetting(challenge: Challenges): Cha
  * Reset the settings of a challenge
  */
 fun MutableMap<Challenges, ChallengeData>.resetSetting(challenge: Challenges) {
-    challenges[challenge] = ChallengeData(challenge.getDefaultSettings(), emptyMap(), false)
+    this[challenge] = ChallengeData(challenge.getDefaultSettings(), emptyMap(), false)
 }

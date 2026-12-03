@@ -9,6 +9,10 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    testImplementation(kotlin("test"))
+}
+
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
@@ -20,5 +24,8 @@ tasks {
     }
     compileKotlin {
         compilerOptions.jvmTarget.set(JvmTarget.JVM_25)
+    }
+    test {
+        useJUnitPlatform()
     }
 }

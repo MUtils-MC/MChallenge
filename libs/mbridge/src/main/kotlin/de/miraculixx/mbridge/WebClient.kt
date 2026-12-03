@@ -5,6 +5,7 @@ import io.ktor.client.call.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
+import kotlinx.coroutines.CancellationException
 import java.net.URI
 
 object WebClient {
@@ -29,6 +30,22 @@ object WebClient {
             if (MUtilsBridge.debug) MUtilsBridge.LOGGER.warning("Failed to resolve $destination (file)")
             return null
         }
+    }
+
+    /** @return status code and body, null if the server could not be reached */
+    suspend fun post(destination: String, body: String, token: String? = null): Pair<Int, String>? = try {
+        val response = client.post(URI(destination).toURL()) {
+            header("User-Agent", "MUtils-API-1.1")
+            header("Content-Type", "application/json")
+            token?.let { header("Authorization", "Bearer $it") }
+            setBody(body)
+        }
+        response.status.value to response.bodyAsText()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        if (MUtilsBridge.debug) MUtilsBridge.LOGGER.warning("Failed to reach $destination: ${e.message}")
+        null
     }
 
     private suspend fun proceedCall(
