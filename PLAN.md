@@ -87,7 +87,8 @@ Minecraft's own code.
 
 **Menu.** Players with the mod get a real settings screen. Others use `/challenge` commands.
 
-**On-screen display.** One shared widget with bar, icon and timer. Players without the mod see a bossbar.
+**On-screen display.** Shared pixel art templates with sounds and effects, rules in `challenge/fabric/STYLE.md`. Players
+without the mod see a bossbar.
 
 **Custom worlds, no library.** In 26.3 a world needs only a generator and a dimension type, given directly to
 `ServerLevel`. Minecraft's list of worlds is private, so one small accessor mixin adds ours. I checked this in the
@@ -225,6 +226,7 @@ Found by reading the code, not by playing.
 | LOW_VISION, WORLD_DECAY | Look for a plugin called `MUtils-Web`, but the build says `MWeb`. If that is its name, they never start |
 | `ResetCommand`, `build.gradle.kts` | Look for `MUtils-Timer` and `MTimer`. The Timer calls itself `Timer` |
 | TICK_RATE | Ignores its settings. Uses a full CPU core while paused |
+| TICK_RATE | Default of `timings.max` is `820*30`, above its own limit of `20*120` |
 | IN_TIME | Player and mob times are swapped |
 | CHUNK_CLEARER | Compares `from.y` with `to.x` |
 | ONE_BIOME | The portal creates a world with the wrong name |
@@ -234,12 +236,13 @@ Found by reading the code, not by playing.
 
 | # | Step | Days | Done when |
 |---|---|---|---|
-| 0 (done, login and Sodium open) | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
+| 0 (done, Sodium open) | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
 | 1 (done) | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
-| 2 | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
+| 2 (done, real API open) | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
 | 3 | Packets, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
 | 4 | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
 | 5 | M challenges | 26 | 50 finished |
+| 5b | Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
 | 6 | Custom worlds and the other L challenges | 35 | All 61 finished |
 | 7 | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
 | 8 | Release | – | Paper only gets fixes and game updates, then retires |
@@ -253,7 +256,7 @@ Tested on 26.3 in a real client, without Sodium and with Sodium 0.9.4-beta.2.
 | Text library | Yes | `adventure-platform-fabric` 7.2.0 and MC-Commons: chat, title, actionbar, bossbar |
 | Custom world | Yes | Created, entered, left and deleted 3 times in singleplayer. One accessor mixin |
 | Hidden blocks | Partly | Fine without Sodium. With Sodium, thick layers fail (see below) |
-| Login | Half | Mojang rejects a fake account, as it should. Not yet tested with a real account |
+| Login | Yes | Mojang confirms a real account and rejects a fake one. Our API part: see "Results of step 2" |
 
 **Vanilla and Sodium: what to watch out for.** Find the full solution when WORLD_DECAY and LOW_VISION are built.
 
@@ -269,6 +272,28 @@ Tested on 26.3 in a real client, without Sodium and with Sodium 0.9.4-beta.2.
 - Test with full solid sections. Small test areas pass even though the bug is there.
 - The light fix makes faces fully sky-lit, so caves would be too bright. Needs something better.
 - Not tested: fluids, chests and other block entities, shadows, shader mods.
+
+### Results of step 2
+
+Health Drainer runs in singleplayer and on a dedicated server. The API has to be built
+
+| Part | State |
+|---|---|
+| Events | 29 kinds, 8 mixin classes. Each mixin has a game test |
+| Challenges | `ctx.listen`, `ctx.task` and `ctx.display` pause and clean up by themselves |
+| Login | Tested with a fake API: singleplayer, dedicated, cancelled, API down, Mojang says no, log out, restart |
+| Menu, HUD, commands, teams | Done. Teams and settings are shared by all worlds in `config/MUtils/Challenges` |
+| Packets | Hello message and session number are done. `playerState`, `event` and so on come in step 3 |
+| Finished jar | Starts on a real server, with the network library packed in |
+
+Still open:
+- **World reset** (section 3). It was not part of the step 2 row.
+- **Display style** (`challenge/fabric/STYLE.md`): first version on Health Drainer. Not checked: how it sounds, other GUI scales, comfort settings.
+- **Client UI for challenges** has to be revised once more challenges exist (step 5b).
+- **Metrics** on Fabric, addon challenges, player-head icons in the menu (they show as plain heads).
+- **Tested over LAN** with one client with and one without the mod (`runVanillaClient`): Health Drainer, boss bar, chat.
+- **Not tested:** two clients with the mod at once, a real Mojang login with the new `serverId`.
+- Spanish and French have no texts for the new menu and login yet. They show the server's default language.
 
 ## 7. Moving the Timer in
 
