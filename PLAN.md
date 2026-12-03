@@ -55,7 +55,7 @@ multiplayer must keep working.
 
 ```
 buildSrc/                     build scripts, based on Veinminer
-data/                         texts, used by both versions
+data/                         texts and sprites, used by both versions
 libs/mbridge/                 login code
 libs/challenge-api/           same Maven name, so addons keep working
 challenge/common/             code without any Paper or Minecraft parts

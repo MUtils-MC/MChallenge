@@ -19,6 +19,10 @@ fabricApi.configureTests {
     eula = true
 }
 
+tasks.named<ProcessResources>("processClientResources") {
+    from("$rootDir/data/assets/sprites") { into("assets/mchallenge/textures/gui/sprites") }
+}
+
 // Kotlin itself is provided by fabric-language-kotlin
 val bundled: Configuration by configurations.creating {
     isCanBeConsumed = false

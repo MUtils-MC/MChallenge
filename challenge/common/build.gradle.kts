@@ -12,4 +12,5 @@ dependencies {
 
 sourceSets.main {
     resources.srcDirs("$rootDir/data/")
+    resources.exclude("assets/sprites/**")
 }
