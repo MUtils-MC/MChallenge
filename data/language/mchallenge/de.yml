@@ -162,6 +162,7 @@ event:
   hpDrain:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
+    minimum: "<#B5AEC6>Minimale Leben"
 #-----------------------------------------#
 #Items                  #
 #Messages only visible on GUI items    #
@@ -817,3 +818,40 @@ tags:
     l: "You can play this Challenge without premium!"
   BETA:
     l: "Not finished yet. Lacks content and/or contains bugs"
+
+#-----------------------------------------#
+#               Fabric Mod                #
+#-----------------------------------------#
+fabric:
+  command:
+    help: "<grey>Nutze <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> und <blue>/<input-1> start</blue>. Mit der Mod im Client gibt es ein Menü"
+    unknown: "<red>Die Challenge <input-1> existiert nicht!"
+    invalidValue: "<red><input-1> ist kein gültiger Wert!"
+    reset: "<grey>Einstellungen von <blue><input-1></blue> zurückgesetzt"
+  login:
+    required: "<red><input-1> benötigt einen Premium Account! Anmelden mit <blue>/challenge login"
+    needMod: "<red>Für die Anmeldung mit deinem Minecraft Account brauchst du die Mod im Client!"
+    success: "<green>Angemeldet als <input-1>, Premium ist aktiv!"
+    noPremium: "<yellow>Angemeldet als <input-1>, aber dieser Account hat kein Premium"
+    logout: "<grey>Abgemeldet"
+    confirmTitle: "Diesen Server anmelden?"
+    confirmText: "Der Server erhält einen Premium Pass für deinen Account. Deine Minecraft Anmeldung sieht er nie. Fahre nur fort, wenn du diesem Server vertraust. Rückgängig machen kannst du es mit /challenge logout"
+    error:
+      cancelled: "<red>Anmeldung abgebrochen"
+      mojang: "<red>Mojang hat deinen Minecraft Account nicht bestätigt. Offline Accounts können nur kostenlose Challenges spielen"
+      rejected: "<red>MUtils hat die Anmeldung abgelehnt. Bitte versuche es erneut"
+      unreachable: "<red>MUtils ist gerade nicht erreichbar. Bitte versuche es später erneut"
+  menu:
+    title: "Challenges"
+    search: "Suche"
+    all: "Alle"
+    favorites: "Favoriten"
+    history: "Verlauf"
+    filter: "Filter"
+    start: "Starten"
+    stop: "Stoppen"
+    pause: "Pausieren"
+    resume: "Fortsetzen"
+    reset: "Zurücksetzen"
+    premium: "Benötigt einen Premium Account"
+    noSettings: "Diese Challenge hat keine Einstellungen"
