@@ -234,8 +234,8 @@ Found by reading the code, not by playing.
 
 | # | Step | Days | Done when |
 |---|---|---|---|
-| 0 | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
-| 1 | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
+| 0 (done, login and Sodium open) | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
+| 1 (done) | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
 | 2 | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
 | 3 | Packets, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
 | 4 | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
@@ -243,6 +243,32 @@ Found by reading the code, not by playing.
 | 6 | Custom worlds and the other L challenges | 35 | All 61 finished |
 | 7 | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
 | 8 | Release | – | Paper only gets fixes and game updates, then retires |
+
+### Results of step 0
+
+Tested on 26.3 in a real client, without Sodium and with Sodium 0.9.4-beta.2.
+
+| Part | Works? | Notes |
+|---|---|---|
+| Text library | Yes | `adventure-platform-fabric` 7.2.0 and MC-Commons: chat, title, actionbar, bossbar |
+| Custom world | Yes | Created, entered, left and deleted 3 times in singleplayer. One accessor mixin |
+| Hidden blocks | Partly | Fine without Sodium. With Sodium, thick layers fail (see below) |
+| Login | Half | Mojang rejects a fake account, as it should. Not yet tested with a real account |
+
+**Vanilla and Sodium: what to watch out for.** Find the full solution when WORLD_DECAY and LOW_VISION are built.
+
+| Topic | Vanilla | Sodium |
+|---|---|---|
+| Hide a block (wrap its model, draw nothing) | Works | Works |
+| Faces next to a hidden block: set `cullFace(null)` | Works | Works |
+| Those faces are black: use `minLightmap` and turn `ambientOcclusion` off | Works | Works |
+| 42 solid layers, 96 blocks wide, all hidden | Blocks behind are drawn | **Only sky. Blocks behind are missing** |
+| Cancel `VisGraph.setOpaque` with a mixin | Not needed | **No effect** |
+
+- Likely reason: Sodium has its own check for which 16x16x16 sections are visible, and still counts hidden blocks as solid.
+- Test with full solid sections. Small test areas pass even though the bug is there.
+- The light fix makes faces fully sky-lit, so caves would be too bright. Needs something better.
+- Not tested: fluids, chests and other block entities, shadows, shader mods.
 
 ## 7. Moving the Timer in
 
@@ -299,7 +325,7 @@ after all, choose C, and #97 makes that clearly cheaper than I first thought. A 
 
 | Risk | Answer |
 |---|---|
-| Hidden blocks may clash with Sodium | Use Fabric's own model system. Tested in step 0 |
+| Hidden blocks may clash with Sodium | They do in one case, see "Results of step 0" |
 | Text library (Adventure) on 26.3 | Paper's docs name `adventure-platform-mod-shared` 7.2.0. Tested in step 0 |
 | Custom worlds behave oddly | One test world in step 0: create, enter, leave, delete |
 | Login depends on the API update | Build the mod side against a test server first |

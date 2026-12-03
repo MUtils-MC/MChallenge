@@ -1,18 +1,15 @@
 plugins {
-    kotlin("jvm")
-    kotlin("plugin.serialization")
-}
-
-group = "de.miraculixx"
-
-repositories {
-    mavenCentral()
+    `kotlin-script`
 }
 
 dependencies {
-    implementation(project(":challenge-api"))
+    val adventureVersion: String by project
+    api(project(":challenge-api"))
+    api("de.miraculixx:mc-commons:1.0.1") { isTransitive = false }
+    compileOnly("net.kyori:adventure-api:$adventureVersion")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.+")
 }
 
-kotlin {
-    jvmToolchain(25)
+sourceSets.main {
+    resources.srcDirs("$rootDir/data/")
 }

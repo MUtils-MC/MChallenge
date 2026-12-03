@@ -1,14 +1,19 @@
 plugins {
-    kotlin("jvm")
-    kotlin("plugin.serialization")
+    `library-script`
 }
 
-group = "de.miraculixx"
+version = "1.6.0"
 
-repositories {
-    mavenCentral()
+dependencies {
+    val adventureVersion: String by project
+    compileOnly("net.kyori:adventure-api:$adventureVersion")
+    compileOnly("net.kyori:adventure-text-serializer-gson:$adventureVersion")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.+")
 }
 
-kotlin {
-    jvmToolchain(25)
+publishing.publications.named<MavenPublication>("maven") {
+    pom {
+        name.set("MChallenge-API")
+        description.set("Access MChallenge through this API")
+    }
 }
