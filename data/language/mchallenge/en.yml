@@ -111,6 +111,7 @@ event:
     forceHunt: "<red><input-1> failed to complete the goal!"
     noDoubleKill: "<red><input-1> killed the same mob twice in a row!"
     hitOrder: "<red><input-1> was not allowed do damage a mob"
+    timeRunOut: "<red><input-1> stayed too long in one area!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
     mlg: "<red><input-1> failed the MLG!"
     partnerItems:
@@ -146,6 +147,7 @@ event:
     item: "Collect Item"
     biome: "Visit Biome"
     waiting: "Waiting for new goal..."
+    noGoals: "<red>Force Collect has no goals enabled! Enable at least one"
   collectBattle:
     finished: "Finished current task"
     notAllowed: "Only new gathered items are allowed!"
@@ -172,6 +174,15 @@ event:
   enterFilter: "Enter a filter for <color:#6e94ff><input-1></color>" #m v1
   hitOrder:
     nextPlayer: "Current Damager: "
+  hunt:
+    finished: "Finished"
+    notRunning: "<red>This hunt is not running"
+  trafficLight:
+    green: "Go"
+    yellow: "Slow down"
+    red: "Stop!"
+  randomizer:
+    goal: "Goal"
   tickRate:
     gameSpeed: "Game Speed"
   vampire:
@@ -181,6 +192,9 @@ event:
   hpDrain:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
+    minimum: "<#B5AEC6>Minimum health"
+  worldDecay:
+    done: "<#B5AEC6>Nothing left to decay"
   enable-flight: "<red>This Challenge requires to allow flight in your <u>server.properties</u>! Otherwise players will be kicked spontaneously for flying."
   experimental:
     missing: "<red>Missing experimental features <u><input-1></u>! <click:run_command:'/experimental-features enable <input-1>'>Click here to enable it (requires rejoin)</click>"
@@ -839,10 +853,10 @@ items:
     TICK_RATE:
       ticks:
         n: "Tick Speed"
-        l: "The range in with the<br>tick speed can change"
+        l: "Range of the game speed in<br>ticks per second (20 = normal)"
       timings:
-        n: "Shuffel Rate"
-        l: "Timings between each<br>tick shuffling"
+        n: "Shuffle Rate"
+        l: "Seconds between two<br>speed changes"
       min:
         n: "Min Speed"
       max:
@@ -925,3 +939,54 @@ tags:
     l: "You can play this Challenge without premium!"
   BETA:
     l: "Not finished yet. Lacks content and/or contains bugs"
+
+#-----------------------------------------#
+#               Fabric Mod                #
+#-----------------------------------------#
+fabric:
+  command:
+    help: "<grey>Use <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> and <blue>/<input-1> start</blue>. Install the mod on your client to get a menu"
+    unknown: "<red>The challenge <input-1> does not exist!"
+    invalidValue: "<red><input-1> is not a valid value!"
+    reset: "<grey>Reset the settings of <blue><input-1>"
+  login:
+    required: "<red><input-1> needs a Premium account! Log in with <blue>/challenge login"
+    needMod: "<red>You need the mod on your client to log in with your Minecraft account!"
+    success: "<green>Logged in as <input-1>, Premium is active!"
+    noPremium: "<yellow>Logged in as <input-1>, but this account has no Premium"
+    logout: "<grey>Logged out"
+    confirmTitle: "Log in this server?"
+    confirmText: "The server gets a Premium pass for your account. It never sees your Minecraft login. Only continue if you trust this server. You can undo this with /challenge logout"
+    error:
+      cancelled: "<red>Login cancelled"
+      mojang: "<red>Mojang did not confirm your Minecraft account. Offline accounts can only play free challenges"
+      rejected: "<red>MUtils rejected the login. Please try again"
+      unreachable: "<red>MUtils is not reachable right now. Please try again later"
+  mod:
+    missing: "<red>These players need the mod for the enabled challenges: <input-1>"
+    required: "<red>The running challenges need the MChallenge mod!<br><white>Download: <input-1>"
+    spectator: "<yellow>The running challenges need the MChallenge mod, so you can only watch. Download: <input-1>"
+  backpack:
+    global: "Global Backpack"
+    owner: "<input-1>'s Backpack"
+  invsee:
+    self: "<red>You can not look into your own inventory!"
+  menu:
+    title: "Challenges"
+    search: "Search"
+    all: "All"
+    favorites: "Favorites"
+    history: "History"
+    filter: "Filter"
+    start: "Start"
+    stop: "Stop"
+    pause: "Pause"
+    resume: "Resume"
+    reset: "Reset"
+    premium: "Needs a Premium account"
+    noSettings: "This challenge has no settings"
+  lowVision:
+    title: "Choose <input-1> blocks you can still see"
+    hint: "All other blocks become invisible. You can not change this later"
+    confirm: "Confirm"
+    paused: "The challenge is paused"

@@ -104,6 +104,7 @@ event:
     forceHunt: "<red><input-1> hat das Ziel nicht erfüllt!"
     noDoubleKill: "<red><input-1> hat den gleichen Mob zweimal hintereinander getötet!"
     hitOrder: "<red><input-1> wurde nicht erlaubt einen Mob zu schlagen"
+    timeRunOut: "<red><input-1> war zu lange in einem Gebiet!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
   mobHunt:
     collect: "<green><input-1> hat <input-2> gefunden!"
@@ -127,6 +128,7 @@ event:
     item: "Sammle Item"
     biome: "Besuche Biom"
     waiting: "Warte auf neues Ziel..."
+    noGoals: "<red>Force Collect hat keine Ziele aktiviert! Aktiviere mindestens eins"
   collectBattle:
     finished: "Aktuelle Aufgabe abgeschlossen"
     notAllowed: "Nur neu gesammelte Items sind erlaubt!"
@@ -153,6 +155,24 @@ event:
   enterFilter: "Gib einen Filter ein für <color:#6e94ff><input-1></color>" #m v1
   hitOrder:
     nextPlayer: "Aktueller Spieler: "
+  mob_hunt:
+    collect: "<green><input-1> hat <input-2> gefunden!"
+    success: "<green>Glückwunsch! Ihr habt alle Mobs gefunden"
+  item_hunt:
+    collect: "<green><input-1> hat <input-2> gesammelt!"
+    success: "<green>Glückwunsch! Ihr habt alle <input-1> Items gesammelt"
+  death_hunt:
+    collect: "<green><input-1> ist an <input-2> gestorben!"
+    success: "<green>Glückwunsch! Ihr seid alle <input-1> Tode gestorben"
+  hunt:
+    finished: "Fertig"
+    notRunning: "<red>Diese Jagd läuft gerade nicht"
+  trafficLight:
+    green: "Los"
+    yellow: "Langsamer"
+    red: "Stopp!"
+  randomizer:
+    goal: "Ziel"
   tickRate:
     gameSpeed: "Spielgeschwindigkeit"
   vampire:
@@ -162,6 +182,9 @@ event:
   hpDrain:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
+    minimum: "<#B5AEC6>Minimale Leben"
+  worldDecay:
+    done: "<#B5AEC6>Nichts mehr übrig"
 #-----------------------------------------#
 #Items                  #
 #Messages only visible on GUI items    #
@@ -785,10 +808,10 @@ items:
     TICK_RATE:
       ticks:
         n: "Tick Geschwindigkeit"
-        l: "The range in with the<br>tick speed can change"
+        l: "Bereich der Spielgeschwindigkeit<br>in Ticks pro Sekunde (20 = normal)"
       timings:
-        n: "Shuffelrate"
-        l: "Timings between each<br>tick shuffling"
+        n: "Wechselrate"
+        l: "Sekunden zwischen zwei<br>Geschwindigkeitswechseln"
       min:
         n: "Minimalgeschwindigkeit"
       max:
@@ -817,3 +840,54 @@ tags:
     l: "You can play this Challenge without premium!"
   BETA:
     l: "Not finished yet. Lacks content and/or contains bugs"
+
+#-----------------------------------------#
+#               Fabric Mod                #
+#-----------------------------------------#
+fabric:
+  command:
+    help: "<grey>Nutze <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> und <blue>/<input-1> start</blue>. Mit der Mod im Client gibt es ein Menü"
+    unknown: "<red>Die Challenge <input-1> existiert nicht!"
+    invalidValue: "<red><input-1> ist kein gültiger Wert!"
+    reset: "<grey>Einstellungen von <blue><input-1></blue> zurückgesetzt"
+  login:
+    required: "<red><input-1> benötigt einen Premium Account! Anmelden mit <blue>/challenge login"
+    needMod: "<red>Für die Anmeldung mit deinem Minecraft Account brauchst du die Mod im Client!"
+    success: "<green>Angemeldet als <input-1>, Premium ist aktiv!"
+    noPremium: "<yellow>Angemeldet als <input-1>, aber dieser Account hat kein Premium"
+    logout: "<grey>Abgemeldet"
+    confirmTitle: "Diesen Server anmelden?"
+    confirmText: "Der Server erhält einen Premium Pass für deinen Account. Deine Minecraft Anmeldung sieht er nie. Fahre nur fort, wenn du diesem Server vertraust. Rückgängig machen kannst du es mit /challenge logout"
+    error:
+      cancelled: "<red>Anmeldung abgebrochen"
+      mojang: "<red>Mojang hat deinen Minecraft Account nicht bestätigt. Offline Accounts können nur kostenlose Challenges spielen"
+      rejected: "<red>MUtils hat die Anmeldung abgelehnt. Bitte versuche es erneut"
+      unreachable: "<red>MUtils ist gerade nicht erreichbar. Bitte versuche es später erneut"
+  mod:
+    missing: "<red>Diese Spieler brauchen die Mod für die aktivierten Challenges: <input-1>"
+    required: "<red>Die laufenden Challenges brauchen die MChallenge Mod!<br><white>Download: <input-1>"
+    spectator: "<yellow>Die laufenden Challenges brauchen die MChallenge Mod, daher kannst du nur zuschauen. Download: <input-1>"
+  backpack:
+    global: "Globaler Rucksack"
+    owner: "Rucksack von <input-1>"
+  invsee:
+    self: "<red>Du kannst nicht in dein eigenes Inventar schauen!"
+  menu:
+    title: "Challenges"
+    search: "Suche"
+    all: "Alle"
+    favorites: "Favoriten"
+    history: "Verlauf"
+    filter: "Filter"
+    start: "Starten"
+    stop: "Stoppen"
+    pause: "Pausieren"
+    resume: "Fortsetzen"
+    reset: "Zurücksetzen"
+    premium: "Benötigt einen Premium Account"
+    noSettings: "Diese Challenge hat keine Einstellungen"
+  lowVision:
+    title: "Wähle <input-1> Blöcke, die du noch sehen kannst"
+    hint: "Alle anderen Blöcke werden unsichtbar. Das lässt sich später nicht ändern"
+    confirm: "Bestätigen"
+    paused: "Die Challenge ist pausiert"

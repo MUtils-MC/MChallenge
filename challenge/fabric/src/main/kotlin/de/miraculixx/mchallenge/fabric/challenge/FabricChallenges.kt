@@ -1,0 +1,61 @@
+package de.miraculixx.mchallenge.fabric.challenge
+
+import de.miraculixx.mchallenge.fabric.mods.force.*
+import de.miraculixx.mchallenge.fabric.mods.misc.*
+import de.miraculixx.mchallenge.fabric.mods.multiplayer.*
+import de.miraculixx.mchallenge.fabric.mods.randomizer.*
+import de.miraculixx.mchallenge.fabric.mods.simple.*
+import de.miraculixx.mchallenge.fabric.mods.worldChanging.*
+import de.miraculixx.mchallenge.modules.challenges.Challenges
+import de.miraculixx.mutils.fabric.network.ClientSupport
+
+/** Only challenges listed here exist on Fabric */
+object FabricChallenges {
+    private class Entry(val clientSupport: ClientSupport, val factory: (ChallengeContext) -> FabricChallenge)
+
+    private val entries = HashMap<Challenges, Entry>()
+
+    init {
+        register(Challenges.HP_DRAIN, ClientSupport.OPTIONAL, ::HPDrain)
+        register(Challenges.WORLD_DECAY, ClientSupport.REQUIRED, ::WorldDecay)
+        register(Challenges.LOW_VISION, ClientSupport.REQUIRED, ::LowVision)
+        register(Challenges.BOOST_UP, ClientSupport.OPTIONAL, ::BoostUp)
+        register(Challenges.DAMAGE_MULTIPLIER, ClientSupport.OPTIONAL, ::DamageMultiplier)
+        register(Challenges.NO_DOUBLE_KILL, ClientSupport.NONE, ::NoDoubleKill)
+        register(Challenges.DISABLED, ClientSupport.OPTIONAL, ::Disabled)
+        register(Challenges.SNEAK_SPAWN, ClientSupport.NONE, ::SneakSpawn)
+        register(Challenges.STAY_AWAY, ClientSupport.OPTIONAL, ::StayAway)
+        register(Challenges.RIGHT_TOOL, ClientSupport.OPTIONAL, ::RightTool)
+        register(Challenges.DAMAGER, ClientSupport.OPTIONAL, ::Damager)
+        register(Challenges.TICK_RATE, ClientSupport.OPTIONAL, ::TickRate)
+        register(Challenges.DAMAGE_DUELL, ClientSupport.NONE, ::DamageDuell)
+        register(Challenges.HIT_ORDER, ClientSupport.OPTIONAL, ::HitOrder)
+        register(Challenges.RUN_RANDOMIZER, ClientSupport.OPTIONAL, ::RunRandomizer)
+        register(Challenges.RANDOMIZER_DAMAGE, ClientSupport.NONE, ::RandomizerDamage)
+        register(Challenges.RANDOMIZER_CHESTS, ClientSupport.NONE, ::RandomizerChests)
+        register(Challenges.FORCE_COLLECT, ClientSupport.OPTIONAL, ::ForceCollect)
+        register(Challenges.ITEM_HUNT, ClientSupport.OPTIONAL, ::ItemHunt)
+        register(Challenges.MOB_HUNT, ClientSupport.OPTIONAL, ::MobHunt)
+        register(Challenges.DEATH_HUNT, ClientSupport.OPTIONAL, ::DeathHunt)
+        register(Challenges.AREA_TIMER, ClientSupport.OPTIONAL, ::AreaTimer)
+        register(Challenges.TRAFFIC_LIGHT, ClientSupport.OPTIONAL, ::TrafficLight)
+        register(Challenges.ANVIL_CRUSHER, ClientSupport.OPTIONAL, ::AnvilCrusher)
+        register(Challenges.BLOCK_WALL, ClientSupport.OPTIONAL, ::BlockWall)
+        register(Challenges.CHUNK_BLOCK_BREAK, ClientSupport.NONE, ::ChunkBlockBreak)
+        register(Challenges.CHUNK_FLATTENER, ClientSupport.OPTIONAL, ::ChunkFlattener)
+        register(Challenges.CHUNK_DECAY, ClientSupport.OPTIONAL, ::ChunkDecay)
+        register(Challenges.CHUNK_CLEARER, ClientSupport.NONE, ::ChunkClearer)
+    }
+
+    val available get() = Challenges.entries.filter { it in entries }
+
+    fun register(challenge: Challenges, clientSupport: ClientSupport, factory: (ChallengeContext) -> FabricChallenge) {
+        entries[challenge] = Entry(clientSupport, factory)
+    }
+
+    fun unregister(challenge: Challenges) = entries.remove(challenge) != null
+
+    fun find(name: String) = available.firstOrNull { it.name.equals(name, true) }
+    fun clientSupport(challenge: Challenges) = entries[challenge]?.clientSupport ?: ClientSupport.NONE
+    fun create(ctx: ChallengeContext) = entries.getValue(ctx.challenge).factory(ctx)
+}
