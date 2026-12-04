@@ -17,7 +17,8 @@ data class MenuState(
     val status: ChallengeStatus,
     val premium: Boolean,
     val challenges: List<ChallengeState>,
-    val history: List<String>
+    val history: List<String>,
+    val devPremium: Boolean = false
 )
 
 @Serializable

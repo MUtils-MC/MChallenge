@@ -3,6 +3,7 @@ package de.miraculixx.mchallenge.fabric.network
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
 import de.miraculixx.mchallenge.fabric.challenge.FabricChallenges
 import de.miraculixx.mchallenge.fabric.command.*
+import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.utils.isAdmin
 import de.miraculixx.mchallenge.modules.challenges.asText
 import de.miraculixx.mchallenge.modules.challenges.flatten
@@ -17,7 +18,8 @@ fun menuState(session: ChallengeSession, open: Boolean) = MenuState(
         val data = session.data(ch)
         ChallengeState(ch.name, data.active, UniversalChallenge(ch) in session.favorites, data.settings.flatten().mapValues { it.value.asText() })
     },
-    session.history.mapNotNull { it.internal?.name }
+    session.history.mapNotNull { it.internal?.name },
+    ServerLogin.devPremium
 )
 
 fun openMenu(session: ChallengeSession, player: ServerPlayer) = CoreNetwork.send(player, ChallengeChannels.MENU, menuState(session, true))

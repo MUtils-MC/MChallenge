@@ -182,6 +182,8 @@ event:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
     minimum: "<#B5AEC6>Minimum health"
+  worldDecay:
+    done: "<#B5AEC6>Nothing left to decay"
   enable-flight: "<red>This Challenge requires to allow flight in your <u>server.properties</u>! Otherwise players will be kicked spontaneously for flying."
   experimental:
     missing: "<red>Missing experimental features <u><input-1></u>! <click:run_command:'/experimental-features enable <input-1>'>Click here to enable it (requires rejoin)</click>"
@@ -972,3 +974,8 @@ fabric:
     reset: "Reset"
     premium: "Needs a Premium account"
     noSettings: "This challenge has no settings"
+  lowVision:
+    title: "Choose <input-1> blocks you can still see"
+    hint: "All other blocks become invisible. You can not change this later"
+    confirm: "Confirm"
+    paused: "The challenge is paused"

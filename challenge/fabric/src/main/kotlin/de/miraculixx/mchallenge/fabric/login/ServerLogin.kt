@@ -25,10 +25,11 @@ class ServerLogin(private val session: ChallengeSession) {
     private val keeper = LoginKeeper(MinecraftLogin(), File(configFolder, "account.json")) { onServer { sendMenuUpdate(session) } }
     private var waiting: UUID? = null
 
-    val premium get() = keeper.premium
+    val premium get() = devPremium || keeper.premium
     val account get() = keeper.account
 
     internal fun start() {
+        if (devPremium) return logger.warn("Premium without an account, only for development")
         if (server.isDedicatedServer) keeper.start(scope)
         else session.scope.events.listen<PlayerJoinEvent> { event ->
             val player = event.player
@@ -82,6 +83,10 @@ class ServerLogin(private val session: ChallengeSession) {
     internal fun close() = scope.cancel()
 
     companion object {
+        /** Only set by the dev module, which is never shipped. Skips the login */
+        @Volatile
+        var devPremium = false
+
         internal fun registerNetwork() = CoreNetwork.receive(ChallengeChannels.LOGIN_ANSWER) { player, answer ->
             ChallengeSession.of(player.level().server)?.login?.answer(player, answer)
         }

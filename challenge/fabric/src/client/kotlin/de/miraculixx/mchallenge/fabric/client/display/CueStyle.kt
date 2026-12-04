@@ -7,6 +7,7 @@ class CueStyle(val color: Int, val markerIcon: String, val hurts: Boolean, val s
     companion object {
         fun of(cue: Cue) = when (cue) {
             Cue.HURT -> CueStyle(HudColors.RED, "icon/heart_broken", true, HudSound.HURT)
+            Cue.LOSS -> CueStyle(HudColors.AMBER, "icon/block_crumble", false, HudSound.LOSS)
         }
     }
 }

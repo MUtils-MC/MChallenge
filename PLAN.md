@@ -251,10 +251,10 @@ Found by reading the code, not by playing.
 
 | # | Step | Days | Done when |
 |---|---|---|---|
-| 0 (done, Sodium open) | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
+| 0 (done) | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
 | 1 (done) | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
-| 2 (done, real API open) | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
-| 3 (packets and utility commands done, World Decay and Low Vision open) | Packets, utility commands, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
+| 2 (done) | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
+| 3 (done) | Packets, utility commands, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
 | 4 | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
 | 5 | M challenges | 26 | 50 finished |
 | 5b | Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
@@ -317,7 +317,21 @@ Still open:
 | `playerState`, `globalState`, `event`, `request` | Done, tested with a real client: start, pause, respawn, stop, new start |
 | Mod *required* | Done: start refused with names, kick with link, or spectator with `/challenge settings vanillaSpectators true` |
 | Utility commands | Done, with tests. Backpack items and positions are saved per world, the backpack settings for all worlds |
-| World Decay, Low Vision | Open, on purpose |
+| World Decay, Low Vision | Done, with and without Sodium. Game test with screenshots for both renderers |
+
+**Hidden blocks** (`HiddenBlocks` in `fabric-core`). Replaces the "Vanilla and Sodium" notes of step 0.
+- The renderer's copy of the world returns air for a hidden block: vanilla `RenderSectionRegion`, Sodium `LevelSlice`.
+  So faces next to it are drawn, and Sodium's occlusion culling no longer counts it as solid. No model wrapping needed.
+- Light is guessed as if the block was air: sky light falls down through hidden blocks until a visible one stops it,
+  block light spreads one block. Dark caves stay dark.
+- With Sodium, the full neighbor sections are copied while something is hidden (it normally copies 2 blocks), for the light guess.
+- Water next to a visible block (waterlogged) disappears when water is hidden. Lava is never hidden.
+- Still shown: block outline (decided), crack overlay, breaking particles, falling blocks and other entities.
+- Not tested: shader mods, other Sodium versions (its mixins fail loudly), the light guess under a visible roof.
+
+**World Decay**: first step right at the start, like Paper. Exactly `steps` steps hide every block, the ground only in the second half.
+**Low Vision**: the choice screen opens on start and for late joiners. Exactly the set amount, final. Esc opens the pause menu,
+the screen comes back after. Everything is hidden until the choice is confirmed. Blocks without an item (portals) can not be picked.
 
 Good to know:
 - Players who were made spectators get their old game mode back when the challenges stop, also after a restart.
@@ -404,7 +418,7 @@ after all, choose C, and #97 makes that clearly cheaper than I first thought. A 
 
 | Risk | Answer |
 |---|---|
-| Hidden blocks may clash with Sodium | They do in one case, see "Results of step 0" |
+| Hidden blocks may clash with Sodium | Solved in step 3, see "Hidden blocks" there |
 | Text library (Adventure) on 26.3 | Paper's docs name `adventure-platform-mod-shared` 7.2.0. Tested in step 0 |
 | Custom worlds behave oddly | One test world in step 0: create, enter, leave, delete |
 | Login depends on the API update | Build the mod side against a test server first |

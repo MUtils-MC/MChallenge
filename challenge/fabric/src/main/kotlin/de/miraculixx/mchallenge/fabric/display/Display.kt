@@ -54,7 +54,8 @@ enum class Urgency(internal val bar: BossEvent.BossBarColor) {
 /** Something happened to the player. See STYLE.md before adding one */
 @Serializable
 enum class Cue(internal val vanilla: Holder<SoundEvent>) {
-    HURT(Holder.direct(SoundEvents.PLAYER_HURT))
+    HURT(Holder.direct(SoundEvents.PLAYER_HURT)),
+    LOSS(Holder.direct(SoundEvents.BEACON_DEACTIVATE))
 }
 
 /** @param text short and without words, shown on a marker below the display */

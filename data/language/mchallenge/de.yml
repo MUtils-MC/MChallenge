@@ -163,6 +163,8 @@ event:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
     minimum: "<#B5AEC6>Minimale Leben"
+  worldDecay:
+    done: "<#B5AEC6>Nichts mehr übrig"
 #-----------------------------------------#
 #Items                  #
 #Messages only visible on GUI items    #
@@ -864,3 +866,8 @@ fabric:
     reset: "Zurücksetzen"
     premium: "Benötigt einen Premium Account"
     noSettings: "Diese Challenge hat keine Einstellungen"
+  lowVision:
+    title: "Wähle <input-1> Blöcke, die du noch sehen kannst"
+    hint: "Alle anderen Blöcke werden unsichtbar. Das lässt sich später nicht ändern"
+    confirm: "Bestätigen"
+    paused: "Die Challenge ist pausiert"

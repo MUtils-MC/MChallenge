@@ -2,6 +2,10 @@ plugins {
     `fabric-script`
 }
 
+repositories {
+    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
+}
+
 loom {
     splitEnvironmentSourceSets()
     mods.register("mchallenge") {
@@ -52,4 +56,6 @@ dependencies {
     implementation(include(project(":challenge-api"))!!)
     implementation(include(project(":mbridge"))!!)
     localRuntime(project(":challenge-dev"))
+    // "-Psodium" runs the game and the tests with Sodium
+    if (providers.gradleProperty("sodium").isPresent) localRuntime("maven.modrinth:sodium:${property("sodiumVersion")}")
 }

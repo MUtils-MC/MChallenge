@@ -1,5 +1,6 @@
 package de.miraculixx.mutils.fabric.client
 
+import de.miraculixx.mutils.fabric.client.render.HiddenBlocks
 import de.miraculixx.mutils.fabric.network.*
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking
@@ -46,5 +47,8 @@ object ClientNetwork {
 }
 
 object FabricCoreClient : ClientModInitializer {
-    override fun onInitializeClient() = ClientNetwork.register()
+    override fun onInitializeClient() {
+        ClientNetwork.register()
+        HiddenBlocks.register()
+    }
 }

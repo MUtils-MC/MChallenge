@@ -4,6 +4,7 @@
   "hud.warn": { "sounds": [{ "name": "minecraft:note/bell", "volume": 0.5, "pitch": 0.7 }] },
   "hud.tick": { "sounds": [{ "name": "minecraft:note/hat", "volume": 0.7 }] },
   "hud.tick_last": { "sounds": [{ "name": "minecraft:note/bit", "volume": 0.4 }] },
+  "cue.loss": { "sounds": [{ "name": "minecraft:block/beacon/deactivate", "volume": 0.6, "pitch": 1.3 }] },
   "cue.hurt": {
     "sounds": ["minecraft:damage/hit1", "minecraft:damage/hit2", "minecraft:damage/hit3"],
     "subtitle": "subtitles.entity.player.hurt"

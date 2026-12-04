@@ -8,6 +8,7 @@ import de.miraculixx.mchallenge.fabric.client.trLines
 import de.miraculixx.mchallenge.fabric.client.trString
 import de.miraculixx.mchallenge.fabric.network.MenuActionType
 import de.miraculixx.mchallenge.modules.challenges.Challenges
+import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout
 import net.minecraft.client.gui.layouts.LinearLayout
@@ -30,7 +31,8 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
         layout.removeChildren()
         val header = layout.addToHeader(LinearLayout.vertical().spacing(4))
         header.defaultCellSetting().alignHorizontallyCenter()
-        header.addChild(StringWidget(title, font))
+        val devTitle = Component.empty().append(title).append(Component.literal(" (DEV premium)").withStyle(ChatFormatting.GOLD))
+        header.addChild(StringWidget(if (ClientMenu.state.devPremium) devTitle else title, font))
         val tools = header.addChild(LinearLayout.horizontal().spacing(6))
         tools.addChild(EditBox(font, 180, 20, tr("fabric.menu.search")).apply {
             setHint(tr("fabric.menu.search"))

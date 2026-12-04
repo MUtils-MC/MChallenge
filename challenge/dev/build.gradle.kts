@@ -9,3 +9,7 @@ loom {
         programArgs("--username", "Vanilla")
     }
 }
+
+dependencies {
+    compileOnly(project(":challenge-fabric"))
+}

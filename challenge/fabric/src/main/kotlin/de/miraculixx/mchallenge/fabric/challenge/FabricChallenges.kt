@@ -1,6 +1,8 @@
 package de.miraculixx.mchallenge.fabric.challenge
 
 import de.miraculixx.mchallenge.fabric.mods.simple.HPDrain
+import de.miraculixx.mchallenge.fabric.mods.worldChanging.LowVision
+import de.miraculixx.mchallenge.fabric.mods.worldChanging.WorldDecay
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mutils.fabric.network.ClientSupport
 
@@ -12,6 +14,8 @@ object FabricChallenges {
 
     init {
         register(Challenges.HP_DRAIN, ClientSupport.OPTIONAL, ::HPDrain)
+        register(Challenges.WORLD_DECAY, ClientSupport.REQUIRED, ::WorldDecay)
+        register(Challenges.LOW_VISION, ClientSupport.REQUIRED, ::LowVision)
     }
 
     val available get() = Challenges.entries.filter { it in entries }
