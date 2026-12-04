@@ -22,6 +22,7 @@ Contains some shortcuts that i often need for development, like gradle tasks.
 
 Run for specific Challenge (e.g. LOW_VISION)
 - `./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION`
+- `./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION -Psodium` - with sodium
 - `gamescope --backend headless -W 1280 -H 720 -- ./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION` - hidden background
 
 
