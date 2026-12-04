@@ -1,9 +1,12 @@
-package de.miraculixx.mchallenge.test
+package de.miraculixx.mchallenge.test.core
 
+import de.miraculixx.mchallenge.test.*
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
+import de.miraculixx.mchallenge.fabric.challenge.FabricChallenges
 import de.miraculixx.mchallenge.fabric.display.DisplayData
 import de.miraculixx.mchallenge.fabric.display.Urgency
+import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.utils.config.configFolder
@@ -15,7 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.server.level.ServerPlayer
 import java.io.File
 
-class ChallengeTests {
+class SessionTests {
     private fun run(helper: GameTestHelper, command: String) =
         helper.level.server.commands.performPrefixedCommand(helper.level.server.createCommandSourceStack(), command)
 
@@ -83,6 +86,13 @@ class ChallengeTests {
     }
 
     @GameTest
+    fun everyChallengeHasTests(helper: GameTestHelper) {
+        val missing = FabricChallenges.available.filter { challenge -> ChallengeTestGroups.all.none { challenge in it.challenges } }
+        checkEquals(emptyList(), missing, "challenges without a test group in ChallengeTestGroups")
+        helper.succeed()
+    }
+
+    @GameTest
     fun teams(helper: GameTestHelper) {
         val session = ChallengeSession.of(helper.level.server)!!
         val player = helper.player("teamer")
@@ -97,6 +107,7 @@ class ChallengeTests {
 
     @GameTest
     fun premiumNeedsAnAccount(helper: GameTestHelper) {
+        ServerLogin.devPremium = false
         checkEquals(false, ChallengeSession.of(helper.level.server)!!.login.premium, "premium")
         helper.succeed()
     }

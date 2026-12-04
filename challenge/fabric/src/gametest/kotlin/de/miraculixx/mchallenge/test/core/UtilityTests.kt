@@ -1,5 +1,6 @@
-package de.miraculixx.mchallenge.test
+package de.miraculixx.mchallenge.test.core
 
+import de.miraculixx.mchallenge.test.*
 import com.mojang.serialization.JsonOps
 import de.miraculixx.mchallenge.fabric.utility.Backpacks
 import de.miraculixx.mchallenge.fabric.utility.Positions

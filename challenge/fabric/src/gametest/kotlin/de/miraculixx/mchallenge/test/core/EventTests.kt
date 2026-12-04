@@ -1,5 +1,6 @@
-package de.miraculixx.mchallenge.test
+package de.miraculixx.mchallenge.test.core
 
+import de.miraculixx.mchallenge.test.*
 import de.miraculixx.mutils.fabric.ServerScope
 import de.miraculixx.mutils.fabric.event.*
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps

@@ -23,6 +23,11 @@ fabricApi.configureTests {
     eula = true
 }
 
+// "-Pchallenge=LOW_VISION,HP_DRAIN" only runs the test groups of these challenges, see ChallengeTestGroup
+providers.gradleProperty("challenge").orNull?.let { only ->
+    tasks.withType<JavaExec>().configureEach { systemProperty("mchallenge.test", only) }
+}
+
 tasks.named<ProcessResources>("processClientResources") {
     from("$rootDir/data/assets/sprites") { into("assets/mchallenge/textures/gui/sprites") }
 }

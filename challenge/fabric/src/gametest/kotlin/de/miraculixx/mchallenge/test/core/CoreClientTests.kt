@@ -1,7 +1,8 @@
 @file:Suppress("UnstableApiUsage")
 
-package de.miraculixx.mchallenge.test
+package de.miraculixx.mchallenge.test.core
 
+import de.miraculixx.mchallenge.test.*
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.mbridge.login.MinecraftLogin
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeContext
@@ -12,26 +13,18 @@ import de.miraculixx.mchallenge.fabric.client.ClientChallenge
 import de.miraculixx.mchallenge.fabric.client.ClientChallengeContext
 import de.miraculixx.mchallenge.fabric.client.ClientChallenges
 import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
-import de.miraculixx.mchallenge.fabric.client.display.HudSound
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
 import de.miraculixx.mchallenge.fabric.client.menu.ChallengeScreen
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
 import de.miraculixx.mchallenge.fabric.client.menu.SettingsScreen
-import de.miraculixx.mchallenge.fabric.display.Cue
-import de.miraculixx.mchallenge.fabric.display.CueData
-import de.miraculixx.mchallenge.fabric.display.Display
-import de.miraculixx.mchallenge.fabric.display.DisplayData
-import de.miraculixx.mchallenge.fabric.display.Urgency
+import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.network.MenuActionType
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.utils.config.configFolder
-import de.miraculixx.mcommons.text.cmp
 import de.miraculixx.mutils.fabric.client.ClientNetwork
 import de.miraculixx.mutils.fabric.network.ClientSupport
 import kotlinx.serialization.serializer
-import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
 import net.minecraft.client.Minecraft
@@ -43,16 +36,17 @@ import net.minecraft.world.level.GameType
 import java.io.File
 import java.util.*
 
-class ClientTests : FabricClientGameTest {
+/** Login, menu, packets and the mod gate. Uses Health Drainer as the example challenge */
+class CoreClientTests(private val messages: MutableList<String>) {
     private val accountFile get() = File(configFolder, "account.json")
-    private val messages: MutableList<String> = Collections.synchronizedList(ArrayList())
     private val confirmed: MutableList<String> = Collections.synchronizedList(ArrayList())
 
-    override fun runTest(context: ClientGameTestContext) {
+    fun run(context: ClientGameTestContext) {
+        // The dev module skips the login, these tests need the real one
+        ServerLogin.devPremium = false
         val api = FakeApi(context.computeOnClient<UUID, Exception> { it.user.profileId })
         System.setProperty("mutils.api", api.url)
         ClientLogin.confirmAccount = { _, serverId -> confirmed += serverId }
-        ClientReceiveMessageEvents.GAME.register { message, _ -> messages += message.string }
         accountFile.delete()
         try {
             singleplayer(context, api)
@@ -104,7 +98,6 @@ class ClientTests : FabricClientGameTest {
             context.waitTicks(30)
             context.takeScreenshot("hud")
             checkEquals(0, world.server.computeOnServer<Int, Exception> { it.customBossEvents.events.size }, "bossbars for a modded player")
-            hud(context, world.server)
             utility(context, world.server)
 
             context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge stop") }
@@ -287,61 +280,6 @@ class ClientTests : FabricClientGameTest {
         override fun stop() {
             stopped = true
         }
-    }
-
-    private fun hud(context: ClientGameTestContext, server: TestServerContext) {
-        context.runOnClient<Exception> { client -> HudSound.entries.forEach { check(client.soundManager.getSoundEvent(it.id) != null, "sound ${it.id} is missing") } }
-        fun waitFor(timeout: Int, condition: (DisplayData) -> Boolean) = context.waitFor({ ClientDisplays.shown.firstOrNull()?.let(condition) == true }, timeout)
-
-        waitFor(800) { it.urgency == Urgency.CRITICAL }
-        context.takeScreenshot("hud-critical")
-        server.runCommand("challenge pause")
-        waitFor(40) { it.paused }
-        context.waitTicks(5)
-        context.takeScreenshot("hud-paused")
-        server.runCommand("challenge resume")
-        waitFor(40) { !it.paused }
-        server.runCommand("bossbar add test \"Boss\"")
-        server.runCommand("bossbar set test players @a")
-        waitFor(300) { it.seconds!! <= 2 }
-        context.takeScreenshot("hud-last")
-        context.waitFor({ ClientDisplays.lastCue != null }, 100)
-        listOf(1, 1, 2, 4, 8, 20).forEachIndexed { i, ticks ->
-            context.waitTicks(ticks)
-            context.takeScreenshot("hud-cue-$i")
-        }
-        checkEquals(CueData("HP_DRAIN.next", Cue.HURT, "-5.0"), ClientDisplays.lastCue, "cue")
-        checkEquals(10f, context.computeOnClient<Float, Exception> { it.player!!.maxHealth }, "max health")
-        checkEquals(0, messages.count { "Current Health" in it }, "chat about health")
-        checkEquals(1, messages.count { "Next health draining" in it }, "chat about the next drain")
-        check(ClientDisplays.shown.first().urgency == Urgency.CALM, "still urgent after the drain")
-        var second: Display? = null
-        server.runOnServer<Exception> { s -> second = ChallengeSession.of(s)!!.displays.create("test", "CLOCK").also { it.update(0.2f, 150) { cmp("Second challenge") } } }
-        context.waitFor { ClientDisplays.shown.any { it.urgency == Urgency.WARN } }
-        context.waitTicks(10)
-        context.takeScreenshot("hud-two")
-        server.runOnServer<Exception> { second!!.remove() }
-        context.waitFor { ClientDisplays.shown.size == 1 }
-        server.runCommand("bossbar remove test")
-
-        fun settings(interval: Int, percentage: Int) = server.runOnServer<Exception> { s ->
-            val values = ChallengeSession.of(s)!!.data(Challenges.HP_DRAIN).settings.flatten()
-            values["interval"]!!.toInt()!!.setValue(interval)
-            values["percentage"]!!.toInt()!!.setValue(percentage)
-        }
-        server.runCommand("challenge stop")
-        context.waitFor { ClientDisplays.shown.isEmpty() }
-        settings(2, 90)
-        server.runCommand("challenge start")
-        waitFor(200) { it.note != null }
-        context.waitTicks(5)
-        context.takeScreenshot("hud-done-0")
-        context.waitTicks(60)
-        context.takeScreenshot("hud-done-1")
-        checkEquals(CueData("HP_DRAIN.next", Cue.HURT, "-0.5"), ClientDisplays.lastCue, "no drain after the minimum")
-        checkEquals(1f, context.computeOnClient<Float, Exception> { it.player!!.maxHealth }, "minimum health")
-        checkEquals(null, ClientDisplays.shown.first().seconds, "time after the minimum")
-        settings(30, 50)
     }
 
     private fun dedicated(context: ClientGameTestContext, api: FakeApi) {
