@@ -6,18 +6,33 @@ import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
 import de.miraculixx.mchallenge.fabric.challenge.FabricChallenges
 import de.miraculixx.mchallenge.fabric.client.ClientChallenges
+import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
+import de.miraculixx.mchallenge.fabric.display.Cue
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.modules.challenges.setText
+import de.miraculixx.mchallenge.test.challenge.force.HuntTests
+import de.miraculixx.mchallenge.test.challenge.misc.FallingTests
+import de.miraculixx.mchallenge.test.challenge.misc.TimerTests
+import de.miraculixx.mchallenge.test.challenge.multiplayer.MultiplayerTests
+import de.miraculixx.mchallenge.test.challenge.randomizer.RandomizerTests
+import de.miraculixx.mchallenge.test.challenge.simple.DamageRuleTests
 import de.miraculixx.mchallenge.test.challenge.simple.HPDrainTests
+import de.miraculixx.mchallenge.test.challenge.simple.NearbyTests
+import de.miraculixx.mchallenge.test.challenge.simple.TickRateTests
+import de.miraculixx.mchallenge.test.challenge.worldChanging.ChunkTests
 import de.miraculixx.mchallenge.test.challenge.worldChanging.WorldChangingTests
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.server.level.ServerPlayer
 
 /** Every group, a challenge without one fails the core tests */
 object ChallengeTestGroups {
-    val all = listOf(HPDrainTests, WorldChangingTests)
+    val all = listOf(
+        HPDrainTests, DamageRuleTests, NearbyTests, TickRateTests, MultiplayerTests, RandomizerTests,
+        HuntTests, TimerTests, FallingTests, ChunkTests, WorldChangingTests
+    )
     val selected get() = all.filter { it.selected }
 }
 
@@ -88,6 +103,16 @@ class ChallengeTestContext(val context: ClientGameTestContext, val server: TestS
         }
         context.waitFor { ClientChallenges.running.isEmpty() }
     }
+
+    /** The own player on the server, a new object after every respawn */
+    fun <T> player(action: (ServerPlayer) -> T): T = server.computeOnServer<T, Exception> { action(it.playerList.players.first()) }
+
+    fun waitForMessage(text: String, timeout: Int = 200) = context.waitFor({ messages.any { text in it } }, timeout)
+
+    /** [ClientDisplays.lastCue] stays from earlier groups, so this also checks the display */
+    fun waitForCue(display: String, cue: Cue, timeout: Int = 100) = context.waitFor({ ClientDisplays.lastCue?.let { it.display == display && it.cue == cue } == true }, timeout)
+
+    fun waitForRespawn() = server.waitFor({ it.playerList.players.first().let { p -> p.isAlive && p.connection.hasClientLoaded() } }, 100)
 
     fun hud(visible: Boolean) = context.runOnClient<Exception> { if (it.gui.hud.isHidden == visible) it.gui.hud.toggle() }
 }

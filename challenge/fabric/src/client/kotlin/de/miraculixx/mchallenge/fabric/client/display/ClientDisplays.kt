@@ -2,6 +2,7 @@ package de.miraculixx.mchallenge.fabric.client.display
 
 import de.miraculixx.mchallenge.fabric.display.CueData
 import de.miraculixx.mchallenge.fabric.display.DisplayData
+import de.miraculixx.mchallenge.fabric.display.Displays
 import de.miraculixx.mchallenge.fabric.network.ChallengeChannels
 import de.miraculixx.mutils.fabric.client.ClientNetwork
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
@@ -11,15 +12,21 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
-/** Plates are top centered, boss bars move below them */
+/** Plates top centered, boss bars move below them. Badges at top left */
 object ClientDisplays {
     private const val TOP = 2
-    private val plates = LinkedHashMap<String, Plate>()
+    private val plates = LinkedHashMap<String, HudPlate>()
+    private val looks = HashMap<String, (DisplayData) -> HudPlate>(mapOf(Displays.BADGE to ::Badge))
     private var height = 0
 
     val shown get() = plates.values.filter { !it.leaving }.map { it.data }
     var lastCue: CueData? = null
         private set
+
+    /** A drawing other than the title plate, used by displays with this look */
+    fun look(name: String, factory: (DisplayData) -> HudPlate) {
+        looks[name] = factory
+    }
 
     internal fun register() {
         ClientNetwork.receive(ChallengeChannels.DISPLAY) { show(it) }
@@ -46,7 +53,7 @@ object ClientDisplays {
     private fun show(data: DisplayData) {
         val plate = plates[data.id]
         if (plate != null && !plate.leaving) return plate.update(data)
-        plates[data.id] = Plate(data)
+        plates[data.id] = looks[data.look]?.invoke(data) ?: Plate(data)
         HudSound.SHOW.play()
     }
 
@@ -70,7 +77,8 @@ object ClientDisplays {
         plates.values.removeIf { it.gone }
         val font = Minecraft.getInstance().font
         var y = TOP
-        plates.values.forEach { y += it.render(graphics, font, y) }
-        height = if (plates.isEmpty()) 0 else y
+        var corner = TOP
+        plates.values.forEach { if (it.corner) corner += it.render(graphics, font, corner) else y += it.render(graphics, font, y) }
+        height = if (y == TOP) 0 else y
     }
 }

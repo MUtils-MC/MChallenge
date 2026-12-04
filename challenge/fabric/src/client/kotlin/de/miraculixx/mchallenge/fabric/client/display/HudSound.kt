@@ -13,7 +13,9 @@ enum class HudSound(path: String, private val source: SoundSource = SoundSource.
     TICK("hud.tick"),
     TICK_LAST("hud.tick_last"),
     HURT("cue.hurt", SoundSource.PLAYERS),
-    LOSS("cue.loss");
+    LOSS("cue.loss"),
+    GAIN("cue.gain"),
+    NEWS("cue.news");
 
     val id = hudId(path)
 

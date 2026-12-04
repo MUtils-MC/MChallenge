@@ -326,14 +326,14 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
             TICK_RATE -> mapOf(
                 "ticks" to ChallengeSectionSetting(
                     "RECOVERY_COMPASS", mapOf(
-                        "min" to ChallengeIntSetting("GOLD_NUGGET", 3, "t", max = 100, min = 1, step = 1),
-                        "max" to ChallengeIntSetting("GOLD_INGOT", 80, "t", max = 500, min = 10, step = 1)
+                        "min" to ChallengeIntSetting("GOLD_NUGGET", 3, "tps", max = 100, min = 1, step = 1),
+                        "max" to ChallengeIntSetting("GOLD_INGOT", 60, "tps", max = 500, min = 10, step = 1)
                     )
                 ),
                 "timings" to ChallengeSectionSetting(
                     "CLOCK", mapOf(
-                        "min" to ChallengeIntSetting("GOLD_NUGGET", 20*8, "t", max = 20*120, min = 30, step = 10),
-                        "max" to ChallengeIntSetting("GOLD_INGOT", 820*30, "t", max = 20*120, min = 30, step = 10)
+                        "min" to ChallengeIntSetting("GOLD_NUGGET", 8, "s", max = 120, min = 2, step = 1),
+                        "max" to ChallengeIntSetting("GOLD_INGOT", 30, "s", max = 120, min = 2, step = 1)
                     )
                 )
             )

@@ -9,6 +9,8 @@ import net.minecraft.util.Util
 object HudColors {
     const val RED = 0xE8364A
     const val AMBER = 0xFFB02E
+    const val GREEN = 0x3FCF7A
+    const val BLUE = 0x3FA7FF
     const val WHITE = 0xFFFFFF
     const val TEXT = 0xF4EFFA
     const val TEXT_WARN = 0xFFE08A

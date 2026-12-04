@@ -255,7 +255,7 @@ Found by reading the code, not by playing.
 | 1 (done) | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
 | 2 (done) | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
 | 3 (done) | Packets, utility commands, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
-| 4 | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
+| 4 (done) | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
 | 5 | M challenges | 26 | 50 finished |
 | 5b | Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
 | 6 | Custom worlds and the other L challenges | 35 | All 61 finished |
@@ -343,25 +343,40 @@ Still open:
 - **Not tested:** two clients with the mod at once, and an older mod version.
 - **Addon challenges:** the client part takes any name, the server part only knows our own list.
 
-### Before step 4
+### Results of step 4
 
-Challenge bugs and decisions are discussed later. What the S challenges still need:
-- **Events:** picking up XP, closing a menu, creating loot, landing falling blocks, flowing fluids, block and mob drops, pet deaths.
-- **Shared code:** own death messages, hunts with commands and saved progress, more cues than `HURT`.
-- **Texts:** `event.timer.remaining`, `event.randomizer.goal` and `event.death.timeRunOut` do not exist.
+All 27 S challenges run on Fabric. Every one has a client game test (`challenge/<category>`), screenshots for each display and mark.
+The first beta is not released yet.
 
-| Challenge | To discuss |
+| Part | State |
 |---|---|
-| BOOST_UP | "Only Mobs" turned on boosts everything |
-| RUN_RANDOMIZER | Global mode gives 6 items, normal mode 64 |
-| AREA_TIMER, HIT_ORDER | Ignore `global` and `visual` |
-| STAY_AWAY | Checks only one nearby mob |
-| CHUNK_BLOCK_BREAK | Bundled drops vanish if the block count is a multiple of 64, and only count one item per block |
-| DAMAGER | Interval mode adds another timer on each resume |
-| MOB_HUNT | Pausing ends the hunt |
-| ITEM_HUNT | Crafted items do not seem to count |
-| NO_DOUBLE_KILL | With `global`, a first kill on a player counts as a double kill |
-| FORCE_COLLECT, TRAFFIC_LIGHT | Fail if min is above max |
+| Events | 7 new: picking up XP, inventory changes, mining progress, landing falling blocks, flowing fluids, chest loot, death messages. Each has a game test |
+| Shared code | Own death messages (`ctx.kill`, `ctx.hurt`), hunts with `/itemhunt`, `/mobhunt`, `/deathhunt` (`skip`, `reset`) and progress saved with the world, item and mob pools |
+| Display | Cues `GAIN` and `NEWS`, `tone` for displays without a countdown, a display per player (`updateEach`), the icon can change |
+| World marks | `WorldMarks` in `fabric-core`: pixel art rings from a brush sprite, squares on the ground, outlines. Same with Sodium |
+| Client parts | Stay Away (danger ring), Boost Up (ring of the range), Anvil Crusher (shadow below each anvil), Block Wall (marks on the ground of the next walls), Right Tool (no crack with a wrong tool), Tick Rate (the own player gets faster above 100% too) |
+| HUD | Traffic Light draws a traffic light instead of the plate. Badges top left: Disabled (blocked actions), Damage Multiplier (`x2`). Hit Order shows the face of the player. Area Timer and Force Collect show an icon per biome group, height and world |
+
+Paper bugs fixed on Fabric (the list in section 5 and the old "to discuss" list):
+- Boost Up "Only Mobs" boosts only living entities. Stay Away checks the nearest mob. Damager has one timer. Mob Hunt keeps the hunt when paused.
+- Item Hunt checks every inventory change. No Double Kill starts without a previous kill.
+- Chunk Block Break drops the real items of every block, split into full stacks. Chunk Clearer compares the right axes.
+- Force Collect and Traffic Light swap min and max. Tick Rate uses its settings, the default of `timings.max` is now `20*30` (also on Paper).
+- Run Randomizer gives 64 items in both modes. Area Timer `global` and Hit Order `visual` work.
+
+Decided while building:
+- Damage Duell does not hurt the attacker, like its description says. Paper hurts the attacker too.
+- Right Tool gives a wooden axe with half durability. Paper meant that too, but gave a full one.
+- Tick Rate goes back to normal speed while paused.
+- Random items (Run Randomizer, Randomizer Chests, Item Hunt, Force Collect) only come from items you can get in survival.
+- Disabled crafting only blocks the crafting table, like Paper. The 2x2 grid in the inventory still works.
+- Anvil Crusher: damage by anvils does not speed it up, a player is safe for 5 seconds after respawning.
+- Boost Up works every tick, also when the player stands still. Only players in survival or adventure boost.
+- Tick Rate: `ticks` is the range of ticks per second (default 3 to 60), `timings` are seconds (default 8 to 30). Paper ignores both.
+
+Still open:
+- **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`), how the new cues sound.
+- Spanish and French have no texts for the new messages yet.
 
 ## 7. Moving the Timer in
 

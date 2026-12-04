@@ -18,13 +18,19 @@ import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.ExperienceOrb
+import net.minecraft.world.entity.item.FallingBlockEntity
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Input
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.entity.ChestBlockEntity
+import net.minecraft.world.level.storage.loot.BuiltInLootTables
+import net.minecraft.network.chat.Component
 import net.minecraft.world.level.portal.TeleportTransition
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
@@ -363,6 +369,120 @@ class EventTests {
             checkEquals(1, events.size, "events")
             checkEquals(cancelled, helper.level.getEntity(events.single().entity.uuid) == null, "missing")
         }
+        helper.succeed()
+    }
+
+    @GameTest
+    fun pickupExperience(helper: GameTestHelper) {
+        val player = helper.player()
+        helper.cancelling<PlayerPickupExperienceEvent>({
+            player.takeXpDelay = 0
+            player.totalExperience = 0
+            val orb = ExperienceOrb(helper.level, player.x, player.y, player.z, 5)
+            helper.level.addFreshEntity(orb)
+            orb.playerTouch(player)
+            orb.discard()
+        }) { cancelled, events ->
+            checkEquals(1, events.size, "events")
+            checkEquals(if (cancelled) 0 else 5, player.totalExperience, "experience")
+        }
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun inventoryChange(helper: GameTestHelper) {
+        val player = helper.player()
+        val events = helper.recording<InventoryChangeEvent> {
+            player.inventory.add(ItemStack(Items.EMERALD))
+            player.inventoryMenu.broadcastChanges()
+        }
+        check(events.any { it.item.`is`(Items.EMERALD) }, "no event for the emerald: ${events.map { it.item }}")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun mining(helper: GameTestHelper) {
+        val player = helper.player()
+        val pos = helper.absolutePos(BlockPos(2, 1, 2))
+        helper.level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState())
+        val state = helper.level.getBlockState(pos)
+        val events = helper.recording<BlockMiningEvent> { check(state.getDestroyProgress(player, helper.level, pos) > 0f, "normal progress") }
+        checkEquals(pos, events.single().pos, "position")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<BlockMiningEvent> { it.progress = 0f }
+        val progress = state.getDestroyProgress(player, helper.level, pos)
+        listener.unregister()
+        checkEquals(0f, progress, "changed progress")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest(maxTicks = 100)
+    fun fallingBlockLand(helper: GameTestHelper) {
+        val events = ArrayList<FallingBlockLandEvent>()
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<FallingBlockLandEvent> {
+            events.add(it)
+            if (events.size == 1) it.cancelled = true
+        }
+        val first = helper.absolutePos(BlockPos(1, 4, 1))
+        val second = helper.absolutePos(BlockPos(3, 4, 3))
+        FallingBlockEntity.fall(helper.level, first, Blocks.SAND.defaultBlockState())
+        helper.runAfterDelay(20) { FallingBlockEntity.fall(helper.level, second, Blocks.SAND.defaultBlockState()) }
+        helper.succeedWhen {
+            check(events.size == 2, "landed ${events.size}")
+            listener.unregister()
+            check(helper.level.getBlockState(events[0].pos).isAir, "cancelled block was placed")
+            check(helper.level.getBlockState(events[1].pos).`is`(Blocks.SAND), "block was not placed")
+        }
+    }
+
+    @GameTest
+    fun fluidSpread(helper: GameTestHelper) {
+        val pos = helper.absolutePos(BlockPos(2, 1, 2))
+        val around = Direction.entries.filter { it != Direction.UP }.map { pos.relative(it) }
+        helper.cancelling<FluidSpreadEvent>({
+            around.forEach { helper.level.setBlock(it, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS) }
+            helper.level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS)
+            helper.level.getFluidState(pos).tick(helper.level, pos, helper.level.getBlockState(pos))
+        }) { cancelled, events ->
+            checkEquals(pos, events.firstOrNull()?.pos, "position")
+            checkEquals(cancelled, around.all { helper.level.getFluidState(it).isEmpty }, "no water around it")
+        }
+        around.plus(pos).forEach { helper.level.setBlock(it, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS) }
+        helper.succeed()
+    }
+
+    @GameTest
+    fun lootGenerate(helper: GameTestHelper) {
+        val pos = helper.absolutePos(BlockPos(2, 1, 2))
+        fun open(): List<ItemStack> {
+            helper.level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())
+            helper.level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState())
+            val chest = helper.level.getBlockEntity(pos) as ChestBlockEntity
+            chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON, 1L)
+            chest.unpackLootTable(null)
+            return (0 until chest.containerSize).map { chest.getItem(it) }.filterNot { it.isEmpty }
+        }
+        val events = helper.recording<LootGenerateEvent> { check(open().isNotEmpty(), "normal loot") }
+        check(events.single().items.isNotEmpty(), "items in the event")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<LootGenerateEvent> { it.items.clear() }
+        val loot = open()
+        listener.unregister()
+        checkEquals(emptyList(), loot, "cleared loot")
+        helper.setBlock(BlockPos(2, 1, 2), Blocks.AIR)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun deathMessage(helper: GameTestHelper) {
+        val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+        val events = helper.recording<DeathMessageEvent> { pig.combatTracker.deathMessage }
+        checkEquals(pig, events.single().entity, "entity")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<DeathMessageEvent> { it.message = Component.literal("changed") }
+        val message = pig.combatTracker.deathMessage.string
+        listener.unregister()
+        checkEquals("changed", message, "message")
         helper.succeed()
     }
 

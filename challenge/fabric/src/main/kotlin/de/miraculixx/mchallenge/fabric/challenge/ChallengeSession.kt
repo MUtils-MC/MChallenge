@@ -38,12 +38,16 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     val displays = Displays(this)
     val teams = FabricTeams(this)
     val login = ServerLogin(this)
+    val damage = ChallengeDamage(this)
     val favorites: MutableSet<UniversalChallenge> = favoritesFile.loadConfig(emptySet<UniversalChallenge>()).toMutableSet()
     val history: MutableList<UniversalChallenge> = historyFile.loadConfig(emptyList<UniversalChallenge>()).toMutableList()
     var status = ChallengeStatus.STOPPED
         private set
     val running get() = active.map { it.ctx.challenge }
     internal val contexts get() = active.map { it.ctx }
+
+    /** The running instance, null while stopped */
+    fun instance(challenge: Challenges): FabricChallenge? = active.firstOrNull { it.ctx.challenge == challenge }?.challenge
 
     fun data(challenge: Challenges) = settings.getSetting(challenge)
 
@@ -140,6 +144,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         teams.load()
         teams.setup()
         displays.setup()
+        damage.setup()
         gate.setup()
         login.start()
     }

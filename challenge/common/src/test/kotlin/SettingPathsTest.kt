@@ -25,6 +25,6 @@ class SettingPathsTest {
     @Test
     fun everyDefaultIsValid() {
         val broken = Challenges.entries.flatMap { c -> c.getDefaultSettings().flatten().filterNot { it.value.setText(it.value.asText()) }.map { "$c.${it.key}" } }
-        assertEquals(listOf("TICK_RATE.timings.max"), broken) // known, see PLAN.md
+        assertEquals(emptyList<String>(), broken)
     }
 }

@@ -2,6 +2,7 @@ package de.miraculixx.mchallenge.fabric.challenge
 
 import de.miraculixx.challenge.api.settings.ChallengeSetting
 import de.miraculixx.mchallenge.fabric.display.Display
+import de.miraculixx.mchallenge.fabric.display.Displays
 import de.miraculixx.mchallenge.fabric.network.ChallengeNetwork
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
@@ -12,6 +13,7 @@ import de.miraculixx.mutils.fabric.event.PlayerRespawnEvent
 import de.miraculixx.mutils.fabric.task.Task
 import kotlinx.serialization.KSerializer
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.LivingEntity
 
 /** Everything one running challenge owns */
 class ChallengeContext(val session: ChallengeSession, val challenge: Challenges, run: Int) {
@@ -57,7 +59,18 @@ class ChallengeContext(val session: ChallengeSession, val challenge: Challenges,
             if (closed) it.cancel()
         }
 
-    fun display(id: String, icon: String? = null) = session.displays.create("${challenge.name}.$id", icon).also { displays.add(it) }
+    /** Damage by the challenge. [death] is a key below `event.death`, it becomes the death message */
+    fun hurt(entity: LivingEntity, amount: Float, death: String? = null, force: Boolean = false) = session.damage.hurt(entity, amount, death, force)
+    fun kill(entity: LivingEntity, death: String? = null) = session.damage.kill(entity, death)
+
+    /** Players in survival or adventure */
+    val playing get() = players.filter { it.playing }
+
+    /** @param look name of a drawing the client part registered in `ClientDisplays.look`, the title plate without */
+    fun display(id: String, icon: String? = null, look: String? = null) = session.displays.create("${challenge.name}.$id", icon, look).also { displays.add(it) }
+
+    /** A [Displays.BADGE] at the top left. Players without the mod get nothing */
+    fun badge(id: String, icon: String? = null) = session.displays.create("${challenge.name}.$id", icon, Displays.BADGE, false).also { displays.add(it) }
 
     /** Only for the client part of the challenge, players without the mod get nothing */
     fun <T> globalState(name: String, serializer: KSerializer<T>, initial: T) = network.globalState(name, serializer, initial)

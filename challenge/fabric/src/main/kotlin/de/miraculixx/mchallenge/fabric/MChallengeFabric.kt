@@ -5,6 +5,7 @@ import de.miraculixx.mchallenge.fabric.command.registerCommands
 import de.miraculixx.mchallenge.fabric.network.ChallengeNetwork
 import de.miraculixx.mchallenge.fabric.network.registerMenu
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
+import de.miraculixx.mchallenge.fabric.mods.force.Hunt
 import de.miraculixx.mchallenge.fabric.utility.registerUtilityCommands
 import de.miraculixx.mchallenge.utils.config.ConfigManager
 import de.miraculixx.mchallenge.utils.config.configFolder
@@ -30,6 +31,7 @@ object MChallengeFabric : ModInitializer {
         ChallengeSession.registerLifecycle()
         registerCommands()
         registerUtilityCommands()
+        Hunt.registerCommands()
         registerMenu()
         ChallengeNetwork.register()
         ServerLogin.registerNetwork()

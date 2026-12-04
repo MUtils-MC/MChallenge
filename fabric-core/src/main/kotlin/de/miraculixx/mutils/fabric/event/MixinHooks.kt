@@ -3,12 +3,16 @@ package de.miraculixx.mutils.fabric.event
 import de.miraculixx.mutils.fabric.ServerScope
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.BlockPos
+import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.ExperienceOrb
+import net.minecraft.world.entity.item.FallingBlockEntity
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
@@ -91,4 +95,44 @@ object MixinHooks {
 
     @JvmStatic
     fun merge(entity: ItemEntity, other: ItemEntity) = fire(entity.server) { ItemMergeEvent(entity, other) }?.cancelled == true
+
+    @JvmStatic
+    fun pickupExperience(player: ServerPlayer, orb: ExperienceOrb) = fire(player.server) { PlayerPickupExperienceEvent(player, orb) }?.cancelled == true
+
+    @JvmStatic
+    fun inventoryChange(player: ServerPlayer, item: ItemStack) {
+        fire(player.server) { InventoryChangeEvent(player, item) }
+    }
+
+    /** On the client [ClientRules.mining] decides, so a wrong tool does not even start the crack animation */
+    @JvmStatic
+    fun mining(player: Player, pos: BlockPos, state: BlockState, progress: Float): Float {
+        if (player !is ServerPlayer) return if (player.level().isClientSide && ClientRules.mining?.invoke(player, state) == false) 0f else progress
+        return fire(player.server) { BlockMiningEvent(player, pos, state, progress) }?.progress ?: progress
+    }
+
+    @JvmStatic
+    fun land(entity: FallingBlockEntity, pos: BlockPos) = fire(entity.server) { FallingBlockLandEvent(entity, pos) }?.cancelled == true
+
+    @JvmStatic
+    fun spread(level: ServerLevel, pos: BlockPos) = fire(level.server) { FluidSpreadEvent(level, pos) }?.cancelled == true
+
+    @JvmStatic
+    fun loot(level: ServerLevel, items: MutableList<ItemStack>) {
+        fire(level.server) { LootGenerateEvent(level, items) }
+    }
+
+    @JvmStatic
+    fun deathMessage(entity: LivingEntity, message: Component): Component =
+        fire(entity.server) { DeathMessageEvent(entity, message) }?.message ?: message
+}
+
+/** Rules the client part of a challenge sets for the own player */
+object ClientRules {
+    @Volatile
+    var mining: ((Player, BlockState) -> Boolean)? = null
+
+    /** true: the client follows a tick rate above normal too */
+    @Volatile
+    var fasterTicks = false
 }

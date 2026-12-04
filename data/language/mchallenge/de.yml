@@ -104,6 +104,7 @@ event:
     forceHunt: "<red><input-1> hat das Ziel nicht erfüllt!"
     noDoubleKill: "<red><input-1> hat den gleichen Mob zweimal hintereinander getötet!"
     hitOrder: "<red><input-1> wurde nicht erlaubt einen Mob zu schlagen"
+    timeRunOut: "<red><input-1> war zu lange in einem Gebiet!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
   mobHunt:
     collect: "<green><input-1> hat <input-2> gefunden!"
@@ -127,6 +128,7 @@ event:
     item: "Sammle Item"
     biome: "Besuche Biom"
     waiting: "Warte auf neues Ziel..."
+    noGoals: "<red>Force Collect hat keine Ziele aktiviert! Aktiviere mindestens eins"
   collectBattle:
     finished: "Aktuelle Aufgabe abgeschlossen"
     notAllowed: "Nur neu gesammelte Items sind erlaubt!"
@@ -153,6 +155,24 @@ event:
   enterFilter: "Gib einen Filter ein für <color:#6e94ff><input-1></color>" #m v1
   hitOrder:
     nextPlayer: "Aktueller Spieler: "
+  mob_hunt:
+    collect: "<green><input-1> hat <input-2> gefunden!"
+    success: "<green>Glückwunsch! Ihr habt alle Mobs gefunden"
+  item_hunt:
+    collect: "<green><input-1> hat <input-2> gesammelt!"
+    success: "<green>Glückwunsch! Ihr habt alle <input-1> Items gesammelt"
+  death_hunt:
+    collect: "<green><input-1> ist an <input-2> gestorben!"
+    success: "<green>Glückwunsch! Ihr seid alle <input-1> Tode gestorben"
+  hunt:
+    finished: "Fertig"
+    notRunning: "<red>Diese Jagd läuft gerade nicht"
+  trafficLight:
+    green: "Los"
+    yellow: "Langsamer"
+    red: "Stopp!"
+  randomizer:
+    goal: "Ziel"
   tickRate:
     gameSpeed: "Spielgeschwindigkeit"
   vampire:
@@ -788,10 +808,10 @@ items:
     TICK_RATE:
       ticks:
         n: "Tick Geschwindigkeit"
-        l: "The range in with the<br>tick speed can change"
+        l: "Bereich der Spielgeschwindigkeit<br>in Ticks pro Sekunde (20 = normal)"
       timings:
-        n: "Shuffelrate"
-        l: "Timings between each<br>tick shuffling"
+        n: "Wechselrate"
+        l: "Sekunden zwischen zwei<br>Geschwindigkeitswechseln"
       min:
         n: "Minimalgeschwindigkeit"
       max:

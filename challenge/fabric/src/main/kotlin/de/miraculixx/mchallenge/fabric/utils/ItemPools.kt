@@ -1,0 +1,35 @@
+package de.miraculixx.mchallenge.fabric.utils
+
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.flag.FeatureFlags
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.SpawnEggItem
+
+/** Things that challenges pick at random */
+object ItemPools {
+    private val CREATIVE = setOf(
+        Items.BEDROCK, Items.BARRIER, Items.LIGHT, Items.STRUCTURE_VOID, Items.DEBUG_STICK, Items.KNOWLEDGE_BOOK, Items.SPAWNER,
+        Items.TRIAL_SPAWNER, Items.VAULT, Items.BUDDING_AMETHYST, Items.REINFORCED_DEEPSLATE, Items.END_PORTAL_FRAME, Items.PETRIFIED_OAK_SLAB,
+        Items.PLAYER_HEAD, Items.FARMLAND, Items.DIRT_PATH, Items.FROGSPAWN, Items.CHORUS_PLANT, Items.AIR
+    )
+    private val CREATIVE_NAMES = listOf("spawn_egg", "command_block", "infested_", "structure_", "jigsaw", "test_")
+
+    /** Items players can get in survival */
+    val survival: List<Item> by lazy {
+        BuiltInRegistries.ITEM.filter { item ->
+            val name = BuiltInRegistries.ITEM.getKey(item).path
+            item !in CREATIVE && CREATIVE_NAMES.none { it in name } && item.isEnabled(FeatureFlags.DEFAULT_FLAGS)
+        }
+    }
+
+    /** Living mobs with a spawn egg, without the player */
+    val mobs: List<EntityType<*>> by lazy {
+        BuiltInRegistries.ENTITY_TYPE.filter { type -> SpawnEggItem.byId(type).isPresent && type != EntityTypes.PLAYER && type.isEnabled(FeatureFlags.DEFAULT_FLAGS) }
+    }
+
+    fun id(item: Item) = BuiltInRegistries.ITEM.getKey(item).toString()
+    fun eggOf(type: EntityType<*>): String? = SpawnEggItem.byId(type).map { id(it.value()) }.orElse(null)
+}

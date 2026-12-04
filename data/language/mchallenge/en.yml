@@ -111,6 +111,7 @@ event:
     forceHunt: "<red><input-1> failed to complete the goal!"
     noDoubleKill: "<red><input-1> killed the same mob twice in a row!"
     hitOrder: "<red><input-1> was not allowed do damage a mob"
+    timeRunOut: "<red><input-1> stayed too long in one area!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
     mlg: "<red><input-1> failed the MLG!"
     partnerItems:
@@ -146,6 +147,7 @@ event:
     item: "Collect Item"
     biome: "Visit Biome"
     waiting: "Waiting for new goal..."
+    noGoals: "<red>Force Collect has no goals enabled! Enable at least one"
   collectBattle:
     finished: "Finished current task"
     notAllowed: "Only new gathered items are allowed!"
@@ -172,6 +174,15 @@ event:
   enterFilter: "Enter a filter for <color:#6e94ff><input-1></color>" #m v1
   hitOrder:
     nextPlayer: "Current Damager: "
+  hunt:
+    finished: "Finished"
+    notRunning: "<red>This hunt is not running"
+  trafficLight:
+    green: "Go"
+    yellow: "Slow down"
+    red: "Stop!"
+  randomizer:
+    goal: "Goal"
   tickRate:
     gameSpeed: "Game Speed"
   vampire:
@@ -842,10 +853,10 @@ items:
     TICK_RATE:
       ticks:
         n: "Tick Speed"
-        l: "The range in with the<br>tick speed can change"
+        l: "Range of the game speed in<br>ticks per second (20 = normal)"
       timings:
-        n: "Shuffel Rate"
-        l: "Timings between each<br>tick shuffling"
+        n: "Shuffle Rate"
+        l: "Seconds between two<br>speed changes"
       min:
         n: "Min Speed"
       max:
