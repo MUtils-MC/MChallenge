@@ -29,6 +29,8 @@ multiplayer must keep working.
 | MBridge, Challenge-API | Move into this repo |
 | Rhythm Craft | TODO, not part of this plan |
 | Timer | Moves into this repo, as the last step before release (section 7) |
+| Saved progress | Challenges with progress, like the hunts, save it per world |
+| Utility commands | `/heal`, `/backpack` and so on: server side and simple |
 
 ## 1. What exists today
 
@@ -48,8 +50,11 @@ multiplayer must keep working.
 | `ChallengeManager`, `StatusChanger`, `TeamManager` | Reuse with small changes |
 | Commands and menus | Rewrite |
 | Challenges | Rewrite, same rules |
-| Competition, invsee, hide, backpack, position | Rewrite, after the challenges |
-| Spectator | Drop. It is never switched on today |
+| Utility commands: heal, backpack, hide/show, invsee, position, rule | Done on Fabric, see "Results of step 3" |
+| Competition | Rewrite, after the challenges |
+| `/reset` | Open, see "World reset" in section 3 |
+| `/experimental-features` | Dropped, not needed anymore |
+| Spectator, `/spectate` | Dropped. Already mostly removed and never switched on today |
 
 ## 2. Repo layout
 
@@ -126,16 +131,26 @@ The player's secret Minecraft login token goes only to Mojang, **never to our AP
 There is one packet to the client and one to the server. Challenges share them and never register their own.
 
 ```kotlin
-class Ghost(ctx: ChallengeContext) : FabricChallenge(ctx) {
-    override val clientSupport = ClientSupport.REQUIRED
+// Server, in FabricChallenges
+register(Challenges.GHOST, ClientSupport.REQUIRED, ::Ghost)
 
+class Ghost(ctx: ChallengeContext) : FabricChallenge(ctx) {
     val phase = ctx.playerState("phase", GhostPhase.serializer(), GhostPhase.NONE)
     val pulse = ctx.event("pulse", Pulse.serializer())
     val toggle = ctx.request("toggle", Toggle.serializer()) { player, msg -> }
 }
 
-@ClientSide(Challenges.GHOST)
-class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx)
+// Client
+ClientChallenges.register("GHOST", ::GhostClient)
+
+class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
+    val phase = ctx.state("phase", GhostPhase.serializer(), GhostPhase.NONE)
+    val toggle = ctx.request("toggle", Toggle.serializer())
+
+    init {
+        ctx.event("pulse", Pulse.serializer()) { pulse -> }
+    }
+}
 ```
 
 | The challenge wants to… | It uses |
@@ -149,7 +164,7 @@ class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx)
 mod answers with its version. A client that cannot receive it is marked as *vanilla*.
 
 **Built-in rules**, for stability and not against cheating:
-- Every packet has a session number, so leftovers from a stopped challenge are ignored.
+- Every packet has a session number, and every challenge start its own number, so leftovers from a stopped challenge are ignored.
 - Handlers run on the main thread. A broken packet is logged and skipped.
 - Unknown packets are ignored, so slightly older clients can still join.
 - Addons use the same calls under their own name.
@@ -239,7 +254,7 @@ Found by reading the code, not by playing.
 | 0 (done, Sodium open) | Try the risky parts: text library, one custom world, hidden blocks with and without Sodium, login | 5 | Each has a clear yes or no |
 | 1 (done) | Move Paper, bring in MBridge and Challenge-API, create `common` | 5 | Paper works as before |
 | 2 (done, real API open) | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
-| 3 | Packets, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
+| 3 (packets and utility commands done, World Decay and Low Vision open) | Packets, utility commands, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
 | 4 | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
 | 5 | M challenges | 26 | 50 finished |
 | 5b | Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
@@ -283,7 +298,7 @@ Health Drainer runs in singleplayer and on a dedicated server. The API has to be
 | Challenges | `ctx.listen`, `ctx.task` and `ctx.display` pause and clean up by themselves |
 | Login | Tested with a fake API: singleplayer, dedicated, cancelled, API down, Mojang says no, log out, restart |
 | Menu, HUD, commands, teams | Done. Teams and settings are shared by all worlds in `config/MUtils/Challenges` |
-| Packets | Hello message and session number are done. `playerState`, `event` and so on come in step 3 |
+| Packets | Hello message and session number. The rest: see "Results of step 3" |
 | Finished jar | Starts on a real server, with the network library packed in |
 
 Still open:
@@ -294,6 +309,45 @@ Still open:
 - **Tested over LAN** with one client with and one without the mod (`runVanillaClient`): Health Drainer, boss bar, chat.
 - **Not tested:** two clients with the mod at once, a real Mojang login with the new `serverId`.
 - Spanish and French have no texts for the new menu and login yet. They show the server's default language.
+
+### Results of step 3
+
+| Part | State |
+|---|---|
+| `playerState`, `globalState`, `event`, `request` | Done, tested with a real client: start, pause, respawn, stop, new start |
+| Mod *required* | Done: start refused with names, kick with link, or spectator with `/challenge settings vanillaSpectators true` |
+| Utility commands | Done, with tests. Backpack items and positions are saved per world, the backpack settings for all worlds |
+| World Decay, Low Vision | Open, on purpose |
+
+Good to know:
+- Players who were made spectators get their old game mode back when the challenges stop, also after a restart.
+- A request from the client is ignored while the challenge is paused.
+- `/backpack` and `/position` work for everyone. The setup, resets and all other utility commands are for admins.
+- Hidden players are gone from the tab list too, and become visible again after a restart.
+
+Still open:
+- **Not tested:** two clients with the mod at once, and an older mod version.
+- **Addon challenges:** the client part takes any name, the server part only knows our own list.
+
+### Before step 4
+
+Challenge bugs and decisions are discussed later. What the S challenges still need:
+- **Events:** picking up XP, closing a menu, creating loot, landing falling blocks, flowing fluids, block and mob drops, pet deaths.
+- **Shared code:** own death messages, hunts with commands and saved progress, more cues than `HURT`.
+- **Texts:** `event.timer.remaining`, `event.randomizer.goal` and `event.death.timeRunOut` do not exist.
+
+| Challenge | To discuss |
+|---|---|
+| BOOST_UP | "Only Mobs" turned on boosts everything |
+| RUN_RANDOMIZER | Global mode gives 6 items, normal mode 64 |
+| AREA_TIMER, HIT_ORDER | Ignore `global` and `visual` |
+| STAY_AWAY | Checks only one nearby mob |
+| CHUNK_BLOCK_BREAK | Bundled drops vanish if the block count is a multiple of 64, and only count one item per block |
+| DAMAGER | Interval mode adds another timer on each resume |
+| MOB_HUNT | Pausing ends the hunt |
+| ITEM_HUNT | Crafted items do not seem to count |
+| NO_DOUBLE_KILL | With `global`, a first kill on a player counts as a double kill |
+| FORCE_COLLECT, TRAFFIC_LIGHT | Fail if min is above max |
 
 ## 7. Moving the Timer in
 

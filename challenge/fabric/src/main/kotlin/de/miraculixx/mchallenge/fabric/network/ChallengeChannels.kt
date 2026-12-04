@@ -44,6 +44,11 @@ object ChallengeChannels {
     val DISPLAY = Channel("mchallenge:display", serializer<DisplayData>())
     val DISPLAY_HIDE = Channel("mchallenge:display_hide", serializer<String>())
     val CUE = Channel("mchallenge:cue", serializer<CueData>())
+    val CHALLENGE_SYNC = Channel("mchallenge:challenge_sync", serializer<ChallengeSync>())
+    val CHALLENGE_STOP = Channel("mchallenge:challenge_stop", serializer<String>())
+    val CHALLENGE_STATE = Channel("mchallenge:challenge_state", serializer<ChallengeMessage>())
+    val CHALLENGE_EVENT = Channel("mchallenge:challenge_event", serializer<ChallengeMessage>())
+    val CHALLENGE_REQUEST = Channel("mchallenge:challenge_request", serializer<ChallengeMessage>())
     val LOGIN_REQUEST = Channel("mchallenge:login_request", serializer<LoginRequest>())
     val LOGIN_ANSWER = Channel("mchallenge:login_answer", serializer<LoginAnswer>())
 }

@@ -5,6 +5,7 @@ import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
 import de.miraculixx.mchallenge.fabric.network.ChallengeChannels
 import de.miraculixx.mchallenge.fabric.utils.locale
 import de.miraculixx.mchallenge.fabric.utils.native
+import de.miraculixx.mchallenge.fabric.utils.play
 import de.miraculixx.mcommons.text.cmp
 import de.miraculixx.mcommons.text.plus
 import de.miraculixx.mutils.fabric.event.PlayerJoinEvent
@@ -13,12 +14,10 @@ import de.miraculixx.mutils.fabric.network.CoreNetwork
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.Component
 import net.minecraft.core.Holder
-import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.server.level.ServerBossEvent
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
-import net.minecraft.sounds.SoundSource
 import net.minecraft.world.BossEvent
 import java.util.*
 
@@ -96,9 +95,6 @@ class Display internal constructor(private val displays: Displays, private val i
         if (CoreNetwork.hasMod(player)) CoreNetwork.send(player, ChallengeChannels.CUE, CueData(id, cue, text)) else player.play(cue.vanilla)
         sounds.forEach { player.play(it) }
     }
-
-    private fun ServerPlayer.play(sound: Holder<SoundEvent>) =
-        connection.send(ClientboundSoundPacket(sound, SoundSource.PLAYERS, x, y, z, 1f, 1f, random.nextLong()))
 
     fun hide() {
         content = null

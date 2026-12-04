@@ -2,8 +2,10 @@ package de.miraculixx.mchallenge.fabric
 
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
 import de.miraculixx.mchallenge.fabric.command.registerCommands
+import de.miraculixx.mchallenge.fabric.network.ChallengeNetwork
 import de.miraculixx.mchallenge.fabric.network.registerMenu
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
+import de.miraculixx.mchallenge.fabric.utility.registerUtilityCommands
 import de.miraculixx.mchallenge.utils.config.ConfigManager
 import de.miraculixx.mchallenge.utils.config.configFolder
 import de.miraculixx.mcommons.text.*
@@ -27,7 +29,9 @@ object MChallengeFabric : ModInitializer {
 
         ChallengeSession.registerLifecycle()
         registerCommands()
+        registerUtilityCommands()
         registerMenu()
+        ChallengeNetwork.register()
         ServerLogin.registerNetwork()
     }
 }

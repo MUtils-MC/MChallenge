@@ -11,7 +11,9 @@ data class SettingsData(
     val gui: GuiSettings = GuiSettings(),
     var reset: Boolean = false,
     var resetSeed: String? = null,
-    var metrics: Boolean = true
+    var metrics: Boolean = true,
+    /** Fabric only, lets players without the mod watch instead of kicking them */
+    var vanillaSpectators: Boolean = false
 )
 
 @Serializable

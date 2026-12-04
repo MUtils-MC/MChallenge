@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.PacketFlow
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.CommonListenerCookie
 import net.minecraft.world.level.GameType
@@ -21,7 +22,10 @@ import java.net.InetSocketAddress
 import java.util.*
 
 /** A vanilla player in survival */
-fun GameTestHelper.player(name: String = "test${(0..99999).random()}", uuid: UUID = UUID.randomUUID()): ServerPlayer {
+fun GameTestHelper.player(name: String = "test${(0..99999).random()}", uuid: UUID = UUID.randomUUID()): ServerPlayer =
+    fakePlayer(level, absoluteVec(Vec3(1.5, 1.0, 1.5)), name, uuid)
+
+fun fakePlayer(level: ServerLevel, pos: Vec3, name: String, uuid: UUID = UUID.randomUUID()): ServerPlayer {
     val cookie = CommonListenerCookie.createInitial(GameProfile(uuid, name), false)
     val player = ServerPlayer(level.server, level, cookie.gameProfile(), cookie.clientInformation())
     val connection = Connection(PacketFlow.SERVERBOUND)
@@ -30,7 +34,6 @@ fun GameTestHelper.player(name: String = "test${(0..99999).random()}", uuid: UUI
     player.setGameMode(GameType.SURVIVAL)
     player.connection.handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket())
     (1..5).forEach { id -> runCatching { player.acceptTeleport(id) } }
-    val pos = absoluteVec(Vec3(1.5, 1.0, 1.5))
     player.connection.teleport(pos.x, pos.y, pos.z, 0f, 0f)
     player.connection.resetPosition()
     (1..5).forEach { id -> runCatching { player.acceptTeleport(id) } }

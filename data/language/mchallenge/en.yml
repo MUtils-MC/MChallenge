@@ -949,6 +949,15 @@ fabric:
       mojang: "<red>Mojang did not confirm your Minecraft account. Offline accounts can only play free challenges"
       rejected: "<red>MUtils rejected the login. Please try again"
       unreachable: "<red>MUtils is not reachable right now. Please try again later"
+  mod:
+    missing: "<red>These players need the mod for the enabled challenges: <input-1>"
+    required: "<red>The running challenges need the MChallenge mod!<br><white>Download: <input-1>"
+    spectator: "<yellow>The running challenges need the MChallenge mod, so you can only watch. Download: <input-1>"
+  backpack:
+    global: "Global Backpack"
+    owner: "<input-1>'s Backpack"
+  invsee:
+    self: "<red>You can not look into your own inventory!"
   menu:
     title: "Challenges"
     search: "Search"

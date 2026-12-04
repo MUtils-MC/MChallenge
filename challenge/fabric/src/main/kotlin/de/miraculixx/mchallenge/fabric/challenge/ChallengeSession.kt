@@ -31,6 +31,8 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     private val historyFile = File(configFolder, "history.json")
     private val settings = HashMap<Challenges, ChallengeData>()
     private val active = ArrayList<Running>()
+    private val gate = ModGate(this)
+    private var runs = 0
 
     val server = scope.server
     val displays = Displays(this)
@@ -41,6 +43,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     var status = ChallengeStatus.STOPPED
         private set
     val running get() = active.map { it.ctx.challenge }
+    internal val contexts get() = active.map { it.ctx }
 
     fun data(challenge: Challenges) = settings.getSetting(challenge)
 
@@ -50,12 +53,18 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         data(challenge).active = wasActive
     }
 
+    private val enabled get() = FabricChallenges.available.filter { data(it).active }
+    private fun isLocked(challenge: Challenges) = !login.premium && ChallengeTags.FREE !in challenge.filter
+
+    /** Players who keep the enabled challenges from starting because they do not have the mod */
+    fun playersWithoutMod() = gate.missing(enabled.filterNot { isLocked(it) })
+
     fun start(): Boolean {
-        if (status == ChallengeStatus.RUNNING) return false
+        if (status == ChallengeStatus.RUNNING || playersWithoutMod().isNotEmpty()) return false
         if (status == ChallengeStatus.PAUSED) stop()
-        FabricChallenges.available.filter { data(it).active }.forEach { challenge ->
-            if (!login.premium && ChallengeTags.FREE !in challenge.filter) return@forEach server.broadcast("fabric.login.required", challenge.name)
-            val ctx = ChallengeContext(this, challenge)
+        enabled.forEach { challenge ->
+            if (isLocked(challenge)) return@forEach server.broadcast("fabric.login.required", challenge.name)
+            val ctx = ChallengeContext(this, challenge, ++runs)
             val instance = guard(challenge) { FabricChallenges.create(ctx).takeIf { it.start() } } ?: return@forEach ctx.close()
             active.add(Running(ctx, instance))
             val entry = UniversalChallenge(challenge)
@@ -78,6 +87,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         }
         active.clear()
         status = ChallengeStatus.STOPPED
+        gate.release()
         sendMenuUpdate(this)
         return true
     }
@@ -130,6 +140,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         teams.load()
         teams.setup()
         displays.setup()
+        gate.setup()
         login.start()
     }
 

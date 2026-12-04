@@ -841,6 +841,15 @@ fabric:
       mojang: "<red>Mojang hat deinen Minecraft Account nicht bestätigt. Offline Accounts können nur kostenlose Challenges spielen"
       rejected: "<red>MUtils hat die Anmeldung abgelehnt. Bitte versuche es erneut"
       unreachable: "<red>MUtils ist gerade nicht erreichbar. Bitte versuche es später erneut"
+  mod:
+    missing: "<red>Diese Spieler brauchen die Mod für die aktivierten Challenges: <input-1>"
+    required: "<red>Die laufenden Challenges brauchen die MChallenge Mod!<br><white>Download: <input-1>"
+    spectator: "<yellow>Die laufenden Challenges brauchen die MChallenge Mod, daher kannst du nur zuschauen. Download: <input-1>"
+  backpack:
+    global: "Globaler Rucksack"
+    owner: "Rucksack von <input-1>"
+  invsee:
+    self: "<red>Du kannst nicht in dein eigenes Inventar schauen!"
   menu:
     title: "Challenges"
     search: "Suche"

@@ -1,6 +1,7 @@
 package de.miraculixx.mutils.fabric.mixin;
 
 import de.miraculixx.mutils.fabric.event.MixinHooks;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -12,6 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
+    @ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
+    private boolean mutils$hide(boolean visible) {
+        return visible && !MixinHooks.isHidden((ServerPlayer) (Object) this);
+    }
+
     @Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("HEAD"), cancellable = true)
     private void mutils$teleport(TeleportTransition transition, CallbackInfoReturnable<ServerPlayer> cir) {
         var self = (ServerPlayer) (Object) this;

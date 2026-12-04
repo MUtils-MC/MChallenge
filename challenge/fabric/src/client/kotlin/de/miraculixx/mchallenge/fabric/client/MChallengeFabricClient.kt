@@ -8,6 +8,7 @@ import net.fabricmc.api.ClientModInitializer
 object MChallengeFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
         ClientDisplays.register()
+        ClientChallenges.register()
         ClientMenu.register()
         ClientLogin.register()
     }

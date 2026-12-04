@@ -1,5 +1,6 @@
 package de.miraculixx.mutils.fabric.event
 
+import de.miraculixx.mutils.fabric.ServerScope
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
@@ -28,6 +29,9 @@ object MixinHooks {
     fun sneak(player: ServerPlayer, sneaking: Boolean) {
         if (player.isShiftKeyDown != sneaking) fire(player.server) { PlayerSneakEvent(player, sneaking) }
     }
+
+    @JvmStatic
+    fun isHidden(player: ServerPlayer) = player.server?.let { ServerScope.of(it) }?.visibility?.isHidden(player) == true
 
     @JvmStatic
     fun swapHands(player: ServerPlayer) = fire(player.server) { PlayerSwapHandsEvent(player) }?.cancelled == true

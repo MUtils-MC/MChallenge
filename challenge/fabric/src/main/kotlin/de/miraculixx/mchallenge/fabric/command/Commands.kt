@@ -52,6 +52,8 @@ internal fun Ctx.player(): ServerPlayer = source.playerOrException
 
 internal fun startChallenges(source: Source, session: ChallengeSession) = when {
     session.status == ChallengeStatus.RUNNING -> source.send("command.challenge.alreadyOn")
+    session.playersWithoutMod().isNotEmpty() ->
+        source.server.broadcast("fabric.mod.missing", session.playersWithoutMod().joinToString(", ") { it.plainTextName })
     session.start() -> source.server.broadcast("command.challenge.start", source.textName)
     else -> source.send("command.challenge.failed")
 }
@@ -121,6 +123,13 @@ private fun challengeCommand(name: String) = literal(name) {
                 MUtilsBridge.debug = active
                 ConfigManager.settings.debug = active
                 source.send("command.debug", active.toString())
+            })
+        })
+        then(literal("vanillaSpectators") {
+            then(Commands.argument("active", BoolArgumentType.bool()).run {
+                val active = BoolArgumentType.getBool(this, "active")
+                ConfigManager.settings.vanillaSpectators = active
+                source.send("command.updateRule", "vanillaSpectators", active.toString())
             })
         })
         then(literal("language") {

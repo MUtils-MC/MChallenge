@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer
 class ServerScope private constructor(val server: MinecraftServer) {
     val events = EventBus()
     val tasks = TaskScheduler()
+    val visibility = PlayerVisibility(this)
 
     /** Only answers packets made for this server, 0 is never used */
     val sessionId = (1..Int.MAX_VALUE).random()
