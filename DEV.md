@@ -14,3 +14,14 @@ Contains some shortcuts that i often need for development, like gradle tasks.
 ## Building
 - `./gradlew build` - Builds & runs all tests
 
+---
+
+## Testing
+- `./gradlew :challenge-fabric:runGameTest`       - Server tests
+- `./gradlew :challenge-fabric:runClientGameTest` - Client tests
+
+Run for specific Challenge (e.g. LOW_VISION)
+- `./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION`
+- `gamescope --backend headless -W 1280 -H 720 -- ./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION` - hidden background
+
+
