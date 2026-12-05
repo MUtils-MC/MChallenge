@@ -1008,6 +1008,12 @@ fabric:
     resumeInfo: "Continues the paused challenges"
     pauseOff: "Only possible while the challenges run"
     noResults: "No challenge matches :("
+    settings: "Settings"
+    theme: "Theme"
+    themeInfo: "Look of this menu, only for you"
+    themes:
+      vanilla: "Vanilla"
+      dark: "Dark"
     category:
       CHUNKY: "Chunky"
       RANDOMIZER: "Randomizer"

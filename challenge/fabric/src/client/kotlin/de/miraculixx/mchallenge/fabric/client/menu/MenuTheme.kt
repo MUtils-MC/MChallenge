@@ -2,6 +2,10 @@ package de.miraculixx.mchallenge.fabric.client.menu
 
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
 import de.miraculixx.mchallenge.fabric.client.display.hudId
+import de.miraculixx.mchallenge.utils.config.configFolder
+import de.miraculixx.mchallenge.utils.config.loadConfig
+import de.miraculixx.mchallenge.utils.config.saveConfig
+import kotlinx.serialization.Serializable
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -24,10 +28,11 @@ class MenuColors(
 )
 
 class MenuIcons(val star: Sprite, val starEmpty: Sprite, val play: Sprite, val pause: Sprite, val stop: Sprite, val clock: Sprite, val gem: Sprite,
-                val down: Sprite, val right: Sprite, val back: Sprite, val search: Sprite)
+                val down: Sprite, val right: Sprite, val back: Sprite, val search: Sprite, val gear: Sprite)
 
 /** Every sprite and color of the menus. Widgets only use these, so another theme swaps the look without code changes */
 class MenuTheme(
+    val id: String,
     val panel: Sprite, val inset: Sprite, val card: Sprite, val cardHover: Sprite, val cardOn: Sprite, val check: Sprite, val slot: Sprite,
     val radio: Sprite, val radioHover: Sprite, val radioOn: Sprite, val divider: Sprite, val tag: Sprite,
     val button: Sprite, val buttonHover: Sprite, val buttonOff: Sprite, val field: Sprite, val fieldFocus: Sprite,
@@ -42,8 +47,17 @@ class MenuTheme(
 object MenuThemes {
     private fun game(path: String, w: Int = 0, h: Int = 0) = Sprite(Identifier.withDefaultNamespace(path), w, h)
     private fun own(path: String, w: Int = 0, h: Int = 0) = Sprite(hudId("menu/$path"), w, h)
+    private fun dark(path: String, w: Int = 0, h: Int = 0) = own("dark/$path", w, h)
+
+    // White with an outline, tinted in code, so every theme can use them
+    private val icons = MenuIcons(
+        star = own("icon/star", 9, 9), starEmpty = own("icon/star_empty", 9, 9), play = own("icon/play", 7, 9), pause = own("icon/pause", 7, 9),
+        stop = own("icon/stop", 7, 7), clock = own("icon/clock", 9, 9), gem = own("icon/gem", 9, 8), down = own("icon/down", 9, 6),
+        right = own("icon/right", 6, 8), back = own("icon/back", 6, 8), search = game("icon/search", 12, 12), gear = own("icon/gear", 9, 9)
+    )
 
     val VANILLA = MenuTheme(
+        id = "vanilla",
         panel = own("panel"), inset = own("inset"), card = own("card"), cardHover = own("card_highlighted"), cardOn = own("card_on"),
         check = own("check", 9, 9), slot = game("container/slot", 18, 18),
         radio = own("radio", 9, 9), radioHover = own("radio_highlighted", 9, 9), radioOn = own("radio_on", 9, 9), divider = own("divider"), tag = own("tag"),
@@ -54,11 +68,7 @@ object MenuThemes {
         scroller = game("container/creative_inventory/scroller", 12, 15), scrollerOff = game("container/creative_inventory/scroller_disabled", 12, 15),
         padlock = own("padlock", 13, 16), linkRing = own("link_ring", 7, 5), linkBar = own("link_bar", 5, 3),
         tooltip = null,
-        icons = MenuIcons(
-            star = own("icon/star", 9, 9), starEmpty = own("icon/star_empty", 9, 9), play = own("icon/play", 7, 9), pause = own("icon/pause", 7, 9),
-            stop = own("icon/stop", 7, 7), clock = own("icon/clock", 9, 9), gem = own("icon/gem", 9, 8), down = own("icon/down", 9, 6),
-            right = own("icon/right", 6, 8), back = own("icon/back", 6, 8), search = game("icon/search", 12, 12)
-        ),
+        icons = icons,
         colors = MenuColors(
             label = 0xFF404040.toInt(), labelShadow = false, text = -1, textOff = 0xFFA0A0A0.toInt(), header = -1, count = 0xFFC6C6C6.toInt(),
             arrow = 0xFFE0E0E0.toInt(), name = 0xFF404040.toInt(), desc = 0xFF3A3A3A.toInt(), cardShadow = false,
@@ -73,7 +83,53 @@ object MenuThemes {
         )
     )
 
+    /** The plates and colors of the HUD (STYLE.md) */
+    val DARK = MenuTheme(
+        id = "dark",
+        panel = Sprite(hudId("plate/normal")), inset = dark("inset"), card = dark("card"), cardHover = dark("card_highlighted"), cardOn = dark("card_on"),
+        check = dark("check", 9, 9), slot = dark("slot", 18, 18),
+        radio = dark("radio", 9, 9), radioHover = dark("radio_highlighted", 9, 9), radioOn = dark("radio_on", 9, 9), divider = dark("divider"), tag = own("tag"),
+        button = dark("button"), buttonHover = dark("button_highlighted"), buttonOff = dark("button_disabled"),
+        field = dark("field"), fieldFocus = dark("field_highlighted"),
+        slider = dark("slider"), sliderFocus = dark("slider_highlighted"),
+        handle = dark("slider_handle", 8), handleHover = dark("slider_handle_highlighted", 8),
+        scroller = dark("scroller", 12, 15), scrollerOff = dark("scroller_disabled", 12, 15),
+        padlock = own("padlock", 13, 16), linkRing = own("link_ring", 7, 5), linkBar = own("link_bar", 5, 3),
+        tooltip = hudId("dark"),
+        icons = icons,
+        colors = MenuColors(
+            label = 0xFFF4EFFA.toInt(), labelShadow = true, text = 0xFFF4EFFA.toInt(), textOff = 0xFF837C94.toInt(), header = 0xFFF4EFFA.toInt(),
+            count = 0xFF837C94.toInt(), arrow = 0xFFB5AEC6.toInt(), name = 0xFFF4EFFA.toInt(), desc = 0xFFB5AEC6.toInt(), cardShadow = true,
+            separator = 0xFF17121F.toInt(), selected = 0xFFFFE08A.toInt(), premium = 0xFFFFB02E.toInt(), start = 0xFF3FCF7A.toInt(),
+            stop = 0xFFE8364A.toInt(), pause = 0xFFFFB02E.toInt(), star = 0xFFFFB02E.toInt(), starEmpty = 0xFF6E6285.toInt(),
+            locked = 0x46FFB02E, tagText = 0xFF17121F.toInt(),
+            tags = mapOf(
+                ChallengeTags.FUN to 0xFF9AF0B8.toInt(), ChallengeTags.MEDIUM to 0xFFFFE08A.toInt(), ChallengeTags.HARD to 0xFFFF8A8F.toInt(),
+                ChallengeTags.RANDOMIZER to 0xFFC8A8F0.toInt(), ChallengeTags.FORCE to 0xFF9AD8FF.toInt(), ChallengeTags.MULTIPLAYER to 0xFFF0B070.toInt(),
+                ChallengeTags.BETA to 0xFFB5AEC6.toInt()
+            )
+        )
+    )
+
+    val all = listOf(VANILLA, DARK)
+
+    @Serializable
+    private class Config(val theme: String = VANILLA.id)
+
+    private val file get() = configFolder.resolve("menu.json")
+
     var current = VANILLA
+        private set
+
+    fun load() {
+        val id = file.loadConfig(Config()).theme
+        current = all.firstOrNull { it.id == id } ?: VANILLA
+    }
+
+    fun select(theme: MenuTheme) {
+        current = theme
+        file.saveConfig(Config(theme.id))
+    }
 }
 
 val theme get() = MenuThemes.current

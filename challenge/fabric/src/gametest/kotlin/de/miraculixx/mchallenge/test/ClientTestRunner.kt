@@ -20,9 +20,10 @@ class ClientTestRunner : FabricClientGameTest {
         TestSelection.validate()
         context.runOnClient<Exception> { it.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0) }
         ClientReceiveMessageEvents.GAME.register { message, _ -> messages += message.string }
-        if (TestSelection.all) CoreClientTests(messages).run(context)
+        if (TestSelection.core) CoreClientTests(messages).run(context)
 
         val groups = ChallengeTestGroups.selected
+        if (groups.isEmpty()) return
         // The login has its own tests in the core
         ServerLogin.devPremium = true
         try {

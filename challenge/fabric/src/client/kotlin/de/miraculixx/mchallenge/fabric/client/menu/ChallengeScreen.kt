@@ -45,6 +45,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
         val sideButtons = listOfNotNull(
             Triple(tr("fabric.menu.favorites"), t.icons.star) { memory.favorites = !memory.favorites; filtersChanged() },
             Triple(tr("fabric.menu.history"), t.icons.clock) { memory.history = !memory.history; filtersChanged() },
+            Triple(tr("fabric.menu.settings"), t.icons.gear) { minecraft.gui.setScreen(MenuSettingsScreen(this)) },
             if (state.premium) null else Triple(tr("fabric.menu.premiumShop"), t.icons.gem) { openShop() },
         )
         val tagNames = FILTERS.map { tr("tags.${it.name}.n") }

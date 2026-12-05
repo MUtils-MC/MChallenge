@@ -15,8 +15,11 @@ import de.miraculixx.mchallenge.fabric.client.ClientChallengeContext
 import de.miraculixx.mchallenge.fabric.client.ClientChallenges
 import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
+import de.miraculixx.mchallenge.fabric.client.menu.CardGrid
 import de.miraculixx.mchallenge.fabric.client.menu.ChallengeScreen
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
+import de.miraculixx.mchallenge.fabric.client.menu.MenuSettingsScreen
+import de.miraculixx.mchallenge.fabric.client.menu.MenuThemes
 import de.miraculixx.mchallenge.fabric.client.menu.SettingsScreen
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.network.MenuActionType
@@ -30,6 +33,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.DeathScreen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -101,6 +105,37 @@ class CoreClientTests(private val messages: MutableList<String>) {
         }
     }
 
+    /** The settings button under History switches the theme, which is saved and changes every menu screen */
+    private fun themes(context: ClientGameTestContext) {
+        context.clickScreenButton("Settings")
+        context.waitForScreen(MenuSettingsScreen::class.java)
+        context.waitTicks(3)
+        context.takeScreenshot("menu-settings")
+        context.runOnClient<Exception> {
+            it.gui.screen()!!.children().flatMap { child -> (child as? CardGrid)?.children().orEmpty() }
+                .filterIsInstance<Button>().first { button -> button.message.string == "Vanilla" }.onPress(KeyEvent(0, 0, 0))
+        }
+        checkEquals(MenuThemes.DARK, context.computeOnClient<Any, Exception> { MenuThemes.current }, "theme after clicking")
+        context.runOnClient<Exception> { MenuThemes.load() }
+        checkEquals(MenuThemes.DARK, context.computeOnClient<Any, Exception> { MenuThemes.current }, "theme after loading")
+        context.waitTicks(3)
+        context.takeScreenshot("menu-settings-dark")
+        context.clickScreenButton("gui.back")
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.waitTicks(3)
+        context.takeScreenshot("menu-dark")
+        context.runOnClient<Exception> { it.gui.setScreen(SettingsScreen(it.gui.screen() as ChallengeScreen, Challenges.HP_DRAIN)) }
+        context.waitForScreen(SettingsScreen::class.java)
+        context.waitTicks(3)
+        context.takeScreenshot("settings-dark")
+        context.clickScreenButton("gui.back")
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.runOnClient<Exception> {
+            MenuThemes.select(MenuThemes.VANILLA)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+    }
+
     private fun TestServerContext.session(action: (ChallengeSession) -> Boolean) = waitFor { server -> ChallengeSession.of(server)?.let(action) == true }
 
     private fun singleplayer(context: ClientGameTestContext, api: FakeApi) {
@@ -152,6 +187,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.clickScreenButton("gui.back")
             context.waitForScreen(ChallengeScreen::class.java)
             menuMemory(context)
+            themes(context)
 
             context.clickScreenButton("Start")
             context.waitFor { ClientMenu.state.status == ChallengeStatus.RUNNING }

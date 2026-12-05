@@ -909,6 +909,12 @@ fabric:
     resumeInfo: "Setzt die pausierten Challenges fort"
     pauseOff: "Nur möglich, während die Challenges laufen"
     noResults: "Keine Challenge passt :("
+    settings: "Einstellungen"
+    theme: "Design"
+    themeInfo: "Aussehen dieses Menüs, nur für dich"
+    themes:
+      vanilla: "Vanilla"
+      dark: "Dunkel"
     category:
       CHUNKY: "Chunks"
       RANDOMIZER: "Randomizer"

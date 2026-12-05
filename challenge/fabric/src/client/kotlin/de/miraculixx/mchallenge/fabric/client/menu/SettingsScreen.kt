@@ -10,6 +10,7 @@ import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.modules.challenges.setText
 import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Renderable
@@ -60,7 +61,10 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         grid.empty = tr("fabric.menu.noSettings")
         addRenderableWidget(grid)
         grid.show(settings.entries.filter { it.value !is ChallengeSectionSetting<*> }.groupBy { it.key.substringBefore('.', "") }.map { (section, entries) ->
-            val cards = entries.mapNotNull { (path, setting) -> control(path, setting)?.let { SettingCard(path, setting, it) } }
+            val cards = entries.mapNotNull { (path, setting) ->
+                val key = "items.chS.${challenge.name}.${path.substringAfterLast('.')}"
+                control(path, setting)?.let { SettingCard(tr("$key.n"), itemOf(setting.materialKey), trLines("$key.l").string, it) }
+            }
             if (section.isEmpty()) CardGrid.Group("", null, ItemStack.EMPTY, cards)
             else CardGrid.Group(section, tr("items.chS.${challenge.name}.$section.n"), itemOf(defaults[section]?.materialKey), cards)
         }.filter { it.cards.isNotEmpty() })
@@ -118,41 +122,6 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
 
     override fun isPauseScreen() = false
 
-    private inner class SettingCard(path: String, setting: ChallengeSetting<*>, private val control: AbstractWidget) :
-        AbstractWidget(0, 0, CARD_WIDTH, cardHeight(), tr("items.chS.${challenge.name}.${path.substringAfterLast('.')}.n")), WithControls {
-        private val key = "items.chS.${challenge.name}.${path.substringAfterLast('.')}"
-        private val icon = itemOf(setting.materialKey)
-        private val description = trLines("$key.l").string.replace('\n', ' ')
-        private var wrapped = emptyList<String>()
-        private var wrappedWidth = -1
-        override val controls = listOf(control)
-
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-            val t = theme
-            graphics.sprite(t.card, x, y, width, height)
-            graphics.sprite(t.slot, x + 4, y + 4)
-            graphics.item(icon, x + 5, y + 5)
-            val textWidth = width - 27 - CONTROL - 8
-            graphics.text(font, cut(font, message.string, textWidth), x + 27, y + 6, t.colors.name, t.colors.cardShadow)
-            if (wrappedWidth != width) {
-                wrapped = Small.wrap(font, description, textWidth, 2)
-                wrappedWidth = width
-            }
-            wrapped.forEachIndexed { i, line -> Small.text(graphics, font, line, x + 27, y + 17 + i * Small.lineHeight, t.colors.desc, t.colors.cardShadow) }
-            control.setPosition(right - CONTROL - 5, y + (height - control.height) / 2)
-            control.extractRenderState(graphics, mouseX, mouseY, a)
-            if (isHovered && !control.isHovered) {
-                val lines = listOf(message) + trLines("$key.l").string.split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }
-                val style = t.tooltip
-                if (style == null) graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY)
-                else graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY, style)
-            }
-        }
-
-        override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = false
-        override fun updateWidgetNarration(output: NarrationElementOutput) = defaultButtonNarrationText(output)
-    }
-
     companion object {
         const val CARD_WIDTH = 220
         const val CONTROL = 90
@@ -160,4 +129,40 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         /** Name and two lines of description, never lower than the control with a small border */
         fun cardHeight() = maxOf(28, 17 + 2 * Small.lineHeight + 2)
     }
+}
+
+/** Card of one setting: icon, name, two lines of [description] and the [control] on the right */
+class SettingCard(name: Component, private val icon: ItemStack, private val description: String, private val control: AbstractWidget) :
+    AbstractWidget(0, 0, SettingsScreen.CARD_WIDTH, SettingsScreen.cardHeight(), name), WithControls {
+    private val font get() = Minecraft.getInstance().font
+    private val flat = description.replace('\n', ' ')
+    private var wrapped = emptyList<String>()
+    private var wrappedWidth = -1
+    override val controls = listOf(control)
+
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        val t = theme
+        val controlWidth = SettingsScreen.CONTROL
+        graphics.sprite(t.card, x, y, width, height)
+        graphics.sprite(t.slot, x + 4, y + 4)
+        graphics.item(icon, x + 5, y + 5)
+        val textWidth = width - 27 - controlWidth - 8
+        graphics.text(font, cut(font, message.string, textWidth), x + 27, y + 6, t.colors.name, t.colors.cardShadow)
+        if (wrappedWidth != width) {
+            wrapped = Small.wrap(font, flat, textWidth, 2)
+            wrappedWidth = width
+        }
+        wrapped.forEachIndexed { i, line -> Small.text(graphics, font, line, x + 27, y + 17 + i * Small.lineHeight, t.colors.desc, t.colors.cardShadow) }
+        control.setPosition(right - controlWidth - 5, y + (height - control.height) / 2)
+        control.extractRenderState(graphics, mouseX, mouseY, a)
+        if (isHovered && !control.isHovered) {
+            val lines = listOf(message) + description.split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }
+            val style = t.tooltip
+            if (style == null) graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY)
+            else graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY, style)
+        }
+    }
+
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = false
+    override fun updateWidgetNarration(output: NarrationElementOutput) = defaultButtonNarrationText(output)
 }

@@ -39,6 +39,7 @@ object ChallengeTestGroups {
 /**
  * The tests of similar challenges, in `challenge/<category>` like the challenges. Add new ones to [ChallengeTestGroups].
  * `-Pchallenge=LOW_VISION` runs only the groups of the named challenges (comma separated) and skips the core client tests.
+ * `-Pcore` skips all groups.
  */
 abstract class ChallengeTestGroup(vararg challenges: Challenges) {
     val challenges = challenges.toSet()
@@ -53,14 +54,16 @@ abstract class ChallengeTestGroup(vararg challenges: Challenges) {
 
 object TestSelection {
     private val names = System.getProperty("mchallenge.test").orEmpty().split(',').map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+    private val coreOnly = System.getProperty("mchallenge.test.core").toBoolean()
 
-    /** Without a selection everything runs */
-    val all get() = names.isEmpty()
+    /** Login, menu and packet tests, skipped when only some challenges are selected */
+    val core get() = names.isEmpty()
 
-    fun runs(group: ChallengeTestGroup) = all || group.challenges.any { it.name in names }
+    fun runs(group: ChallengeTestGroup) = !coreOnly && (names.isEmpty() || group.challenges.any { it.name in names })
 
     /** A typo must not end in a green run that tested nothing */
     fun validate() = names.forEach { name ->
+        check(!coreOnly) { "-Pcore and -Pchallenge can not be combined" }
         val challenge = Challenges.entries.firstOrNull { it.name == name } ?: error("-Pchallenge: unknown challenge $name")
         check(ChallengeTestGroups.all.any { challenge in it.challenges }) { "-Pchallenge: $name has no test group" }
     }

@@ -27,6 +27,8 @@ fabricApi.configureTests {
 providers.gradleProperty("challenge").orNull?.let { only ->
     tasks.withType<JavaExec>().configureEach { systemProperty("mchallenge.test", only) }
 }
+// "-Pcore" only runs the core tests (login, menu, packets) and skips all challenge groups, for changes of the UI
+if (providers.gradleProperty("core").isPresent) tasks.withType<JavaExec>().configureEach { systemProperty("mchallenge.test.core", true) }
 
 tasks.named<ProcessResources>("processClientResources") {
     from("$rootDir/data/assets/sprites") { into("assets/mchallenge/textures/gui/sprites") }

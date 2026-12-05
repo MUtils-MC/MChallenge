@@ -25,4 +25,7 @@ Run for specific Challenge (e.g. LOW_VISION)
 - `./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION -Psodium` - with sodium
 - `gamescope --backend headless -W 1280 -H 720 -- ./gradlew :challenge-fabric:runClientGameTest -Pchallenge=LOW_VISION` - hidden background
 
+Only UI changes (core tests: login, menu, packets, no challenges)
+- `./gradlew :challenge-fabric:runClientGameTest -Pcore`
+
 
