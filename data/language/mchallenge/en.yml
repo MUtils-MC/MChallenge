@@ -1011,6 +1011,8 @@ fabric:
     settings: "Settings"
     theme: "Theme"
     themeInfo: "Look of this menu, only for you"
+    compact: "Compact"
+    compactInfo: "Small cards with icon and name, to see more at once. Descriptions move into the tooltip"
     themes:
       vanilla: "Vanilla"
       dark: "Dark"

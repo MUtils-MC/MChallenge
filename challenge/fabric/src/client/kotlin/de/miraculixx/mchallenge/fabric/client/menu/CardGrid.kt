@@ -31,6 +31,8 @@ class CardGrid(
     private var groups = emptyList<Group>()
     private var placed = emptyList<Placed>()
     private var total = 0
+    private val gap = if (compact) 3 else GAP
+    private val header = if (compact) 16 else HEADER
     var empty: Component = Component.empty()
 
     fun show(groups: List<Group>) {
@@ -40,22 +42,22 @@ class CardGrid(
 
     private fun arrange() {
         val inner = width - 2 - scrollbarWidth() - 2 * PAD
-        val columns = ((inner + GAP) / (minWidth + GAP)).coerceAtLeast(1)
-        val cardWidth = (inner - GAP * (columns - 1)) / columns
-        val rowWidth = columns * cardWidth + GAP * (columns - 1)
+        val columns = ((inner + gap) / (minWidth + gap)).coerceAtLeast(1)
+        val cardWidth = (inner - gap * (columns - 1)) / columns
+        val rowWidth = columns * cardWidth + gap * (columns - 1)
         val result = mutableListOf<Placed>()
         var top = PAD
         for (group in groups) {
             if (group.name != null) {
-                result += Placed(Header(group).apply { setSize(rowWidth, HEADER) }, PAD, top)
-                top += HEADER
+                result += Placed(Header(group).apply { setSize(rowWidth, header) }, PAD, top)
+                top += header
             }
             if (group.name == null || group.id !in collapsed) {
                 group.cards.forEachIndexed { i, card ->
                     card.setSize(cardWidth, cardHeight)
-                    result += Placed(card, PAD + i % columns * (cardWidth + GAP), top + i / columns * (cardHeight + GAP))
+                    result += Placed(card, PAD + i % columns * (cardWidth + gap), top + i / columns * (cardHeight + gap))
                 }
-                top += (group.cards.size + columns - 1) / columns * (cardHeight + GAP)
+                top += (group.cards.size + columns - 1) / columns * (cardHeight + gap)
             }
             top += 2
         }
@@ -114,21 +116,22 @@ class CardGrid(
 
     override fun updateWidgetNarration(output: NarrationElementOutput) {}
 
-    private inner class Header(private val group: Group) : AbstractWidget(0, 0, 0, HEADER, group.name ?: Component.empty()) {
+    private inner class Header(private val group: Group) : AbstractWidget(0, 0, 0, header, group.name ?: Component.empty()) {
         override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
             val t = theme
             val font = Minecraft.getInstance().font
             val open = group.id !in collapsed
             val arrow = if (open) t.icons.down else t.icons.right
-            graphics.sprite(arrow, x + 1 + (9 - arrow.width) / 2, y + 10 - arrow.height / 2, color = if (isHovered) t.colors.selected else t.colors.arrow)
-            graphics.item(group.icon, x + 11, y + 2)
-            graphics.text(font, message, x + 30, y + 6, if (isHovered) t.colors.selected else t.colors.header, true)
+            val middle = y + height / 2
+            graphics.sprite(arrow, x + 1 + (9 - arrow.width) / 2, middle - arrow.height / 2, color = if (isHovered) t.colors.selected else t.colors.arrow)
+            graphics.item(group.icon, x + 11, middle - 8)
+            graphics.text(font, message, x + 30, middle - 4, if (isHovered) t.colors.selected else t.colors.header, true)
             var left = x + 30 + font.width(message) + 4
             val count = group.cards.size.toString()
-            graphics.text(font, count, left, y + 6, t.colors.count, true)
+            graphics.text(font, count, left, middle - 4, t.colors.count, true)
             left += font.width(count) + 5
             left += left % 2
-            if (left < right - 1) graphics.sprite(t.divider, left, y + 10, right - 1 - left, 1)
+            if (left < right - 1) graphics.sprite(t.divider, left, middle, right - 1 - left, 1)
         }
 
         override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) {

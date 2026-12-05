@@ -30,8 +30,16 @@ class MenuSettingsScreen(private val parent: ChallengeScreen) : Screen(tr("fabri
             MenuThemes.select(all[(all.indexOf(MenuThemes.current) + 1) % all.size])
             rebuildWidgets()
         }
-        val cards = listOf(SettingCard(tr("fabric.menu.theme"), ItemStack(Items.PAINTING), tr("fabric.menu.themeInfo").string, themeButton))
-        val grid = CardGrid(left, top + 26, right - left, height - margin - 7 - top - 26, SettingsScreen.CARD_WIDTH, SettingsScreen.cardHeight(), collapsed) {}
+        val compactButton = MenuButton(SettingsScreen.CONTROL, if (compact) CommonComponents.OPTION_ON else CommonComponents.OPTION_OFF,
+            color = { if (compact) t.colors.start else t.colors.stop }) {
+            MenuThemes.selectCompact(!compact)
+            rebuildWidgets()
+        }
+        val cards = listOf(
+            SettingCard(tr("fabric.menu.theme"), ItemStack(Items.PAINTING), tr("fabric.menu.themeInfo").string, themeButton),
+            SettingCard(tr("fabric.menu.compact"), ItemStack(Items.BUNDLE), tr("fabric.menu.compactInfo").string, compactButton)
+        )
+        val grid = CardGrid(left, top + 26, right - left, height - margin - 7 - top - 26, SettingsScreen.cardWidth(), SettingsScreen.cardHeight(), collapsed) {}
         addRenderableWidget(grid)
         grid.show(listOf(CardGrid.Group("", null, ItemStack.EMPTY, cards)))
     }

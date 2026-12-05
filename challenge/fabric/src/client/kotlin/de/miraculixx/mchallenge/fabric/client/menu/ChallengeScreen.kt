@@ -102,7 +102,8 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
 
         val scroll = memory.scroll
         cards.clear()
-        val grid = CardGrid(searchX, contentTop, right - searchX, height - MARGIN - 7 - contentTop, CARD_WIDTH, cardHeight(), memory.collapsed) { memory.scroll = it }
+        val grid = CardGrid(searchX, contentTop, right - searchX, height - MARGIN - 7 - contentTop, if (compact) COMPACT_WIDTH else CARD_WIDTH, cardHeight(),
+            memory.collapsed) { memory.scroll = it }
         grid.empty = tr("fabric.menu.noResults")
         this.grid = addRenderableWidget(grid)
         fill()
@@ -192,17 +193,32 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             val state = ClientMenu.get(challenge) ?: return
             val locked = locked(challenge)
             val flash = System.currentTimeMillis() - flashAt < 1000 && (System.currentTimeMillis() - flashAt) / 200 % 2 == 0L
+            val small = compact
+            val slot = if (small) 2 else 4
             graphics.sprite(if ((isHovered && !locked) || flash) t.cardHover else t.card, x, y, width, height)
-            graphics.sprite(t.slot, x + 4, y + 4)
-            graphics.item(icon, x + 5, y + 5)
+            graphics.sprite(t.slot, x + slot, y + slot)
+            graphics.item(icon, x + slot + 1, y + slot + 1)
 
-            var nameRight = right - 6
+            val nameX = x + slot + 23
+            val nameY = if (small) y + (height - 8) / 2 else y + 6
+            var nameRight = right - if (small) 4 else 6
             if (state.favorite || (isHovered && !locked)) {
                 val star = if (state.favorite) t.icons.star else t.icons.starEmpty
-                graphics.sprite(star, right - 12, y + 5, color = if (state.favorite) t.colors.star else t.colors.starEmpty)
+                graphics.sprite(star, right - 12, nameY - 1, color = if (state.favorite) t.colors.star else t.colors.starEmpty)
                 nameRight -= 11
             }
-            graphics.text(font, cut(font, message.string, nameRight - x - 27), x + 27, y + 6, t.colors.name, t.colors.cardShadow)
+            if (small) {
+                if (!locked) nameRight -= graphics.dots(tags.map { t.colors.tags[it.first] ?: -1 }, nameRight, y + (height - 5) / 2) + 3
+                graphics.text(font, cut(font, message.string, nameRight - nameX), nameX, nameY, t.colors.name, t.colors.cardShadow)
+                if (state.active) {
+                    graphics.sprite(t.cardOn, x - 1, y - 1, width + 2, height + 2)
+                    graphics.sprite(t.check, x + slot + 11, y + slot + 11)
+                }
+                if (locked) graphics.smallLock(x, y, width, height)
+                if (isHovered) tooltip(graphics, tooltipLines(state.active, locked), mouseX, mouseY)
+                return
+            }
+            graphics.text(font, cut(font, message.string, nameRight - nameX), nameX, nameY, t.colors.name, t.colors.cardShadow)
 
             val scale = Small.scale
             var tagX = x + 27
@@ -233,6 +249,9 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
                 return lines
             }
             lines += font.splitter.splitLines(description, 200, Style.EMPTY).map { Component.literal(it.string).withStyle(ChatFormatting.GRAY) }
+            // Compact cards only show the tags as dots, so the tooltip names them
+            if (compact && tags.isNotEmpty()) lines += tags.map { (tag, text) -> Component.literal(text).withColor(theme.colors.tags[tag] ?: -1) }
+                .reduce { all, tag -> all.append(Component.literal(", ").withStyle(ChatFormatting.GRAY)).append(tag) }
             lines += hint("fabric.menu.hintToggle")
             lines += hint("fabric.menu.hintSettings")
             return lines
@@ -301,6 +320,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
     companion object {
         const val MARGIN = 4
         const val CARD_WIDTH = 160
+        const val COMPACT_WIDTH = 128
         const val SHOP = "https://mutils.net/premium"
         val FILTERS = listOf(ChallengeTags.FUN, ChallengeTags.MEDIUM, ChallengeTags.HARD, ChallengeTags.RANDOMIZER, ChallengeTags.FORCE,
             ChallengeTags.MULTIPLAYER, ChallengeTags.FREE)
@@ -308,6 +328,6 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             ChallengeTags.FORCE, ChallengeTags.MULTIPLAYER)
 
         fun descriptionTop() = 19 + Small.pillHeight
-        fun cardHeight() = descriptionTop() + (if (Small.scale < 1) 3 else 2) * Small.lineHeight + 3
+        fun cardHeight() = if (compact) 22 else descriptionTop() + (if (Small.scale < 1) 3 else 2) * Small.lineHeight + 3
     }
 }

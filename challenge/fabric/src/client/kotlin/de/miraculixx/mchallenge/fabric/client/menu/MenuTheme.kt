@@ -114,25 +114,38 @@ object MenuThemes {
     val all = listOf(VANILLA, DARK)
 
     @Serializable
-    private class Config(val theme: String = VANILLA.id)
+    private class Config(val theme: String = VANILLA.id, val compact: Boolean = false)
 
     private val file get() = configFolder.resolve("menu.json")
 
     var current = VANILLA
         private set
 
+    /** Small cards with icon and name only, the rest moves into the tooltip. Works with every theme */
+    var compact = false
+        private set
+
     fun load() {
-        val id = file.loadConfig(Config()).theme
-        current = all.firstOrNull { it.id == id } ?: VANILLA
+        val config = file.loadConfig(Config())
+        current = all.firstOrNull { it.id == config.theme } ?: VANILLA
+        compact = config.compact
     }
 
     fun select(theme: MenuTheme) {
         current = theme
-        file.saveConfig(Config(theme.id))
+        save()
     }
+
+    fun selectCompact(on: Boolean) {
+        compact = on
+        save()
+    }
+
+    private fun save() = file.saveConfig(Config(current.id, compact))
 }
 
 val theme get() = MenuThemes.current
+val compact get() = MenuThemes.compact
 
 fun GuiGraphicsExtractor.sprite(sprite: Sprite, x: Int, y: Int, width: Int = sprite.width, height: Int = sprite.height, color: Int = -1) =
     blitSprite(RenderPipelines.GUI_TEXTURED, sprite.id, x, y, width, height, color)
@@ -187,6 +200,19 @@ object Small {
 }
 
 fun cut(font: Font, text: String, width: Int) = Small.cut(font, text, width)
+
+/** Colored dots from the tag sprite, right aligned at [right]. Returns their width */
+fun GuiGraphicsExtractor.dots(colors: List<Int>, right: Int, y: Int): Int {
+    colors.forEachIndexed { i, color -> sprite(theme.tag, right - (colors.size - i) * 6, y, 5, 5, color) }
+    return colors.size * 6
+}
+
+/** Gold overlay with the padlock on the right, for cards too small for chains */
+fun GuiGraphicsExtractor.smallLock(x: Int, y: Int, width: Int, height: Int) {
+    val t = theme
+    fill(x, y, x + width, y + height, t.colors.locked)
+    sprite(t.padlock, x + width - t.padlock.width - 3, y + (height - t.padlock.height) / 2)
+}
 
 /** Gold overlay, chains from all four corners and a padlock in the middle. The links are only moved in whole pixels, never rotated */
 fun GuiGraphicsExtractor.chains(x: Int, y: Int, width: Int, height: Int) {

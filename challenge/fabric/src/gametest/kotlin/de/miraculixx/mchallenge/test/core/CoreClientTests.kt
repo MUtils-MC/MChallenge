@@ -37,6 +37,7 @@ import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.DeathScreen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
+import net.minecraft.network.chat.CommonComponents
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.level.GameType
 import java.io.File
@@ -136,6 +137,43 @@ class CoreClientTests(private val messages: MutableList<String>) {
         }
     }
 
+    /** Compact is saved apart from the theme and makes every card of the menu and the settings one line high */
+    private fun compactMode(context: ClientGameTestContext) {
+        context.clickScreenButton("Settings")
+        context.waitForScreen(MenuSettingsScreen::class.java)
+        context.runOnClient<Exception> {
+            it.gui.screen()!!.children().flatMap { child -> (child as? CardGrid)?.children().orEmpty() }
+                .filterIsInstance<Button>().first { button -> button.message.string == CommonComponents.OPTION_OFF.string }.onPress(KeyEvent(0, 0, 0))
+        }
+        checkEquals(true, context.computeOnClient<Boolean, Exception> { MenuThemes.compact }, "compact after clicking")
+        context.runOnClient<Exception> { MenuThemes.load() }
+        checkEquals(true, context.computeOnClient<Boolean, Exception> { MenuThemes.compact }, "compact after loading")
+        checkEquals(MenuThemes.VANILLA, context.computeOnClient<Any, Exception> { MenuThemes.current }, "theme after compact")
+        context.waitTicks(3)
+        context.takeScreenshot("menu-settings-compact")
+        context.clickScreenButton("gui.back")
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.waitTicks(3)
+        context.takeScreenshot("menu-compact")
+        context.runOnClient<Exception> { it.gui.setScreen(SettingsScreen(it.gui.screen() as ChallengeScreen, Challenges.HP_DRAIN)) }
+        context.waitForScreen(SettingsScreen::class.java)
+        context.waitTicks(3)
+        context.takeScreenshot("settings-compact")
+        context.clickScreenButton("gui.back")
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.runOnClient<Exception> {
+            MenuThemes.select(MenuThemes.DARK)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+        context.waitTicks(3)
+        context.takeScreenshot("menu-compact-dark")
+        context.runOnClient<Exception> {
+            MenuThemes.select(MenuThemes.VANILLA)
+            MenuThemes.selectCompact(false)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+    }
+
     private fun TestServerContext.session(action: (ChallengeSession) -> Boolean) = waitFor { server -> ChallengeSession.of(server)?.let(action) == true }
 
     private fun singleplayer(context: ClientGameTestContext, api: FakeApi) {
@@ -188,6 +226,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.waitForScreen(ChallengeScreen::class.java)
             menuMemory(context)
             themes(context)
+            compactMode(context)
 
             context.clickScreenButton("Start")
             context.waitFor { ClientMenu.state.status == ChallengeStatus.RUNNING }

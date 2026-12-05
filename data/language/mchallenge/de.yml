@@ -912,6 +912,8 @@ fabric:
     settings: "Einstellungen"
     theme: "Design"
     themeInfo: "Aussehen dieses Menüs, nur für dich"
+    compact: "Kompakt"
+    compactInfo: "Kleine Karten mit Symbol und Name, um mehr auf einmal zu sehen. Beschreibungen stehen im Tooltip"
     themes:
       vanilla: "Vanilla"
       dark: "Dunkel"

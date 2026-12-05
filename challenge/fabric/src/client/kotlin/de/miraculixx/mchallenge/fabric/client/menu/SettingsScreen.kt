@@ -55,7 +55,7 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         addRenderableWidget(MenuButton(font.width(reset) + 16, reset) { ClientMenu.send(MenuActionType.RESET, challenge) }).apply { setPosition(right - width, top) }
 
         val scroll = memory.settingsScroll
-        val grid = CardGrid(left, top + 26, right - left, height - margin - 7 - top - 26, CARD_WIDTH, cardHeight(), memory.settingsCollapsed) {
+        val grid = CardGrid(left, top + 26, right - left, height - margin - 7 - top - 26, cardWidth(), cardHeight(), memory.settingsCollapsed) {
             memory.settingsScroll = it
         }
         grid.empty = tr("fabric.menu.noSettings")
@@ -123,17 +123,18 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
     override fun isPauseScreen() = false
 
     companion object {
-        const val CARD_WIDTH = 220
         const val CONTROL = 90
 
-        /** Name and two lines of description, never lower than the control with a small border */
-        fun cardHeight() = maxOf(28, 17 + 2 * Small.lineHeight + 2)
+        fun cardWidth() = if (compact) 200 else 220
+
+        /** Name and two lines of description, never lower than the control with a small border. Compact cards only show the name */
+        fun cardHeight() = if (compact) 24 else maxOf(28, 17 + 2 * Small.lineHeight + 2)
     }
 }
 
 /** Card of one setting: icon, name, two lines of [description] and the [control] on the right */
 class SettingCard(name: Component, private val icon: ItemStack, private val description: String, private val control: AbstractWidget) :
-    AbstractWidget(0, 0, SettingsScreen.CARD_WIDTH, SettingsScreen.cardHeight(), name), WithControls {
+    AbstractWidget(0, 0, SettingsScreen.cardWidth(), SettingsScreen.cardHeight(), name), WithControls {
     private val font get() = Minecraft.getInstance().font
     private val flat = description.replace('\n', ' ')
     private var wrapped = emptyList<String>()
@@ -143,17 +144,20 @@ class SettingCard(name: Component, private val icon: ItemStack, private val desc
     override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         val t = theme
         val controlWidth = SettingsScreen.CONTROL
+        val slot = if (compact) 3 else 4
         graphics.sprite(t.card, x, y, width, height)
-        graphics.sprite(t.slot, x + 4, y + 4)
-        graphics.item(icon, x + 5, y + 5)
+        graphics.sprite(t.slot, x + slot, y + slot)
+        graphics.item(icon, x + slot + 1, y + slot + 1)
         val textWidth = width - 27 - controlWidth - 8
-        graphics.text(font, cut(font, message.string, textWidth), x + 27, y + 6, t.colors.name, t.colors.cardShadow)
-        if (wrappedWidth != width) {
-            wrapped = Small.wrap(font, flat, textWidth, 2)
-            wrappedWidth = width
+        graphics.text(font, cut(font, message.string, textWidth), x + slot + 23, if (compact) y + (height - 8) / 2 else y + 6, t.colors.name, t.colors.cardShadow)
+        if (!compact) {
+            if (wrappedWidth != width) {
+                wrapped = Small.wrap(font, flat, textWidth, 2)
+                wrappedWidth = width
+            }
+            wrapped.forEachIndexed { i, line -> Small.text(graphics, font, line, x + 27, y + 17 + i * Small.lineHeight, t.colors.desc, t.colors.cardShadow) }
         }
-        wrapped.forEachIndexed { i, line -> Small.text(graphics, font, line, x + 27, y + 17 + i * Small.lineHeight, t.colors.desc, t.colors.cardShadow) }
-        control.setPosition(right - controlWidth - 5, y + (height - control.height) / 2)
+        control.setPosition(right - controlWidth - (if (compact) 2 else 5), y + (height - control.height) / 2)
         control.extractRenderState(graphics, mouseX, mouseY, a)
         if (isHovered && !control.isHovered) {
             val lines = listOf(message) + description.split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }
