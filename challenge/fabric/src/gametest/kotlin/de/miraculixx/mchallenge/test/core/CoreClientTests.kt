@@ -4,6 +4,7 @@ package de.miraculixx.mchallenge.test.core
 
 import de.miraculixx.mchallenge.test.*
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
+import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
 import de.miraculixx.mbridge.login.MinecraftLogin
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeContext
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
@@ -28,6 +29,7 @@ import kotlinx.serialization.serializer
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.DeathScreen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -56,6 +58,49 @@ class CoreClientTests(private val messages: MutableList<String>) {
         }
     }
 
+    private fun guiScale(context: ClientGameTestContext, scale: Int) {
+        context.runOnClient<Exception> {
+            it.options.guiScale().set(scale)
+            it.resizeGui()
+        }
+        context.waitTicks(3)
+    }
+
+    /** Filters, open groups, scroll position and the settings screen stay when the menu is closed and opened again */
+    private fun menuMemory(context: ClientGameTestContext) {
+        fun reopen() {
+            context.runOnClient<Exception> { it.gui.screen()!!.onClose() }
+            context.waitFor { it.gui.screen() == null }
+            context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge") }
+        }
+        context.runOnClient<Exception> {
+            ClientMenu.memory.tag = ChallengeTags.FREE
+            ClientMenu.memory.collapsed += "CHUNKY"
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+            it.gui.screen()!!.mouseScrolled(it.window.guiScaledWidth - 20.0, it.window.guiScaledHeight - 20.0, 0.0, -3.0)
+        }
+        val scroll = context.computeOnClient<Double, Exception> { ClientMenu.memory.scroll }
+        check(scroll > 0, "menu did not scroll")
+        reopen()
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.waitTicks(5)
+        context.takeScreenshot("menu-remembered")
+        checkEquals(scroll, context.computeOnClient<Double, Exception> { ClientMenu.memory.scroll }, "scroll after reopening")
+        checkEquals(ChallengeTags.FREE, context.computeOnClient<ChallengeTags?, Exception> { ClientMenu.memory.tag }, "tag after reopening")
+
+        context.runOnClient<Exception> { it.gui.setScreen(SettingsScreen(it.gui.screen() as ChallengeScreen, Challenges.HP_DRAIN)) }
+        context.waitForScreen(SettingsScreen::class.java)
+        reopen()
+        context.waitForScreen(SettingsScreen::class.java)
+        context.clickScreenButton("gui.back")
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.runOnClient<Exception> {
+            ClientMenu.memory.tag = null
+            ClientMenu.memory.collapsed.clear()
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+    }
+
     private fun TestServerContext.session(action: (ChallengeSession) -> Boolean) = waitFor { server -> ChallengeSession.of(server)?.let(action) == true }
 
     private fun singleplayer(context: ClientGameTestContext, api: FakeApi) {
@@ -70,7 +115,25 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge") }
             context.waitForScreen(ChallengeScreen::class.java)
             context.waitTicks(5)
-            context.takeScreenshot("menu")
+            // 1080p: the default GUI scale 4 is the smallest size the menu is made for
+            val size = context.computeOnClient<Pair<Int, Int>, Exception> { it.window.width to it.window.height }
+            for ((window, scale) in listOf(1080 to 4, 1080 to 3, 1080 to 2, 1440 to 6, 2160 to 9)) {
+                context.input.resizeWindow(window * 16 / 9, window)
+                guiScale(context, scale)
+                context.input.setCursorPos(0.0, 0.0)
+                context.waitTicks(2)
+                context.takeScreenshot("menu-${window}p-scale$scale")
+            }
+            val start = context.computeOnClient<Pair<Double, Double>, Exception> { mc ->
+                val button = mc.gui.screen()!!.children().filterIsInstance<Button>().first { it.message.string == "Start" }
+                val factor = mc.window.guiScale.toDouble()
+                (button.x + button.width / 2) * factor to (button.y + button.height / 2) * factor
+            }
+            context.input.setCursorPos(start.first, start.second)
+            context.waitTicks(15)
+            context.takeScreenshot("menu-start-tooltip")
+            guiScale(context, 0)
+            context.input.resizeWindow(size.first, size.second)
             context.runOnClient<Exception> {
                 ClientMenu.send(MenuActionType.TOGGLE, Challenges.HP_DRAIN)
                 ClientMenu.send(MenuActionType.FAVORITE, Challenges.HP_DRAIN)
@@ -86,14 +149,20 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.waitForScreen(SettingsScreen::class.java)
             context.waitTicks(5)
             context.takeScreenshot("settings")
-            context.clickScreenButton("gui.done")
+            context.clickScreenButton("gui.back")
             context.waitForScreen(ChallengeScreen::class.java)
+            menuMemory(context)
 
             context.clickScreenButton("Start")
             context.waitFor { ClientMenu.state.status == ChallengeStatus.RUNNING }
             context.waitTicks(5)
             context.takeScreenshot("menu-running")
-            context.clickScreenButton("gui.done")
+            context.clickScreenButton("Stop")
+            context.waitForScreen(ConfirmScreen::class.java)
+            context.clickScreenButton("gui.no")
+            context.waitForScreen(ChallengeScreen::class.java)
+            checkEquals(ChallengeStatus.RUNNING, ClientMenu.state.status, "stopped without confirming")
+            context.runOnClient<Exception> { it.gui.setScreen(null) }
             context.waitFor { ClientDisplays.shown.isNotEmpty() }
             context.waitTicks(30)
             context.takeScreenshot("hud")
@@ -302,6 +371,19 @@ class CoreClientTests(private val messages: MutableList<String>) {
 
                 server.runCommand("op $name")
                 context.waitTicks(10)
+                // Without premium: chains on the locked cards, hovering one tells why
+                val size = context.computeOnClient<Pair<Int, Int>, Exception> { it.window.width to it.window.height }
+                context.input.resizeWindow(1920, 1080)
+                guiScale(context, 4)
+                context.runOnClient<Exception> { ClientMenu.memory.collapsed += "CHUNKY" }
+                send("challenge")
+                context.waitForScreen(ChallengeScreen::class.java)
+                context.input.setCursorPos(1452.0, 396.0)
+                context.waitTicks(5)
+                context.takeScreenshot("menu-locked")
+                context.runOnClient<Exception> { it.gui.setScreen(null) }
+                guiScale(context, 0)
+                context.input.resizeWindow(size.first, size.second)
                 send("challenge login")
                 context.waitForScreen(ConfirmScreen::class.java)
                 context.waitTicks(5)

@@ -825,20 +825,28 @@ items:
         l: "Timing for each health draining"
 tags:
   FUN:
+    n: "Spaß"
     l: "Easy Challenge with fun in focus"
   MEDIUM:
+    n: "Mittel"
     l: "Slightly more difficult than normal Minecraft but still very doable"
   HARD:
+    n: "Schwer"
     l: "Good for everyone searching a Challenge!"
   RANDOMIZER:
+    n: "Randomizer"
     l: "Parts of Minecraft are randomized and change each play through"
   FORCE:
+    n: "Force"
     l: "You receive a task and are forced to finish it to proceed"
   MULTIPLAYER:
+    n: "Mehrspieler"
     l: "Needs 2 or more players. Perfect for a little party!"
   FREE:
+    n: "Kostenlos"
     l: "You can play this Challenge without premium!"
   BETA:
+    n: "Beta"
     l: "Not finished yet. Lacks content and/or contains bugs"
 
 #-----------------------------------------#
@@ -875,7 +883,6 @@ fabric:
   menu:
     title: "Challenges"
     search: "Suche"
-    all: "Alle"
     favorites: "Favoriten"
     history: "Verlauf"
     filter: "Filter"
@@ -886,6 +893,31 @@ fabric:
     reset: "Zurücksetzen"
     premium: "Benötigt einen Premium Account"
     noSettings: "Diese Challenge hat keine Einstellungen"
+    tags: "Tags"
+    premiumShop: "Premium"
+    premiumInfo: "Premium schaltet alle Challenges frei"
+    locked: "Benötigt Premium beim Account des Hosts"
+    hintToggle: "Linksklick: an / aus"
+    hintSettings: "Rechtsklick: Einstellungen"
+    hintShop: "Klick: Shop öffnen"
+    hintJump: "Klick: in der Liste zeigen"
+    stopTitle: "Challenges stoppen?"
+    stopText: "Alle laufenden Challenges enden jetzt. Ihre Einstellungen bleiben"
+    startInfo: "Startet alle Challenges, die an sind"
+    stopInfo: "Beendet alle laufenden Challenges. Ihre Einstellungen bleiben"
+    pauseInfo: "Hält alle Challenges und ihre Timer an, bis du fortsetzt"
+    resumeInfo: "Setzt die pausierten Challenges fort"
+    pauseOff: "Nur möglich, während die Challenges laufen"
+    noResults: "Keine Challenge passt :("
+    category:
+      CHUNKY: "Chunks"
+      RANDOMIZER: "Randomizer"
+      WORLD: "Welt"
+      HUNTS: "Jagden & Ziele"
+      HEALTH: "Leben & Schaden"
+      MOVEMENT: "Bewegung"
+      RULES: "Regeln"
+      MULTIPLAYER: "Mehrspieler"
   lowVision:
     title: "Wähle <input-1> Blöcke, die du noch sehen kannst"
     hint: "Alle anderen Blöcke werden unsichtbar. Das lässt sich später nicht ändern"

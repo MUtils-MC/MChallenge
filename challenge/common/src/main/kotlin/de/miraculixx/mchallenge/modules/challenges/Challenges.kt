@@ -10,6 +10,17 @@ import de.miraculixx.mchallenge.modules.mods.simple.damager.DamagerType
 import de.miraculixx.mchallenge.modules.mods.worldChanging.border.BorderMode
 import de.miraculixx.mcommons.statics.KHeads
 
+enum class ChallengeCategory(val icon: Icon) {
+    CHUNKY(Icon("GRASS_BLOCK")),
+    RANDOMIZER(Icon("PLAYER_HEAD", KHeads.DICE_GREEN)),
+    WORLD(Icon("FILLED_MAP")),
+    HUNTS(Icon("ENDER_EYE")),
+    HEALTH(Icon("GOLDEN_APPLE")),
+    MOVEMENT(Icon("FEATHER")),
+    RULES(Icon("BARRIER")),
+    MULTIPLAYER(Icon("PLAYER_HEAD")),
+}
+
 /**
  * @param filter List of filter categories the challenges owns
  * @param icon Material with possible metadata **Pair<Icon, HeadTexture>**
@@ -82,6 +93,21 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
     PARTNER_ITEMS(setOf(ChallengeTags.HARD, ChallengeTags.FORCE, ChallengeTags.MULTIPLAYER), Icon("BARREL"))
     ;
 
+
+    /** Group in the menu of the mod */
+    val category: ChallengeCategory
+        get() = when (this) {
+            CHUNK_FLATTENER, CHUNK_BLOCK_BREAK, CHUNK_DECAY, CHUNK_CLEARER, CHUNK_SYNC, CHUNK_RANDOMIZER -> ChallengeCategory.CHUNKY
+            RANDOMIZER_BLOCK, RANDOMIZER_ENTITY, RANDOMIZER_BIOMES, RANDOMIZER_MOBS, RANDOMIZER_DAMAGE, RANDOMIZER_CHESTS, MOB_BLOCKS, RUN_RANDOMIZER,
+            SNEAK_SPAWN -> ChallengeCategory.RANDOMIZER
+            WORLD_DECAY, LOW_VISION, BLOCK_WORLD, MINEFIELD_WORLD, ONE_BIOME, DIM_SWAP, BORDER, BLOCK_WALL, REALISTIC -> ChallengeCategory.WORLD
+            MOB_HUNT, ITEM_HUNT, DEATH_HUNT, FORCE_COLLECT -> ChallengeCategory.HUNTS
+            HP_DRAIN, DAMAGE_MULTIPLIER, DAMAGER, VAMPIRE, ANVIL_CRUSHER, STAY_AWAY, NO_DOUBLE_KILL, IN_TIME, MLG -> ChallengeCategory.HEALTH
+            FLY, GRAVITY, BOOST_UP, ROCKET, TRAFFIC_LIGHT, SNAKE, GHOST, CHECKPOINTS -> ChallengeCategory.MOVEMENT
+            DISABLED, RIGHT_TOOL, STACK_LIMIT, ITEM_DECAY, AREA_TIMER, TICK_RATE, RHYTHM_CRAFT -> ChallengeCategory.RULES
+            BLOCK_ASYNC, COLLECT_BATTLE, DAMAGE_DUELL, HIT_ORDER, LIMITED_SKILLS, MIRROR, NO_SAME_ITEM, PARTNER_ITEMS, RIVALS_COLLECT,
+            TRON -> ChallengeCategory.MULTIPLAYER
+        }
 
     fun matchingFilter(filter: ChallengeTags): Boolean {
         return this.filter.contains(filter)

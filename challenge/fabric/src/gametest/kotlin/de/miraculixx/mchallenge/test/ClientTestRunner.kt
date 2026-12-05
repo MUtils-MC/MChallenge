@@ -9,6 +9,7 @@ import de.miraculixx.mchallenge.test.core.CoreClientTests
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
+import net.minecraft.sounds.SoundSource
 import java.util.*
 
 /** The core client tests, then all selected challenge groups in one world */
@@ -17,6 +18,7 @@ class ClientTestRunner : FabricClientGameTest {
 
     override fun runTest(context: ClientGameTestContext) {
         TestSelection.validate()
+        context.runOnClient<Exception> { it.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0) }
         ClientReceiveMessageEvents.GAME.register { message, _ -> messages += message.string }
         if (TestSelection.all) CoreClientTests(messages).run(context)
 

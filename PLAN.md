@@ -378,6 +378,41 @@ Still open:
 - **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`), how the new cues sound.
 - Spanish and French have no texts for the new messages yet.
 
+### Decisions for step 5b
+
+Chosen from mockups: cards (A) in the look of the game's screens. A compact list (B) may come later as a switch.
+
+| Topic | Decision |
+|---|---|
+| Layout | Top: search, Start/Stop, Pause/Resume, icons of the active challenges (click jumps to them). Left: Favorites, History, Premium (only without premium, opens the shop), tags. Right: categories with cards, scrollbar |
+| Look | The game's sprites, see "Menus and screens" in `STYLE.md`. Drawn through a theme, so another look only swaps sprites |
+| Card | Icon in a slot, name, tags and description in half size text. Left click turns on and off, right click opens the settings. On: white outline and a check |
+| Locked (premium) | Gold overlay, padlock in the middle, chains from all four corners up to it (sprites in `sprites/menu/`). Tooltip says why, click opens the shop |
+| Categories | New field in `Challenges`, collapsible. Chunky, Randomizer, World, Hunts & Goals, Health & Damage, Movement, Rules, Multiplayer |
+| Filters | Favorites and History combine with the tags. Tags are single choice, with "All" |
+| Start / Stop | Start becomes Stop while running, Stop asks first. Pause becomes Resume, grey while stopped |
+| Saved state | Search, filters, collapsed categories, scroll position and the open settings screen, in memory, one per world or server |
+| Settings screen | Redone in the same step and look |
+
+| Category | Challenges |
+|---|---|
+| Chunky | Chunk Flattener, Chunk Block Break, Chunk Decay, Chunk Clearer, Chunk Sync, Chunk Randomizer |
+| Randomizer | Randomizer Block, Entity, Biomes, Mobs, Damage, Chests, Mob Blocks, Run Randomizer, Sneak Spawn |
+| World | World Decay, Low Vision, Block World, Minefield World, One Biome, Dim Swap, Border, Block Wall, Realistic |
+| Hunts & Goals | Mob Hunt, Item Hunt, Death Hunt, Force Collect |
+| Health & Damage | HP Drain, Damage Multiplier, Damager, Vampire, Anvil Crusher, Stay Away, No Double Kill, In Time, MLG |
+| Movement | Fly, Gravity, Boost Up, Rocket, Traffic Light, Snake, Ghost, Checkpoints |
+| Rules | Disabled, Right Tool, Stack Limit, Item Decay, Area Timer, Tick Rate |
+| Multiplayer | Block Async, Collect Battle, Damage Duell, Hit Order, Limited Skills, Mirror, No Same Item, Partner Items, Rivals Collect, Tron |
+
+**State of step 5b.** Menu and settings screen are done, the HUD part is still open.
+- Screens in `client/menu/`: `ChallengeScreen`, `SettingsScreen`, `CardGrid` (groups and scrolling), widgets in `MenuWidgets.kt`.
+  Every sprite and color comes from `MenuThemes.current` in `MenuTheme.kt`, own sprites are in `sprites/menu/`.
+- Settings: Back returns to the list, Esc closes the menu and the settings open again next time.
+- Player heads in the menu now show their texture (`iconOf`).
+- Game test: screenshots at GUI scale 4, 3 and 2 in 1080p, locked cards, saved state, Stop asks first.
+- Rhythm Craft is in Rules for now. The shop button opens `https://mutils.net/premium`.
+
 ## 7. Moving the Timer in
 
 | | Today | In one repo |

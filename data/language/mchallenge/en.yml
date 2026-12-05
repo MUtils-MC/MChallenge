@@ -924,20 +924,28 @@ items:
 
 tags:
   FUN:
+    n: "Fun"
     l: "Easy Challenge with fun in focus"
   MEDIUM:
+    n: "Medium"
     l: "Slightly more difficult than normal Minecraft but still very doable"
   HARD:
+    n: "Hard"
     l: "Good for everyone searching a Challenge!"
   RANDOMIZER:
+    n: "Randomizer"
     l: "Parts of Minecraft are randomized and change each play through"
   FORCE:
+    n: "Force"
     l: "You receive a task and are forced to finish it to proceed"
   MULTIPLAYER:
+    n: "Multiplayer"
     l: "Needs 2 or more players. Perfect for a little party!"
   FREE:
+    n: "Free"
     l: "You can play this Challenge without premium!"
   BETA:
+    n: "Beta"
     l: "Not finished yet. Lacks content and/or contains bugs"
 
 #-----------------------------------------#
@@ -974,7 +982,6 @@ fabric:
   menu:
     title: "Challenges"
     search: "Search"
-    all: "All"
     favorites: "Favorites"
     history: "History"
     filter: "Filter"
@@ -985,6 +992,31 @@ fabric:
     reset: "Reset"
     premium: "Needs a Premium account"
     noSettings: "This challenge has no settings"
+    tags: "Tags"
+    premiumShop: "Premium"
+    premiumInfo: "Premium unlocks all challenges"
+    locked: "Needs Premium on the host's account"
+    hintToggle: "Left click: on / off"
+    hintSettings: "Right click: settings"
+    hintShop: "Click: open the shop"
+    hintJump: "Click: show in the list"
+    stopTitle: "Stop the challenges?"
+    stopText: "All running challenges end now. Their settings stay"
+    startInfo: "Starts all challenges that are on"
+    stopInfo: "Ends all running challenges. Their settings stay"
+    pauseInfo: "Freezes all challenges and their timers until you resume"
+    resumeInfo: "Continues the paused challenges"
+    pauseOff: "Only possible while the challenges run"
+    noResults: "No challenge matches :("
+    category:
+      CHUNKY: "Chunky"
+      RANDOMIZER: "Randomizer"
+      WORLD: "World"
+      HUNTS: "Hunts & Goals"
+      HEALTH: "Health & Damage"
+      MOVEMENT: "Movement"
+      RULES: "Rules"
+      MULTIPLAYER: "Multiplayer"
   lowVision:
     title: "Choose <input-1> blocks you can still see"
     hint: "All other blocks become invisible. You can not change this later"

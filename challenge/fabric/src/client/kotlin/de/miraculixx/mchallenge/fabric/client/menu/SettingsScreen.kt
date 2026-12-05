@@ -1,65 +1,114 @@
 package de.miraculixx.mchallenge.fabric.client.menu
 
 import de.miraculixx.challenge.api.settings.*
+import de.miraculixx.mchallenge.fabric.client.iconOf
 import de.miraculixx.mchallenge.fabric.client.itemOf
 import de.miraculixx.mchallenge.fabric.client.tr
 import de.miraculixx.mchallenge.fabric.client.trLines
 import de.miraculixx.mchallenge.fabric.network.MenuActionType
 import de.miraculixx.mchallenge.modules.challenges.Challenges
-import de.miraculixx.mchallenge.modules.challenges.asText
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.modules.challenges.setText
-import net.minecraft.client.gui.components.*
-import net.minecraft.client.gui.layouts.HeaderAndFooterLayout
-import net.minecraft.client.gui.layouts.LinearLayout
+import net.minecraft.ChatFormatting
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.AbstractWidget
+import net.minecraft.client.gui.components.Renderable
+import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
 import kotlin.math.roundToInt
 
+/** Settings of one challenge. Back returns to the list, Esc closes the menu and opens this screen again next time */
 class SettingsScreen(private val parent: ChallengeScreen, private val challenge: Challenges) : Screen(tr("items.ch.${challenge.name}.n")), MenuView {
-    private val settings = challenge.getDefaultSettings().flatten()
-    private val layout = HeaderAndFooterLayout(this)
+    private val defaults = challenge.getDefaultSettings()
+    private val settings = defaults.flatten()
     private var shown = emptyMap<String, String>()
+    private val memory get() = ClientMenu.memory
 
     override fun init() {
+        if (memory.settings != challenge) {
+            memory.settings = challenge
+            memory.settingsScroll = 0.0
+            memory.settingsCollapsed.clear()
+        }
         shown = ClientMenu.get(challenge)?.values ?: emptyMap()
         shown.forEach { (path, value) -> settings[path]?.setText(value) }
 
-        layout.removeChildren()
-        layout.addTitleHeader(title, font)
-        val footer = layout.addToFooter(LinearLayout.horizontal().spacing(6))
-        footer.addChild(Button.builder(tr("fabric.menu.reset")) { ClientMenu.send(MenuActionType.RESET, challenge) }.width(100).build())
-        footer.addChild(Button.builder(CommonComponents.GUI_DONE) { onClose() }.width(100).build())
-        layout.arrangeElements()
-        layout.visitWidgets { addRenderableWidget(it) }
-
-        val list = addRenderableWidget(WidgetList(minecraft, width, layout.contentHeight, layout.headerHeight))
-        list.replaceEntries(settings.mapNotNull { (path, setting) ->
-            val key = "items.chS.${challenge.name}.${path.substringAfterLast('.')}"
-            val section = path.substringBefore('.', "").takeIf { it.isNotEmpty() }
-            val name = if (section == null) tr("$key.n") else tr("items.chS.${challenge.name}.$section.n").copy().append(" → ").append(tr("$key.n"))
-            WidgetList.Row(itemOf(setting.materialKey), name, Tooltip.create(trLines("$key.l")), listOf(widget(path, setting) ?: return@mapNotNull null))
+        val t = theme
+        val margin = ChallengeScreen.MARGIN
+        val left = margin + 7
+        val top = margin + 7
+        val right = width - margin - 7
+        val icon = iconOf(challenge.icon)
+        addRenderableOnly(Renderable { graphics, _, _, _ ->
+            graphics.sprite(t.panel, margin, margin, width - 2 * margin, height - 2 * margin)
+            graphics.sprite(t.slot, left + 24, top + 1)
+            graphics.item(icon, left + 25, top + 2)
+            graphics.text(font, title, left + 46, top + 6, t.colors.label, t.colors.labelShadow)
         })
-        if (settings.isEmpty()) addRenderableWidget(StringWidget(0, height / 2 - 5, width, 10, tr("fabric.menu.noSettings"), font))
+        addRenderableWidget(MenuButton(20, CommonComponents.GUI_BACK, t.icons.back, label = false) { back() }).setPosition(left, top)
+        val reset = tr("fabric.menu.reset")
+        addRenderableWidget(MenuButton(font.width(reset) + 16, reset) { ClientMenu.send(MenuActionType.RESET, challenge) }).apply { setPosition(right - width, top) }
+
+        val scroll = memory.settingsScroll
+        val grid = CardGrid(left, top + 26, right - left, height - margin - 7 - top - 26, CARD_WIDTH, cardHeight(), memory.settingsCollapsed) {
+            memory.settingsScroll = it
+        }
+        grid.empty = tr("fabric.menu.noSettings")
+        addRenderableWidget(grid)
+        grid.show(settings.entries.filter { it.value !is ChallengeSectionSetting<*> }.groupBy { it.key.substringBefore('.', "") }.map { (section, entries) ->
+            val cards = entries.mapNotNull { (path, setting) -> control(path, setting)?.let { SettingCard(path, setting, it) } }
+            if (section.isEmpty()) CardGrid.Group("", null, ItemStack.EMPTY, cards)
+            else CardGrid.Group(section, tr("items.chS.${challenge.name}.$section.n"), itemOf(defaults[section]?.materialKey), cards)
+        }.filter { it.cards.isNotEmpty() })
+        grid.setScrollAmount(scroll)
     }
 
-    private fun widget(path: String, setting: ChallengeSetting<*>): AbstractWidget? = when (setting) {
-        is ChallengeIntSetting -> Slider(setting.getUnit(), setting.getValue().toDouble(), setting.min.toDouble(), setting.max.toDouble(), setting.step.toDouble()) { send(path, it.roundToInt().toString()) }
-        is ChallengeDoubleSetting -> Slider(setting.getUnit(), setting.getValue(), setting.min, setting.max, setting.step, 2) { send(path, it.toString()) }
-        is ChallengeBoolSetting -> CycleButton.onOffBuilder(setting.getValue()).displayOnlyValue()
-            .create(0, 0, 140, 20, Component.literal(path)) { _, value -> send(path, value.toString()) }
-        is ChallengeEnumSetting -> CycleButton.builder<String>({ Component.literal(it) }, setting.getValue()).withValues(setting.options).displayOnlyValue()
-            .create(0, 0, 140, 20, Component.literal(path)) { _, value -> send(path, value) }
+    private fun control(path: String, setting: ChallengeSetting<*>): AbstractWidget? = when (setting) {
+        is ChallengeIntSetting -> MenuSlider(CONTROL, setting.getUnit(), setting.getValue().toDouble(), setting.min.toDouble(), setting.max.toDouble(), setting.step.toDouble()) {
+            send(path, it.roundToInt().toString())
+        }
+        is ChallengeDoubleSetting -> MenuSlider(CONTROL, setting.getUnit(), setting.getValue(), setting.min, setting.max, setting.step, 2) { send(path, it.toString()) }
+        is ChallengeBoolSetting -> {
+            var on = setting.getValue()
+            lateinit var button: MenuButton
+            button = MenuButton(CONTROL, onOff(on), color = { if (on) theme.colors.start else theme.colors.stop }) {
+                on = !on
+                button.message = onOff(on)
+                send(path, on.toString())
+            }
+            button
+        }
+        is ChallengeEnumSetting -> {
+            val options = setting.options
+            var value = setting.getValue()
+            lateinit var button: MenuButton
+            button = MenuButton(CONTROL, Component.literal(value)) {
+                value = options[(options.indexOf(value) + 1) % options.size]
+                button.message = Component.literal(value)
+                send(path, value)
+            }
+            button
+        }
         is ChallengeSectionSetting<*> -> null
     }
 
     private fun send(path: String, value: String) {
         if (shown[path] == value) return
         shown = shown + (path to value)
+        settings[path]?.setText(value)
         ClientMenu.send(MenuActionType.SET, challenge, path, value)
+    }
+
+    private fun onOff(on: Boolean) = if (on) CommonComponents.OPTION_ON else CommonComponents.OPTION_OFF
+
+    private fun back() {
+        memory.settings = null
+        minecraft.gui.setScreen(parent)
+        parent.refresh()
     }
 
     // Own changes come back from the server too, the widget must not be rebuilt while it is used
@@ -67,41 +116,48 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         if (ClientMenu.get(challenge)?.values != shown) rebuildWidgets()
     }
 
-    override fun onClose() {
-        minecraft.gui.setScreen(parent)
-        parent.refresh()
-    }
-
     override fun isPauseScreen() = false
 
-    private class Slider(
-        private val unit: String, start: Double, private val min: Double, private val max: Double, private val step: Double,
-        private val digits: Int = 0, private val onChange: (Double) -> Unit
-    ) : AbstractSliderButton(0, 0, 140, 20, Component.empty(), if (max > min) ((start - min) / (max - min)).coerceIn(0.0, 1.0) else 0.0) {
-        private var current = start
+    private inner class SettingCard(path: String, setting: ChallengeSetting<*>, private val control: AbstractWidget) :
+        AbstractWidget(0, 0, CARD_WIDTH, cardHeight(), tr("items.chS.${challenge.name}.${path.substringAfterLast('.')}.n")), WithControls {
+        private val key = "items.chS.${challenge.name}.${path.substringAfterLast('.')}"
+        private val icon = itemOf(setting.materialKey)
+        private val description = trLines("$key.l").string.replace('\n', ' ')
+        private var wrapped = emptyList<String>()
+        private var wrappedWidth = -1
+        override val controls = listOf(control)
 
-        init {
-            updateMessage()
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+            val t = theme
+            graphics.sprite(t.card, x, y, width, height)
+            graphics.sprite(t.slot, x + 4, y + 4)
+            graphics.item(icon, x + 5, y + 5)
+            val textWidth = width - 27 - CONTROL - 8
+            graphics.text(font, cut(font, message.string, textWidth), x + 27, y + 6, t.colors.name, t.colors.cardShadow)
+            if (wrappedWidth != width) {
+                wrapped = Small.wrap(font, description, textWidth, 2)
+                wrappedWidth = width
+            }
+            wrapped.forEachIndexed { i, line -> Small.text(graphics, font, line, x + 27, y + 17 + i * Small.lineHeight, t.colors.desc, t.colors.cardShadow) }
+            control.setPosition(right - CONTROL - 5, y + (height - control.height) / 2)
+            control.extractRenderState(graphics, mouseX, mouseY, a)
+            if (isHovered && !control.isHovered) {
+                val lines = listOf(message) + trLines("$key.l").string.split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }
+                val style = t.tooltip
+                if (style == null) graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY)
+                else graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY, style)
+            }
         }
 
-        override fun updateMessage() {
-            message = Component.literal("%.${digits}f$unitText".format(java.util.Locale.ROOT, current))
-        }
+        override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = false
+        override fun updateWidgetNarration(output: NarrationElementOutput) = defaultButtonNarrationText(output)
+    }
 
-        private val unitText get() = unit.replace("%", "%%")
+    companion object {
+        const val CARD_WIDTH = 220
+        const val CONTROL = 90
 
-        override fun applyValue() {
-            val steps = Math.round((max - min) * value / step)
-            current = (min + steps * step).coerceIn(min, max)
-            current = Math.round(current * 1000) / 1000.0
-            updateMessage()
-        }
-
-        override fun onRelease(event: MouseButtonEvent) {
-            super.onRelease(event)
-            onChange(current)
-        }
-
-        override fun keyPressed(event: KeyEvent) = super.keyPressed(event).also { if (it) onChange(current) }
+        /** Name and two lines of description, never lower than the control with a small border */
+        fun cardHeight() = maxOf(28, 17 + 2 * Small.lineHeight + 2)
     }
 }

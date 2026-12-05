@@ -1,0 +1,111 @@
+package de.miraculixx.mchallenge.fabric.client.menu
+
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.AbstractButton
+import net.minecraft.client.gui.components.AbstractSliderButton
+import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.EditBox
+import net.minecraft.client.gui.narration.NarrationElementOutput
+import net.minecraft.client.input.InputWithModifiers
+import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.network.chat.Component
+import kotlin.math.roundToInt
+
+private val font get() = Minecraft.getInstance().font
+
+/** Button of the theme. [centered] false puts icon and text on the left, like the buttons of the sidebar */
+class MenuButton(
+    width: Int, message: Component, var icon: Sprite? = null, private val centered: Boolean = true, private val label: Boolean = true,
+    var color: () -> Int = { theme.colors.text }, press: () -> Unit
+) : Button(0, 0, width, 20, message, { press() }, { it.get() }) {
+    var selected: () -> Boolean = { false }
+
+    override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        val t = theme
+        graphics.sprite(if (!active) t.buttonOff else if (selected() || isHoveredOrFocused) t.buttonHover else t.button, x, y, width, height)
+        val color = if (!active) t.colors.textOff else if (selected()) t.colors.selected else color()
+        val icon = icon
+        val iconWidth = icon?.let { it.width + 3 } ?: 0
+        val text = if (label) cut(font, message.string, width - 12 - iconWidth) else ""
+        var left = if (!label && icon != null) x + (width - icon.width) / 2 else if (centered) x + (width - iconWidth - font.width(text)) / 2 else x + 5
+        if (icon != null) {
+            graphics.sprite(icon, left, y + (height - icon.height) / 2, color = color)
+            left += iconWidth
+        }
+        if (label) graphics.text(font, text, left, y + 6, color, true)
+    }
+
+    override fun updateWidgetNarration(output: NarrationElementOutput) = defaultButtonNarrationText(output)
+}
+
+/** One choice of a group, only one can be selected */
+class MenuRadio(message: Component, private val selected: () -> Boolean, private val pick: () -> Unit) :
+    AbstractButton(0, 0, 14 + font.width(message), 11, message) {
+    override fun onPress(input: InputWithModifiers) = pick()
+
+    override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        val t = theme
+        graphics.sprite(if (selected()) t.radioOn else if (isHoveredOrFocused) t.radioHover else t.radio, x, y)
+        graphics.text(font, message, x + 13, y + 1, t.colors.label, t.colors.labelShadow)
+    }
+
+    override fun updateWidgetNarration(output: NarrationElementOutput) = defaultButtonNarrationText(output)
+}
+
+/** Text field with a search icon. Position and size are the ones of the whole field */
+class SearchField(font: Font, x: Int, y: Int, width: Int, hint: Component) : EditBox(font, x + 19, y + 6, width - 23, 10, hint) {
+    init {
+        isBordered = false
+        setHint(hint)
+    }
+
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        val t = theme
+        graphics.sprite(if (isFocused) t.fieldFocus else t.field, x - 19, y - 6, width + 23, 20)
+        graphics.sprite(t.icons.search, x - 15, y - 2)
+        super.extractWidgetRenderState(graphics, mouseX, mouseY, a)
+    }
+
+    override fun isMouseOver(mouseX: Double, mouseY: Double) = visible && mouseX >= x - 19 && mouseX < x + width + 4 && mouseY >= y - 6 && mouseY < y + 14
+}
+
+/** Slider of the theme. Sends the value when the mouse is released or a key moved it */
+class MenuSlider(
+    width: Int, private val unit: String, start: Double, private val min: Double, private val max: Double, private val step: Double,
+    private val digits: Int = 0, private val onChange: (Double) -> Unit
+) : AbstractSliderButton(0, 0, width, 20, Component.empty(), if (max > min) ((start - min) / (max - min)).coerceIn(0.0, 1.0) else 0.0) {
+    private var current = start
+
+    init {
+        updateMessage()
+    }
+
+    override fun updateMessage() {
+        message = Component.literal("%.${digits}f".format(java.util.Locale.ROOT, current) + unit)
+    }
+
+    override fun applyValue() {
+        val steps = ((max - min) * value / step).roundToInt()
+        current = ((min + steps * step).coerceIn(min, max) * 1000).roundToInt() / 1000.0
+        updateMessage()
+    }
+
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        val t = theme
+        graphics.sprite(if (isActive && isFocused && !canChangeValue) t.sliderFocus else t.slider, x, y, width, height)
+        val handle = if (isActive && (isHovered || canChangeValue)) t.handleHover else t.handle
+        graphics.sprite(handle, x + (value * (width - handle.width)).toInt(), y, handle.width, height)
+        val text = message.string
+        graphics.text(font, text, x + (width - font.width(text)) / 2, y + 6, if (active) t.colors.text else t.colors.textOff, true)
+    }
+
+    override fun onRelease(event: MouseButtonEvent) {
+        super.onRelease(event)
+        onChange(current)
+    }
+
+    override fun keyPressed(event: KeyEvent) = super.keyPressed(event).also { if (it) onChange(current) }
+}
