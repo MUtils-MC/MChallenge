@@ -15,6 +15,8 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl
 import net.minecraft.util.Prediction
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.damagesource.DamageSource
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.LivingEntity
@@ -369,6 +371,32 @@ class EventTests {
             checkEquals(1, events.size, "events")
             checkEquals(cancelled, helper.level.getEntity(events.single().entity.uuid) == null, "missing")
         }
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<EntitySpawnEvent> {
+            it.cancelled = true
+            it.replaced = true
+        }
+        val item = ItemEntity(helper.level, pos.x, pos.y, pos.z, ItemStack(Items.EMERALD))
+        check(helper.level.addFreshEntity(item), "replaced counts as spawned")
+        listener.unregister()
+        check(helper.level.getEntity(item.uuid) == null, "replaced entity is not there")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun experience(helper: GameTestHelper) {
+        val player = helper.player()
+        fun kill(): List<ExperienceOrb> {
+            val zombie = helper.spawn(EntityTypes.ZOMBIE, BlockPos(2, 1, 2))
+            zombie.hurtServer(helper.level, helper.level.damageSources().playerAttack(player), 1000f)
+            return helper.level.getEntitiesOfClass(ExperienceOrb::class.java, zombie.boundingBox.inflate(3.0)).also { list -> list.forEach { it.discard() } }
+        }
+        val events = helper.recording<EntityExperienceEvent> { check(kill().isNotEmpty(), "normal experience") }
+        check(events.single().amount > 0 && events.single().killer == player, "amount and killer in the event")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<EntityExperienceEvent> { it.amount = 0 }
+        val orbs = kill()
+        listener.unregister()
+        checkEquals(0, orbs.size, "orbs without experience")
+        helper.remove(player)
         helper.succeed()
     }
 
@@ -484,6 +512,95 @@ class EventTests {
         listener.unregister()
         checkEquals("changed", message, "message")
         helper.succeed()
+    }
+
+    @GameTest
+    fun glide(helper: GameTestHelper) {
+        val player = helper.player()
+        player.snapTo(player.x, player.y + 20, player.z)
+        player.setOnGround(false)
+        check(helper.recording<PlayerGlideEvent> { check(!player.tryToStartFallFlying(), "glides without elytra") }.isNotEmpty(), "no glide event")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<PlayerGlideEvent> { it.allowed = true }
+        check(player.tryToStartFallFlying(), "does not glide when allowed")
+        LivingEntity::class.java.getDeclaredMethod("updateFallFlying").apply { isAccessible = true }.invoke(player)
+        listener.unregister()
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun stackLimit(helper: GameTestHelper) {
+        val player = helper.player()
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<StackLimitEvent> { it.limit = 16 }
+        player.inventory.add(ItemStack(Items.COBBLESTONE, 40))
+        listener.unregister()
+        val counts = player.inventory.nonEquipmentItems.filterNot { it.isEmpty }.map { it.count }
+        checkEquals(listOf(16, 16, 8), counts, "stacks")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun floating(helper: GameTestHelper) {
+        val player = helper.player()
+        val method = ServerGamePacketListenerImpl::class.java.getDeclaredMethod("getMaximumFlyingTicks", Entity::class.java).apply { isAccessible = true }
+        val allowed = helper.recording<PlayerFloatEvent>(true) { checkEquals(Int.MAX_VALUE, method.invoke(player.connection, player), "allowed ticks") }
+        checkEquals(1, allowed.size, "events")
+        check((method.invoke(player.connection, player) as Int) < Int.MAX_VALUE, "normal ticks")
+        helper.remove(player)
+        helper.succeed()
+    }
+
+    @GameTest
+    fun blockDrops(helper: GameTestHelper) {
+        val pos = helper.absolutePos(BlockPos(2, 1, 2))
+        val state = Blocks.OAK_LOG.defaultBlockState()
+        val events = helper.recording<BlockDropsEvent> { check(Block.getDrops(state, helper.level, pos, null).isNotEmpty(), "normal drops") }
+        checkEquals(pos, events.single().pos, "position")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<BlockDropsEvent> { it.items.clear() }
+        val drops = Block.getDrops(state, helper.level, pos, null)
+        listener.unregister()
+        checkEquals(emptyList(), drops, "cleared drops")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun entityLoot(helper: GameTestHelper) {
+        fun kill(): List<ItemEntity> {
+            val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+            pig.hurtServer(helper.level, helper.level.damageSources().generic(), 100f)
+            return helper.level.getEntitiesOfClass(ItemEntity::class.java, pig.boundingBox.inflate(3.0)).also { list -> list.forEach { it.discard() } }
+        }
+        val events = helper.recording<EntityLootEvent> { check(kill().isNotEmpty(), "normal loot") }
+        check(events.single().table != null, "table in the event")
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<EntityLootEvent> { it.table = null }
+        val loot = kill()
+        listener.unregister()
+        checkEquals(0, loot.size, "loot without table")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun effect(helper: GameTestHelper) {
+        val pig = helper.spawn(EntityTypes.PIG, BlockPos(2, 1, 2))
+        val events = helper.recording<EntityEffectEvent> {
+            pig.addEffect(MobEffectInstance(MobEffects.SPEED, 100))
+            pig.removeAllEffects()
+        }
+        checkEquals(listOf(false, true), events.map { it.removed }, "added, removed")
+        helper.succeed()
+    }
+
+    @GameTest(maxTicks = 200)
+    fun chunkLoad(helper: GameTestHelper) {
+        val events = ArrayList<ChunkLoadEvent>()
+        val listener = ServerScope.of(helper.level.server)!!.events.listen<ChunkLoadEvent> { events.add(it) }
+        val x = 20000 + (0..1000).random()
+        helper.level.getChunk(x, x)
+        helper.succeedWhen {
+            check(events.any { it.chunk.pos.x == x && it.chunk.pos.z == x }, "no event for the chunk")
+            listener.unregister()
+        }
     }
 
     private fun LivingEntity.resetCooldown() {

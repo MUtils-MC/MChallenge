@@ -190,7 +190,7 @@ Sizes: S = 0.5 day, M = 1.25 days, L = 3 days. Total: 27 S, 21 M, 13 L.
 | GHOST | L | Puts scaffolding into the real world | Only that player can walk through. World untouched |
 | BLOCK_ASYNC | L | Resends fake blocks over and over | A real block view per player |
 | LIMITED_SKILLS | M | Hides mobs on the server and guesses hits | Client does not draw them. Hits work normally |
-| ROCKET | M | Unfinished, boost never starts | Jetpack with key input and fuel display |
+| ROCKET | M | Unfinished, boost never starts | Hold jump to fly up, heat display, explodes when overheated |
 
 Ghost, Block Async and Limited Skills work without a client mod on Paper. On Fabric they will need it.
 
@@ -256,7 +256,7 @@ Found by reading the code, not by playing.
 | 2 (done) | Session, events, commands, config, display, menu, login | 20 | One small challenge runs in singleplayer and on a server |
 | 3 (done) | Packets, utility commands, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
 | 4 (done) | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
-| 5 | M challenges | 26 | 50 finished |
+| 5 (done) | M challenges | 26 | 50 finished |
 | 5b | Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
 | 6 | Custom worlds and the other L challenges | 35 | All 61 finished |
 | 7 | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
@@ -373,6 +373,37 @@ Decided while building:
 - Anvil Crusher: damage by anvils does not speed it up, a player is safe for 5 seconds after respawning.
 - Boost Up works every tick, also when the player stands still. Only players in survival or adventure boost.
 - Tick Rate: `ticks` is the range of ticks per second (default 3 to 60), `timings` are seconds (default 8 to 30). Paper ignores both.
+
+Still open:
+- **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`), how the new cues sound.
+- Spanish and French have no texts for the new messages yet.
+
+### Results of step 5
+
+All 21 M challenges run on Fabric, 50 in total. Every one has a client game test, also with Sodium for the drawn ones.
+
+| Part | State |
+|---|---|
+| Events | 7 new: gliding, stack limit, floating (flying kick), block drops, entity loot table, effects, chunk loads. Each has a game test |
+| Shared code | `ItemData` (own data on items under `mchallenge.<key>`), `Trails` (tiles per block, drawn by the mod, fake blocks for players without it) |
+| Client marks | `ItemMarks` in `fabric-core`: bar or outline on items in the inventory. `EntityMarks`: label above an entity or hide it |
+| Mod required | Limited Skills: role screen on start, hidden mobs for the damage role. Rocket: hold jump, the server checks the heat |
+| Mod optional | Item Decay (bar on the item), In Time (label above every entity, also items), Tron and Snake (drawn trail), collect challenges (marked items), Stack Limit, Fly |
+| Server only | Randomizer Block, Entity, Mobs, Mob Blocks, Chunk Sync (also chests, per world), Checkpoints (ghost figure on F) |
+
+Paper bugs fixed on Fabric:
+- In Time: player and mob times were swapped. Border: the setting was used as diameter, only the player who grew it saw the new size.
+- No Same Item: stopped after the first player, health was never updated. Rivals Collect crashed without a mode.
+- Collect Battle: tasks piled up each round, the bar was wrong, air could be chosen. Limited Skills: arrows still hurt mobs.
+- Checkpoints: going back did not stop, swapped chests and barrels. Chunk Sync mixed up worlds. Tron only killed on the own trail.
+
+Decided while building:
+- Rocket: hold jump to fly up, heat goes up while flying, at full heat the player explodes (no block damage).
+- In Time and Vampire start again with the start value after a death. In Time counts every entity, also items (they do not merge).
+- Tron: every trail kills, also the own one. Snake places real blocks, they can not be broken.
+- Mirror: all settings are off by default, like Paper.
+- Running challenges end when the server stops, so Border, Chunk Sync and Checkpoints save nothing.
+- `InventoryChangeEvent.item` is a copy. Changing the inventory in that event does not reach the client, do it in the next tick.
 
 Still open:
 - **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`), how the new cues sound.

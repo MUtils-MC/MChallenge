@@ -8,7 +8,9 @@ import de.miraculixx.mchallenge.fabric.client.tr
 import de.miraculixx.mchallenge.fabric.client.trLines
 import de.miraculixx.mchallenge.fabric.network.MenuActionType
 import de.miraculixx.mchallenge.modules.challenges.ChallengeCategory
+import de.miraculixx.mchallenge.fabric.utils.native
 import de.miraculixx.mchallenge.modules.challenges.Challenges
+import de.miraculixx.mcommons.serializer.miniMessage
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractWidget
@@ -20,6 +22,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
+import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import java.net.URI
@@ -71,7 +74,10 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             ClientMenu.send(MenuActionType.RESUME)
         } else MenuButton(pauseWidth, tr("fabric.menu.pause"), t.icons.pause, color = { t.colors.pause }) { ClientMenu.send(MenuActionType.PAUSE) }
         pause.active = running
-        start.setTooltip(Tooltip.create(tr(if (running) "fabric.menu.stopInfo" else "fabric.menu.startInfo")))
+        // Problems of the last start stay under the info until the next try
+        val errors = state.startErrors.map { miniMessage.deserialize(it).native() }
+        val startInfo = tr(if (running) "fabric.menu.stopInfo" else "fabric.menu.startInfo").copy()
+        start.setTooltip(Tooltip.create(errors.fold(startInfo) { all, line -> all.append(CommonComponents.NEW_LINE).append(line) }))
         pause.setTooltip(Tooltip.create(tr(when (state.status) {
             ChallengeStatus.STOPPED -> "fabric.menu.pauseOff"
             ChallengeStatus.PAUSED -> "fabric.menu.resumeInfo"

@@ -10,6 +10,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.world.entity.Entity;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerMixin {
@@ -52,5 +54,10 @@ public abstract class ServerGamePacketListenerMixin {
     @Inject(method = "handlePlayerInput", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;setShiftKeyDown(Z)V"))
     private void mutils$sneak(ServerboundPlayerInputPacket packet, CallbackInfo ci) {
         MixinHooks.sneak(player, packet.input().shift());
+    }
+
+    @ModifyReturnValue(method = "getMaximumFlyingTicks", at = @At("RETURN"))
+    private int mutils$floating(int ticks, Entity entity) {
+        return MixinHooks.floating(player) ? Integer.MAX_VALUE : ticks;
     }
 }

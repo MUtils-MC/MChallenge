@@ -19,7 +19,7 @@ class BoostUp(ctx: ChallengeContext) : FabricChallenge(ctx) {
                 player.level().getEntities(player, player.boundingBox.inflate(radius)) { it.position().subtract(player.position()).horizontalDistance() <= radius }.forEach { entity ->
                     if (onlyMobs && entity !is LivingEntity) return@forEach
                     entity.deltaMovement = entity.deltaMovement.with(Direction.Axis.Y, boost)
-                    entity.needsSync = true
+                    entity.syncVelocity = true
                 }
             }
         }

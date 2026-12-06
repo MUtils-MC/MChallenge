@@ -44,5 +44,7 @@ class MenuSettingsScreen(private val parent: ChallengeScreen) : Screen(tr("fabri
         grid.show(listOf(CardGrid.Group("", null, ItemStack.EMPTY, cards)))
     }
 
+    override fun onClose() = minecraft.gui.setScreen(parent)
+
     override fun isPauseScreen() = false
 }

@@ -29,6 +29,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.player.PlayerAdvancementDoneEvent
 import org.bukkit.event.player.PlayerChangedWorldEvent
 import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerLevelChangeEvent
 import org.joml.Vector2d
 import java.io.File
 
@@ -37,6 +38,7 @@ class BorderChallenge : Challenge {
     private val mode: BorderMode
     private val extra: Int
 
+    private val startRadius: Double
     private var radius: Double
     private val center: MutableMap<World.Environment, Vector2d> = mutableMapOf()
     private var running = false
@@ -46,7 +48,8 @@ class BorderChallenge : Challenge {
     init {
         val settings = challenges.getSetting(Challenges.BORDER).settings
         val radiusSection = settings["radius"]?.toSection()?.getValue()
-        radius = (radiusSection?.get("start")?.toDouble()?.getValue() ?: 5.0)
+        startRadius = (radiusSection?.get("start")?.toDouble()?.getValue() ?: 5.0)
+        radius = startRadius
         radiusStep = (radiusSection?.get("step")?.toDouble()?.getValue() ?: 1.0)
         mode = enumOf<BorderMode>(settings["mode"]?.toEnum()?.getValue() ?: BorderMode.ACHIEVEMENT.name) ?: BorderMode.ACHIEVEMENT
         extra = settings["extra"]?.toInt()?.getValue() ?: 0
@@ -57,6 +60,7 @@ class BorderChallenge : Challenge {
         onDimSwitch.register()
         when (mode) {
             BorderMode.ACHIEVEMENT -> onAchievement.register()
+            BorderMode.LEVEL -> onLevel.register()
             BorderMode.TIMED -> Unit
         }
         running = true
@@ -65,6 +69,7 @@ class BorderChallenge : Challenge {
     override fun unregister() {
         onJoin.unregister()
         onAchievement.unregister()
+        onLevel.unregister()
         onDimSwitch.unregister()
         running = false
 
@@ -86,6 +91,7 @@ class BorderChallenge : Challenge {
         when (mode) {
             BorderMode.ACHIEVEMENT -> broadcast(defaultLocale.msg("event.border.start").addCommand("/advancement revoke @a everything"))
             BorderMode.TIMED -> startTimed()
+            BorderMode.LEVEL -> Unit
         }
         updateBorder(0.0, null)
         return true
@@ -117,6 +123,12 @@ class BorderChallenge : Challenge {
     private val onAchievement = listen<PlayerAdvancementDoneEvent> {
         if (it.advancement.display == null) return@listen
         updateBorder(radiusStep, it.player)
+    }
+
+    // Level mode only, the highest level of all players decides
+    private val onLevel = listen<PlayerLevelChangeEvent>(register = false) {
+        val target = startRadius + radiusStep * (onlinePlayers.maxOfOrNull { p -> if (p == it.player) it.newLevel else p.level } ?: 0)
+        if (target != radius) updateBorder(target - radius, null)
     }
 
     private var task: KPaperRunnable? = null

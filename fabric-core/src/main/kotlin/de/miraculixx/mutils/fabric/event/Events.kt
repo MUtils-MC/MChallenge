@@ -13,6 +13,10 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ExperienceOrb
 import net.minecraft.world.entity.item.FallingBlockEntity
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.resources.ResourceKey
+import net.minecraft.world.level.chunk.LevelChunk
+import net.minecraft.world.level.storage.loot.LootTable
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
@@ -41,7 +45,18 @@ class PlayerConsumeEvent(val player: ServerPlayer, val item: ItemStack) : Cancel
 class PlayerAdvancementEvent(val player: ServerPlayer, val advancement: AdvancementHolder) : GameEvent
 class PlayerPickupExperienceEvent(val player: ServerPlayer, val orb: ExperienceOrb) : CancellableEvent()
 
-/** Any change of a slot in the own inventory: pickup, crafting, moving items from a chest, commands */
+/** The player glides like with an elytra if [allowed] */
+class PlayerGlideEvent(val player: ServerPlayer) : GameEvent {
+    var allowed = false
+}
+
+/** Most items in one slot of the own inventory */
+class StackLimitEvent(val player: ServerPlayer, var limit: Int) : GameEvent
+
+/** Canceled: the player is not kicked for floating in the air */
+class PlayerFloatEvent(val player: ServerPlayer) : CancellableEvent()
+
+/** Any change of a slot in the own inventory: pickup, crafting, moving items from a chest, commands. [item] is a copy. Changes of the inventory here do not reach the client, make them in the next tick */
 class InventoryChangeEvent(val player: ServerPlayer, val item: ItemStack) : GameEvent
 class InventoryClickEvent(val player: ServerPlayer, val slot: Int, val button: Int, val input: ContainerInput) : CancellableEvent()
 
@@ -62,6 +77,9 @@ class BlockPlaceEvent(val player: ServerPlayer, val pos: BlockPos, val state: Bl
 /** A falling block is about to become a block again */
 class FallingBlockLandEvent(val entity: FallingBlockEntity, val pos: BlockPos) : CancellableEvent()
 
+/** Drops of a block, broken by a player, an explosion or anything else. @param entity who broke it, if known. @param items can be changed */
+class BlockDropsEvent(val level: ServerLevel, val pos: BlockPos, val state: BlockState, val entity: Entity?, val items: MutableList<ItemStack>) : GameEvent
+
 /** Fluid at [pos] is about to flow on */
 class FluidSpreadEvent(val level: ServerLevel, val pos: BlockPos) : CancellableEvent()
 
@@ -74,6 +92,15 @@ class ExplosionEvent(val level: ServerLevel, val source: Entity?, val center: Ve
 // Entities
 /** @param amount before armor, can be changed */
 class EntityDamageEvent(val entity: LivingEntity, val source: DamageSource, var amount: Float) : CancellableEvent()
+/** @param table loot table of the death drops, can be changed. null drops nothing */
+class EntityLootEvent(val entity: LivingEntity, var table: ResourceKey<LootTable>?) : GameEvent
+
+/** Experience a dying entity drops, only when it drops some. @param amount can be changed */
+class EntityExperienceEvent(val entity: LivingEntity, val killer: Entity?, var amount: Int) : GameEvent
+
+/** A potion effect was added, changed or [removed] */
+class EntityEffectEvent(val entity: LivingEntity, val effect: MobEffectInstance, val removed: Boolean) : GameEvent
+
 class EntityHealEvent(val entity: LivingEntity, var amount: Float) : CancellableEvent()
 
 /** Can be cancelled, the entity stays alive if its health was raised */
@@ -83,5 +110,12 @@ class DeathMessageEvent(val entity: LivingEntity, var message: Component) : Game
 class EntityDiedEvent(val entity: LivingEntity, val source: DamageSource) : GameEvent
 
 /** Only for new entities, not when loaded with a chunk */
-class EntitySpawnEvent(val level: ServerLevel, val entity: Entity) : CancellableEvent()
+class EntitySpawnEvent(val level: ServerLevel, val entity: Entity) : CancellableEvent() {
+    /** With [cancelled]: the game thinks the entity spawned, so it does not try again. Use it when another entity takes its place */
+    var replaced = false
+}
 class ItemMergeEvent(val entity: ItemEntity, val other: ItemEntity) : CancellableEvent()
+
+// Levels
+/** Also for new chunks */
+class ChunkLoadEvent(val level: ServerLevel, val chunk: LevelChunk) : GameEvent

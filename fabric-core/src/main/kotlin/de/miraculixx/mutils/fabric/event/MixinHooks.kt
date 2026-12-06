@@ -17,6 +17,13 @@ import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import net.minecraft.resources.ResourceKey
+import net.minecraft.world.effect.MobEffectInstance
+import net.minecraft.world.effect.MobEffects
+import net.minecraft.world.level.storage.loot.LootParams
+import net.minecraft.world.level.storage.loot.LootTable
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams
+import java.util.Optional
 
 /** Called by the mixins. Boolean results mean "cancelled" */
 object MixinHooks {
@@ -90,8 +97,12 @@ object MixinHooks {
         return if (event.cancelled) 0f else event.amount
     }
 
+    /** @return null to spawn, otherwise what the game is told */
     @JvmStatic
-    fun spawn(level: ServerLevel, entity: Entity) = fire(level.server) { EntitySpawnEvent(level, entity) }?.cancelled == true
+    fun spawn(level: ServerLevel, entity: Entity): Boolean? {
+        val event = fire(level.server) { EntitySpawnEvent(level, entity) }?.takeIf { it.cancelled } ?: return null
+        return event.replaced
+    }
 
     @JvmStatic
     fun merge(entity: ItemEntity, other: ItemEntity) = fire(entity.server) { ItemMergeEvent(entity, other) }?.cancelled == true
@@ -123,6 +134,44 @@ object MixinHooks {
     }
 
     @JvmStatic
+    fun blockDrops(params: LootParams.Builder, state: BlockState, drops: List<ItemStack>): List<ItemStack> {
+        val level = params.level
+        val origin = params.getOptionalParameter(LootContextParams.ORIGIN) ?: return drops
+        val entity = params.getOptionalParameter(LootContextParams.THIS_ENTITY)
+        return fire(level.server) { BlockDropsEvent(level, BlockPos.containing(origin), state, entity, drops.toMutableList()) }?.items ?: drops
+    }
+
+    @JvmStatic
+    fun entityLoot(entity: LivingEntity, table: Optional<ResourceKey<LootTable>>): Optional<ResourceKey<LootTable>> =
+        fire(entity.server) { EntityLootEvent(entity, table.orElse(null)) }?.let { Optional.ofNullable(it.table) } ?: table
+
+    @JvmStatic
+    fun experience(entity: LivingEntity, killer: Entity?, amount: Int) =
+        fire(entity.server) { EntityExperienceEvent(entity, killer, amount) }?.amount?.coerceAtLeast(0) ?: amount
+
+    @JvmStatic
+    fun effect(entity: LivingEntity, effect: MobEffectInstance, removed: Boolean) {
+        if (entity.level() is ServerLevel) fire(entity.server) { EntityEffectEvent(entity, effect, removed) }
+    }
+
+    /** Only adds gliding where the game would allow it with an elytra */
+    @JvmStatic
+    fun glide(entity: LivingEntity): Boolean {
+        if (entity !is Player || entity.onGround() || entity.isPassenger || entity.hasEffect(MobEffects.LEVITATION) || entity.abilities.flying) return false
+        if (entity !is ServerPlayer) return entity.level().isClientSide && ClientRules.glide
+        return fire(entity.server) { PlayerGlideEvent(entity) }?.allowed == true
+    }
+
+    @JvmStatic
+    fun stackLimit(player: Player, limit: Int): Int {
+        if (player !is ServerPlayer) return if (player.level().isClientSide) ClientRules.stackLimit?.coerceAtMost(limit) ?: limit else limit
+        return fire(player.server) { StackLimitEvent(player, limit) }?.limit?.coerceIn(1, limit) ?: limit
+    }
+
+    @JvmStatic
+    fun floating(player: ServerPlayer) = fire(player.server) { PlayerFloatEvent(player) }?.cancelled == true
+
+    @JvmStatic
     fun deathMessage(entity: LivingEntity, message: Component): Component =
         fire(entity.server) { DeathMessageEvent(entity, message) }?.message ?: message
 }
@@ -135,4 +184,12 @@ object ClientRules {
     /** true: the client follows a tick rate above normal too */
     @Volatile
     var fasterTicks = false
+
+    /** The own player glides without an elytra */
+    @Volatile
+    var glide = false
+
+    /** Most items in one slot of the own inventory */
+    @Volatile
+    var stackLimit: Int? = null
 }

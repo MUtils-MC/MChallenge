@@ -12,6 +12,15 @@ import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.modules.challenges.setText
 import de.miraculixx.mchallenge.test.challenge.force.HuntTests
+import de.miraculixx.mchallenge.test.challenge.force.ItemDecayTests
+import de.miraculixx.mchallenge.test.challenge.misc.LifeTests
+import de.miraculixx.mchallenge.test.challenge.misc.MovementTests
+import de.miraculixx.mchallenge.test.challenge.misc.TrailTests
+import de.miraculixx.mchallenge.test.challenge.multiplayer.CollectTests
+import de.miraculixx.mchallenge.test.challenge.multiplayer.SharedTests
+import de.miraculixx.mchallenge.test.challenge.randomizer.DropTests
+import de.miraculixx.mchallenge.test.challenge.simple.LimitTests
+import de.miraculixx.mchallenge.test.challenge.worldChanging.SyncTests
 import de.miraculixx.mchallenge.test.challenge.misc.FallingTests
 import de.miraculixx.mchallenge.test.challenge.misc.TimerTests
 import de.miraculixx.mchallenge.test.challenge.multiplayer.MultiplayerTests
@@ -31,7 +40,8 @@ import net.minecraft.server.level.ServerPlayer
 object ChallengeTestGroups {
     val all = listOf(
         HPDrainTests, DamageRuleTests, NearbyTests, TickRateTests, MultiplayerTests, RandomizerTests,
-        HuntTests, TimerTests, FallingTests, ChunkTests, WorldChangingTests
+        HuntTests, TimerTests, FallingTests, ChunkTests, WorldChangingTests, LimitTests, ItemDecayTests, LifeTests, TrailTests, MovementTests,
+        CollectTests, SharedTests, DropTests, SyncTests
     )
     val selected get() = all.filter { it.selected }
 }
@@ -91,7 +101,7 @@ class ChallengeTestContext(val context: ClientGameTestContext, val server: TestS
     fun start(challenge: Challenges, vararg values: Pair<String, Any>) {
         configure(challenge, *values)
         server.runCommand("challenge start")
-        check(session { it.status } == ChallengeStatus.RUNNING, "$challenge did not start")
+        check(session { it.status } == ChallengeStatus.RUNNING, "$challenge did not start, enabled: ${session { s -> FabricChallenges.available.filter { s.data(it).active } }}")
     }
 
     /** Stops, turns every challenge off and resets its settings */

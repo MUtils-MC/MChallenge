@@ -14,6 +14,7 @@ import de.miraculixx.mchallenge.fabric.network.sendMenuUpdate
 import de.miraculixx.mchallenge.fabric.utils.*
 import de.miraculixx.mchallenge.modules.challenges.*
 import de.miraculixx.mchallenge.utils.config.ConfigManager
+import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mcommons.text.*
 import de.miraculixx.mutils.fabric.network.CoreNetwork
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
@@ -50,12 +51,17 @@ internal fun <T : ArgumentBuilder<Source, T>> T.run(action: Ctx.(ChallengeSessio
 internal fun Ctx.arg(name: String): String = StringArgumentType.getString(this, name)
 internal fun Ctx.player(): ServerPlayer = source.playerOrException
 
-internal fun startChallenges(source: Source, session: ChallengeSession) = when {
-    session.status == ChallengeStatus.RUNNING -> source.send("command.challenge.alreadyOn")
-    session.playersWithoutMod().isNotEmpty() ->
-        source.server.broadcast("fabric.mod.missing", session.playersWithoutMod().joinToString(", ") { it.plainTextName })
-    session.start() -> source.server.broadcast("command.challenge.start", source.textName)
-    else -> source.send("command.challenge.failed")
+internal fun startChallenges(source: Source, session: ChallengeSession) {
+    if (session.status == ChallengeStatus.RUNNING) return source.send("command.challenge.alreadyOn")
+    val (started, errors) = capture(source.player) {
+        val missing = session.playersWithoutMod()
+        if (missing.isNotEmpty()) source.server.broadcast("fabric.mod.missing", missing.joinToString(", ") { it.plainTextName })
+        missing.isEmpty() && session.start()
+    }
+    val (_, failed) = capture(source.player) { if (!started && errors.isEmpty()) source.send("command.challenge.failed") }
+    session.startErrors = (errors + failed).map { miniMessage.serialize(it) }
+    if (started) source.server.broadcast("command.challenge.start", source.textName)
+    sendMenuUpdate(session)
 }
 
 internal fun stopChallenges(source: Source, session: ChallengeSession) =

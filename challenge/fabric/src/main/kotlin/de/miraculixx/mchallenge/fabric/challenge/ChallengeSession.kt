@@ -43,6 +43,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     val history: MutableList<UniversalChallenge> = historyFile.loadConfig(emptyList<UniversalChallenge>()).toMutableList()
     var status = ChallengeStatus.STOPPED
         private set
+    var startErrors = emptyList<String>()
     val running get() = active.map { it.ctx.challenge }
     internal val contexts get() = active.map { it.ctx }
 

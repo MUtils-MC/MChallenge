@@ -19,7 +19,8 @@ fun menuState(session: ChallengeSession, open: Boolean) = MenuState(
         ChallengeState(ch.name, data.active, UniversalChallenge(ch) in session.favorites, data.settings.flatten().mapValues { it.value.asText() })
     },
     session.history.mapNotNull { it.internal?.name },
-    ServerLogin.devPremium
+    ServerLogin.devPremium,
+    session.startErrors
 )
 
 fun openMenu(session: ChallengeSession, player: ServerPlayer) = CoreNetwork.send(player, ChallengeChannels.MENU, menuState(session, true))

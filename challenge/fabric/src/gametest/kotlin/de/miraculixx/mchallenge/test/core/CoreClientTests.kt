@@ -71,10 +71,10 @@ class CoreClientTests(private val messages: MutableList<String>) {
         context.waitTicks(3)
     }
 
-    /** Filters, open groups, scroll position and the settings screen stay when the menu is closed and opened again */
+    /** Filters, open groups, scroll position and the settings screen stay when the menu is closed and opened again. Esc in the settings goes back */
     private fun menuMemory(context: ClientGameTestContext) {
-        fun reopen() {
-            context.runOnClient<Exception> { it.gui.screen()!!.onClose() }
+        fun reopen(close: (net.minecraft.client.Minecraft) -> Unit = { it.gui.screen()!!.onClose() }) {
+            context.runOnClient<Exception> { close(it) }
             context.waitFor { it.gui.screen() == null }
             context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge") }
         }
@@ -95,7 +95,11 @@ class CoreClientTests(private val messages: MutableList<String>) {
 
         context.runOnClient<Exception> { it.gui.setScreen(SettingsScreen(it.gui.screen() as ChallengeScreen, Challenges.HP_DRAIN)) }
         context.waitForScreen(SettingsScreen::class.java)
-        reopen()
+        context.runOnClient<Exception> { it.gui.screen()!!.onClose() }
+        context.waitForScreen(ChallengeScreen::class.java)
+        context.runOnClient<Exception> { it.gui.setScreen(SettingsScreen(it.gui.screen() as ChallengeScreen, Challenges.HP_DRAIN)) }
+        context.waitForScreen(SettingsScreen::class.java)
+        reopen { it.gui.setScreen(null) }
         context.waitForScreen(SettingsScreen::class.java)
         context.clickScreenButton("gui.back")
         context.waitForScreen(ChallengeScreen::class.java)
@@ -286,7 +290,8 @@ class CoreClientTests(private val messages: MutableList<String>) {
     }
 
     private fun packets(context: ClientGameTestContext, server: TestServerContext) {
-        val challenge = Challenges.MIRROR
+        // A challenge without a Fabric part, it is taken over for the test
+        val challenge = Challenges.entries.first { it !in FabricChallenges.available && ChallengeTags.FREE in it.filter }
         FabricChallenges.register(challenge, ClientSupport.REQUIRED, ::PacketTest)
         ClientChallenges.register(challenge.name, ::PacketTestClient)
         fun client() = ClientChallenges.running[challenge.name] as PacketTestClient?

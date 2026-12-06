@@ -4,6 +4,7 @@ import de.miraculixx.mutils.fabric.ServerScope
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents
 import net.fabricmc.fabric.api.event.player.*
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.server.MinecraftServer
@@ -41,6 +42,8 @@ internal fun registerFabricEvents() {
     PlayerBlockBreakEvents.AFTER.register { level, player, pos, state, _ ->
         if (player is ServerPlayer) fire(level.server) { BlockBrokenEvent(player, pos, state) }
     }
+
+    ServerChunkEvents.CHUNK_LOAD.register { level, chunk, _ -> fire(level.server) { ChunkLoadEvent(level, chunk) } }
 
     ServerLivingEntityEvents.ALLOW_DEATH.register { entity, source, _ ->
         fire((entity.level() as? ServerLevel)?.server) { EntityDeathEvent(entity, source) }?.cancelled != true

@@ -120,6 +120,8 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         if (ClientMenu.get(challenge)?.values != shown) rebuildWidgets()
     }
 
+    override fun onClose() = back()
+
     override fun isPauseScreen() = false
 
     companion object {

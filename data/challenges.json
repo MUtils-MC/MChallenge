@@ -449,7 +449,8 @@
       "HARD"
     ],
     "settings": [
-      "speed"
+      "speed",
+      "length"
     ]
   },
   {

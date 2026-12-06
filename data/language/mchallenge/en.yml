@@ -36,10 +36,10 @@ common:
 #-----------------------------------------#
 command:
   challenge:
-    stop: "<grey>Challenges <red><b>stopped</b></red>! (<input-1>)"
-    start: "<grey>Challenges <green><b>started</b></green>! (<input-1>)"
-    pause: "<grey>Challenges temporary <red>paused</red>! (<input-1>)"
-    continue: "<grey>Challenges <green>resumed</green>! (<input-1>)"
+    stop: "<grey>Challenges <red><b>stopped</b></red>! <dark_gray>(<input-1>)"
+    start: "<grey>Challenges <green><b>started</b></green>! <dark_gray>(<input-1>)"
+    pause: "<grey>Challenges temporary <red>paused</red>! <dark_gray>(<input-1>)"
+    continue: "<grey>Challenges <green>resumed</green>! <dark_gray>(<input-1>)"
     failed: "<red>Failed to start Challenges! Check if at least one Challenge is enabled and enough players are online (multiplayer challenges)"
     alreadyOn: "<red>Challenges are already started!"
     alreadyOff: "<red>Challenges are already stopped!"
@@ -113,6 +113,16 @@ event:
     hitOrder: "<red><input-1> was not allowed do damage a mob"
     timeRunOut: "<red><input-1> stayed too long in one area!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
+    mirror: "<red><input-1> died through the mirror!"
+    vampire: "<red><input-1> ran out of blood!"
+    inTime: "<red><input-1> ran out of time!"
+    border: "<red><input-1> stayed outside the border!"
+    snake:
+      hit: "<red><input-1> ran into their own snake!"
+      leave: "<red><input-1> left their snake!"
+    collectBattle:
+      noPreset: "<red><input-1> did not register an item in time!"
+      timeout: "<red><input-1> did not find the item in time!"
     mlg: "<red><input-1> failed the MLG!"
     partnerItems:
       wrongItem: "<red><input-1> collected a wrong item!"
@@ -136,8 +146,11 @@ event:
     switch: "<red>⚠ Gravity switch in <b><input-1></b> seconds ⚠</red>"
   noSameItem:
     duplicate: "<red><input-2></red> was already collected by <red><input-1></red>!"
+    collectedBy: "<dark_gray>(already collected by <input-1>)"
     deathTitle: "<red>You are dead"
   partnerItems:
+    done: "Done, wait for the others"
+    players: "<red>Partner Items needs at least 2 players!"
     timeLeft: "Time left:"
     newTask: "<blue><input-1></blue> collected <blue><input-2>x <input-3></blue>! Collect the same amount within <blue><input-4>s</blue>"
     finished: "<green>You completed the current item! Wait for the others"
@@ -149,14 +162,18 @@ event:
     waiting: "Waiting for new goal..."
     noGoals: "<red>Force Collect has no goals enabled! Enable at least one"
   collectBattle:
+    choose: "Register an item (F)"
+    players: "<red>Collect Battle needs at least 2 players!"
     finished: "Finished current task"
     notAllowed: "Only new gathered items are allowed!"
     timeLeft: "Time left:"
     cooldown: "No current task"
     register: "You registered <green><input-1></green> as your item! Now you have to wait for all other players to register their items"
-    startHunt: "<grey>All players gathered their items! Now you have to find <blue><input-1></blue> faster then <blue><input-2></blue> (<input-3>)</grey>"
+    startHunt: "<grey>All players gathered their items! Now you have to find <blue><input-1></blue> faster then <blue><input-2></blue> <dark_gray>(<input-3>)"
     startCooldown: "<green>Round <input-1> finished!</green>"
   rivalCollect:
+    noMode: "<red>Rivals Collect has no mode enabled! Enable at least one"
+    notRunning: "<red>Rivals Collect is not running"
     itemFound: "<grey><input-1> just found <blue><input-2></blue>!"
     newItem: "<grey>Your next task is to find/kill <blue><input-1>"
     jokerGiven: "<grey>Gave <blue><input-1></blue> joker(s) to <blue><input-2></blue> player(s)"
@@ -185,6 +202,10 @@ event:
     goal: "Goal"
   tickRate:
     gameSpeed: "Game Speed"
+  checkpoints:
+    active: "Checkpoint set"
+  rocket:
+    heat: "Heat"
   vampire:
     bloodPack: "Blood Pack"
   mirror:
@@ -507,6 +528,9 @@ items:
       speed:
         n: "Speed"
         l: "Snake movement speed"
+      length:
+        n: "Length"
+        l: "Length of the snake at the start.<br>Every second level adds one block"
     GHOST:
       radius:
         n: "Radius"
@@ -905,7 +929,7 @@ items:
         l: "When should the border grow"
       extra:
         n: "Extra Settings"
-        l: "Effect depending on the mode:<br>- TIMED: Minutes between each step<br>- ACHIEVEMENT: None"
+        l: "Effect depending on the mode:<br>- TIMED: Minutes between each step<br>- ACHIEVEMENT: None<br>- LEVEL: None, the highest level<br>  of all players sets the size"
     PARTNER_ITEMS:
       time:
         n: "Collect Time"
@@ -1025,6 +1049,10 @@ fabric:
       MOVEMENT: "Movement"
       RULES: "Rules"
       MULTIPLAYER: "Multiplayer"
+  limitedSkills:
+    title: "Choose your role"
+    hint: "It starts when all players have chosen"
+    waiting: "Waiting for the other players..."
   lowVision:
     title: "Choose <input-1> blocks you can still see"
     hint: "All other blocks become invisible. You can not change this later"

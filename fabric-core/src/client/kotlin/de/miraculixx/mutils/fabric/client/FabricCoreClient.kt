@@ -1,6 +1,8 @@
 package de.miraculixx.mutils.fabric.client
 
+import de.miraculixx.mutils.fabric.client.render.EntityMarks
 import de.miraculixx.mutils.fabric.client.render.HiddenBlocks
+import de.miraculixx.mutils.fabric.client.render.ItemMarks
 import de.miraculixx.mutils.fabric.client.render.WorldMarks
 import de.miraculixx.mutils.fabric.network.*
 import net.fabricmc.api.ClientModInitializer
@@ -52,5 +54,7 @@ object FabricCoreClient : ClientModInitializer {
         ClientNetwork.register()
         HiddenBlocks.register()
         WorldMarks.register()
+        EntityMarks.register()
+        ItemMarks.register()
     }
 }

@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ServerLevelMixin {
     @Inject(method = {"addFreshEntity", "addWithUUID"}, at = @At("HEAD"), cancellable = true)
     private void mutils$spawn(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (!entity.isRemoved() && MixinHooks.spawn((ServerLevel) (Object) this, entity)) cir.setReturnValue(false);
+        if (entity.isRemoved()) return;
+        Boolean result = MixinHooks.spawn((ServerLevel) (Object) this, entity);
+        if (result != null) cir.setReturnValue(result);
     }
 }

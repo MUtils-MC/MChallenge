@@ -7,6 +7,7 @@ import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.SpawnEggItem
+import kotlin.random.Random
 
 /** Things that challenges pick at random */
 object ItemPools {
@@ -28,6 +29,19 @@ object ItemPools {
     /** Living mobs with a spawn egg, without the player */
     val mobs: List<EntityType<*>> by lazy {
         BuiltInRegistries.ENTITY_TYPE.filter { type -> SpawnEggItem.byId(type).isPresent && type != EntityTypes.PLAYER && type.isEnabled(FeatureFlags.DEFAULT_FLAGS) }
+    }
+
+    /** [mobs] that may appear at random, without the ender dragon */
+    val randomMobs: List<EntityType<*>> by lazy { mobs.filter { it != EntityTypes.ENDER_DRAGON } }
+
+    /** Every key gets a value, the same for the same seed. Values repeat when there are more keys */
+    fun <K, V> shuffled(keys: List<K>, values: List<V>, seed: Long): Map<K, V> {
+        val random = Random(seed)
+        val pool = ArrayList<V>()
+        return keys.associateWith {
+            if (pool.isEmpty()) pool.addAll(values.shuffled(random))
+            pool.removeLast()
+        }
     }
 
     fun id(item: Item) = BuiltInRegistries.ITEM.getKey(item).toString()

@@ -125,7 +125,10 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
             MOB_BLOCKS -> mapOf("rnd" to ChallengeBoolSetting("DROPPER", false))
             CHECKPOINTS -> mapOf("onlyTP" to ChallengeBoolSetting("ENDER_PEARL", false))
             DIM_SWAP -> mapOf("starter" to ChallengeBoolSetting("WOODEN_PICKAXE", false))
-            SNAKE -> mapOf("speed" to ChallengeIntSetting("SUGAR", 1, "b/s", max = 15, min = 1, step = 1))
+            SNAKE -> mapOf(
+                "speed" to ChallengeIntSetting("SUGAR", 1, "b/s", max = 15, min = 1, step = 1),
+                "length" to ChallengeIntSetting("LEAD", 10, "b", max = 100, min = 2, step = 1)
+            )
             REALISTIC -> emptyMap()
             GHOST -> mapOf(
                 "radius" to ChallengeIntSetting("SNOWBALL", 7, "b", max = 20, min = 1),

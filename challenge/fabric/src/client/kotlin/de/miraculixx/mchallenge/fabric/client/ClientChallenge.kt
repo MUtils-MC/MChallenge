@@ -18,6 +18,9 @@ abstract class ClientChallenge(protected val ctx: ClientChallengeContext) {
 
     /** Every client tick, not while paused */
     open fun tick() = Unit
+
+    /** When the challenge is paused or resumed, not at the start. [ClientChallengeContext.paused] is already changed */
+    open fun paused(paused: Boolean) = Unit
 }
 
 class ClientState<T> internal constructor(private val serializer: KSerializer<T>, initial: T, private val onChange: (T) -> Unit) {
@@ -83,7 +86,10 @@ object ClientChallenges {
     private fun sync(msg: ChallengeSync) {
         val current = active[msg.id]
         if (current?.run == msg.run) {
-            current.ctx.paused = msg.paused
+            if (current.ctx.paused != msg.paused) {
+                current.ctx.paused = msg.paused
+                guard(msg.id) { current.challenge.paused(msg.paused) }
+            }
             msg.states.forEach { (name, data) -> guard(msg.id) { current.ctx.states[name]?.receive(data) } }
             return
         }
