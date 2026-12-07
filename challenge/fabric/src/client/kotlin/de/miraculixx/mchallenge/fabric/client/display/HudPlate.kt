@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.fabric.client.display
 
+import de.miraculixx.mutils.fabric.client.ui.uiSprite
 import de.miraculixx.mchallenge.fabric.client.itemOf
 import de.miraculixx.mchallenge.fabric.display.DisplayData
 import de.miraculixx.mchallenge.fabric.display.Urgency
@@ -85,7 +86,7 @@ abstract class HudPlate(data: DisplayData) {
         if (remaining <= 0) return
         if (remaining < 6 * FRAME && remaining / FRAME % 2 == 0L && !calmFlashes) return
         val x = left + if (calmMotion) 0 else POP.getOrElse((age / FRAME).toInt()) { 0 }
-        graphics.sprite("plate/marker", x, y, font.width(marker.text) + 24, 17)
+        graphics.uiSprite("plate/marker", x, y, font.width(marker.text) + 24, 17)
         graphics.sprite(marker.style.markerIcon, x + 6, y + 4, 9, 9)
         graphics.text(font, marker.text, x + 18, y + 5, argb(HudColors.TEXT))
     }

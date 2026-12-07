@@ -29,7 +29,7 @@ class GUIColorBuilder(data: ColorBuilder, prevInv: CustomInventory? = null) : GU
 
             2 -> {
                 val allNames = NamedTextColor.NAMES
-                val current = allNames.valueOr(data.input, NamedTextColor.WHITE)
+                val current = allNames.valueOr(data.input, NamedTextColor.WHITE) ?: NamedTextColor.WHITE
                 data.input = allNames.values().toTypedArray().nextValue(current).toString()
                 player.click()
             }

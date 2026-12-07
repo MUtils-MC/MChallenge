@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.fabric.client.display
 
+import de.miraculixx.mutils.fabric.client.ui.uiSprite
 import de.miraculixx.mchallenge.fabric.display.DisplayData
 import de.miraculixx.mchallenge.fabric.utils.native
 import net.minecraft.client.gui.Font
@@ -24,16 +25,16 @@ class Badge(data: DisplayData) : HudPlate(data) {
         val width = if (textWidth > 0) 4 + icons.size * 21 + textWidth + 1 else 3 + icons.size * 21
         val x = LEFT - ((width + LEFT) * slide).roundToInt() + shake()
         renderMarker(graphics, font, x + width + 2, top + 4)
-        graphics.sprite("plate/$state", x, top, width, HEIGHT)
+        graphics.uiSprite("plate/$state", x, top, width, HEIGHT)
         icons.forEachIndexed { i, icon ->
             val left = x + 2 + i * 21
-            graphics.sprite("plate/socket", left, top + 2, 20, 20)
+            graphics.uiSprite("plate/socket", left, top + 2, 20, 20)
             if (textWidth == 0 && i == icons.lastIndex) graphics.fill(left + 19, top + 2, left + 20, top + 22, argb(OUTLINE))
             icon.render(graphics, left + 2, top + 4)
             if (data.crossed) graphics.sprite("icon/cross", left + 10, top + 12, 9, 9)
         }
         if (textWidth > 0) graphics.text(font, text, x + 4 + icons.size * 21, top + 8, textColor)
-        hitFlash()?.let { graphics.sprite("plate/flash", x, top, width, HEIGHT, it) }
+        hitFlash()?.let { graphics.uiSprite("plate/flash", x, top, width, HEIGHT, it) }
         return HEIGHT + 2
     }
 

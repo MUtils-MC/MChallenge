@@ -262,7 +262,7 @@ Found by reading the code, not by playing.
 | 5 (done) | M challenges | 26 | 50 finished |
 | 5b (done)| Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
 | 6 (done) | Custom worlds and the other L challenges | 35 | All 61 finished (60, Realistic moved to TODO) |
-| 7 | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
+| 7 (done) | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
 | 8 | Release | – | Paper only gets fixes and game updates, then retires |
 
 ### Results of step 0
@@ -497,8 +497,47 @@ Still open:
 - **Cost:** 2–3 days to move, 6–8 days for the Fabric version.
 - **Saves:** about 1 day per Minecraft update, and about 5 days by not building a second Fabric base.
 - **Decided:** yes, as step 7, so it does not delay the challenges. Keep two separate downloads.
-- **Before that:** the licenses differ. Timer's build says MIT, Timer-API says GPL-3, this repo is AGPL-3. Pick one.
-- You would do the actual git move (`git subtree` keeps the history).
+- **Licenses:** decided AGPL-3 for everything, also Timer and Timer-API.
+- The git move was done with `git subtree`, so the history is kept.
+
+### Results of step 7
+
+Timer and Timer-API live in this repo (`timer/`, `libs/timer-api`), Paper and Fabric are two separate downloads like before (`MTimer`, `MTimer-Fabric`). Server and client game tests cover ticking, countdown end, rules, goals, personal timers, the save, the sync with challenges, the plate, the menu and the editor.
+
+| Part | State |
+|---|---|
+| Modules | `timer/common` (designs, rules, goals, `TimerFormat`, `TimerStyle`), `timer/paper`, `timer/fabric`. Texts in `data/language/mtimer`, synced to the translation repo |
+| Shared UI | Theme, widgets, card grid, setting cards and the menu settings screen moved from MChallenge to `fabric-core` (`client/ui`). Their sprites are packed once under the `mutils` namespace. The chosen theme and compact mode count for both mods (`config/MUtils/menu.json`) |
+| Sync | Always on when both are installed, the setting is gone. Fabric: two events in `fabric-core` (`ChallengeStatusEvent`, `TimerStatusEvent`), no plugin lookups. Paper: the Timer plugin is now called `Timer`, MChallenge loads it with `OMIT` so the load order has no cycle |
+| Storage | Time, direction, look and visibility of the global and all personal timers are saved with the world (`mtimer:timers`). Designs, rules, goals and settings are global in `config/MUtils/Timer`. A world never opens with a running timer |
+| Display | Players with the mod: the timer stands on a plate above the hotbar, counts on by itself and only gets changes from the server. Action bar messages move up above it. A countdown flashes and ticks in its last 10 seconds. Players without it: action bar or boss bar, like on Paper |
+| Menu | `/timer` (admins, global and personal tab) and `/ptimer` (everyone, personal) open a menu in the look of the challenge menu. Players without the mod get the commands in chat |
+| Design editor | Simple mode: format (4 choices with an example), milliseconds, colors from a palette or hex (several make a gradient), animation, bold, italic, text before and after, the same for the paused look (or copy the running look, or a grey one in one click). Advanced mode edits the raw MiniMessage like on Paper. Both save the old format, so old designs work. Presets and designs of others are copied, not changed |
+
+Paper bugs fixed on Fabric:
+- Deleting a design deleted the file in the wrong folder, so the design came back after a restart.
+- A countdown went below 0 and showed negative times. Now it stops exactly at 0, and times can not be set below 0.
+- Starting the timer turned the daylight cycle and the AI of all mobs on, also with Freeze World off. Now Freeze World uses the tick freeze of the game and only undoes a freeze it made itself.
+- Spectator on death switched the immediate respawn gamerule for everyone, which raced with several deaths. Now the player respawns normally and is moved back to the place of death as a spectator.
+- The global timer never showed the boss bar, the boss bar needed a player.
+- The design of a timer was found by comparing the whole design, two equal designs got mixed up. Now the id is stored.
+- A changed Freeze World rule only worked after the next start or pause.
+- Messages were sent in one language for everyone, now each player gets their own.
+- Milliseconds with two digits were padded to 2 instead of 3 (`5` became `05`, read as 50 ms).
+- The tick task of a removed timer still ran once more.
+- Animated gradients with 3 or more colors jumped: MiniMessage reverses the colors for a negative phase. Now the colors are moved in whole steps and MiniMessage only gets a positive rest. Lives in `common`, so Paper is fixed too.
+
+Decided while building:
+- Freeze World blocks building, using and fighting for players in survival and adventure, and moving for non admins. Hunger stands still too.
+- Personal timers only count while their player is online and pause when the player leaves.
+- The plate shows the global timer while it runs, else the own personal timer if visible, else the paused global one.
+- Death rules (punishment, spectator, death goal) only count while the global timer runs, like on Paper.
+
+Still open:
+- **Not tested:** a dedicated server with players without the mod (action bar and boss bar look), and Paper after the rename to `Timer` together with MChallenge.
+- The design workshop of Paper (public designs from the web) has no Fabric version yet.
+- Spanish and French have no texts for the Fabric menu and editor, they show English.
+- The time field needs Enter, there is no hint when an input is wrong besides the red text.
 
 ## 8. One code base for Paper and Fabric, using Silk?
 

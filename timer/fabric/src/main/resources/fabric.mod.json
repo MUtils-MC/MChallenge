@@ -1,37 +1,21 @@
 {
   "schemaVersion": 1,
-  "id": "mutils-timer",
-  "version": "105",
-
-  "name": "MUtils-Timer",
+  "id": "mtimer",
+  "version": "${version}",
+  "name": "MTimer",
   "description": "MUtils Timer - Stop your time or use it as a countdown. Personal Timers, Goals, Rules and more!",
-  "authors": ["Miraculixx"],
-  "contact": {
-    "homepage": "https://mutils.de/",
-    "sources": "https://github.com/MiraculixxT/MUtils"
-  },
-
-  "license": "MIT",
-  "icon": "assets/mutils-timer/icon.png",
-
+  "license": "AGPL-3.0",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      {
-        "adapter": "kotlin",
-        "value": "de.miraculixx.mtimer.MTimerKt::init"
-      }
-    ]
+    "main": [{ "adapter": "kotlin", "value": "de.miraculixx.mtimer.fabric.MTimerFabric" }],
+    "client": [{ "adapter": "kotlin", "value": "de.miraculixx.mtimer.fabric.client.MTimerFabricClient" }]
   },
-  "mixins": [
-    "mutils-timer.mixins.json"
-  ],
-
   "depends": {
-    "fabricloader": ">=0.14.10",
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
     "fabric-api": "*",
-    "minecraft": "~1.19",
-    "java": ">=17"
-  },
-  "suggests": {}
+    "fabric-language-kotlin": "*",
+    "mutils_fabric_core": "*"
+  }
 }

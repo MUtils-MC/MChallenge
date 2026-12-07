@@ -4,11 +4,10 @@ import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
 import de.miraculixx.mchallenge.fabric.client.menu.HelpScreen
-import de.miraculixx.mchallenge.fabric.client.menu.MenuThemes
-import de.miraculixx.mchallenge.fabric.client.mods.randomizer.ChunkRandomizerClient
-import de.miraculixx.mchallenge.fabric.client.mods.force.*
+import de.miraculixx.mchallenge.fabric.client.mods.force.ItemDecayClient
 import de.miraculixx.mchallenge.fabric.client.mods.misc.*
 import de.miraculixx.mchallenge.fabric.client.mods.multiplayer.*
+import de.miraculixx.mchallenge.fabric.client.mods.randomizer.ChunkRandomizerClient
 import de.miraculixx.mchallenge.fabric.client.mods.simple.*
 import de.miraculixx.mchallenge.fabric.client.mods.worldChanging.LowVisionClient
 import de.miraculixx.mchallenge.fabric.client.mods.worldChanging.WorldDecayClient
@@ -47,7 +46,6 @@ object MChallengeFabricClient : ClientModInitializer {
         NoSameItemClient.register()
         GhostClient.register()
         RivalsClient.register()
-        MenuThemes.load()
         ClientMenu.register()
         HelpScreen.register()
         ClientLogin.register()

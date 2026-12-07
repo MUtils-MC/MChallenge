@@ -1,0 +1,338 @@
+#----------------------- Translation ------------------------#
+#        Content of all messages in MUtils-Timer.            #
+#------------------------------------------------------------#
+# Some messages support MiniMessage styling (marked with #m) #
+#          and extra variables (marked with #v).             #
+# Syntax: <input-i> ->                                       #
+#         i is a number from 0 to the message max            #
+#------------------------------------------------------------#
+
+creator: MUtils
+version: 1.0.0
+test: "Test"
+
+#-----------------------------------------#
+#           Common Translations           #
+# Translation keys that persist in every  #
+#        project for simple values        #
+#-----------------------------------------#
+common:
+  boolTrue: "Enabled"
+  boolFalse: "Disabled"
+  left: "Left"
+  right: "Right"
+  click: "Click"
+  sneak: "Sneak"
+  none: "None"
+  button: "Button"
+
+
+#-----------------------------------------#
+#            Command Responses            #
+#   Every command supports MiniMessages   #
+#-----------------------------------------#
+command:
+  help: "<grey>Use <blue>/timer</blue> to access the global timer and <blue>/ptimer<blue> to access your personal timer. Only the global timer can use rules and world settings. Use <blue>/timer language</blue> to modify the plugin language"
+  resume: "<green><b>Resuming</b> the timer <grey>(<input-1>)" #v1
+  pause: "<red><b>Pausing</b> the timer <grey>(<input-1>)" #v1
+  alreadyOn: "<red>Timer is already running!"
+  alreadyOff: "<red>Timer is already paused!"
+  reset: "<grey>Timer successfully reset to time 0"
+  noPlayer: "<red>This command can only be used by players!"
+  noCommand: "<red>Invalid subcommand!"
+  language: "Successfully switched to english (en_US)!"
+
+
+#-----------------------------------------#
+#                 Events                  #
+# Messages that occur on multiple places  #
+#-----------------------------------------#
+event:
+  millis: "Milliseconds"
+  seconds: "Seconds"
+  minutes: "Minutes"
+  hours: "Hours"
+  days: "Days"
+  active: "Active"
+  disabled: "Disabled"
+  prefix: "Prefix"
+  suffix: "Suffix"
+  animation: "Animation Speed"
+  syntax: "Syntax"
+  forcedTwoDigits: "Forced 2 Digits"
+  visibleOnNull: "Visible on Null"
+  spaceInfo: "Use _ to add spaces before and after your message"
+  clickToCopy: "Click to copy: <blue><input-1>"
+  finish: "Finish"
+  playtime: "Play Time: "
+  endSuccess: "Challenge succeed!" #v1
+  kick: "<blue><st>                            </st>[ <b>Game Over</b> ]<st>                            </st></blue>\n\n<color:#b33b3b>≫<red> You died and got kicked </red>≪</color>\n<gold>Thanks for playing!</gold>\n\n<blue><st>                            </st>[ <b>Game Over</b> ]<st>                            </st></blue>"
+  ban: "§9§m                            §9[ §lGame Over§9 ]§m                            §r\n\n§c≫ You died and got kicked ≪§r\n§6Thanks for playing!§r\n\n§9§m                            §9[ §lGame Over§9 ]§m                            " #Legacy styling is needed, because minecraft's ban storing method is outdated...
+  location: "Death Point: "
+  exactLocation: "Exact Location"
+  world: "World"
+  backPrompt: "<gold>Teleport Back <gray>(click)"
+  gameOver: "Game Over"
+  timeout:
+    head: "Time Over"
+    sub: "The time is up"
+  soundEnd: "<grey>Enter a sound key like <blue>minecraft:block.stone.hit</blue>. Use <blue>/playsound</blue> for listing all sounds."
+
+
+#-----------------------------------------#
+#                  Items                  #
+#   Messages only visible on GUI items    #
+# Syntax: n -> Item Name                  #
+#         l -> Item Lore                  #
+#-----------------------------------------#
+items:
+  general:
+    arrowRightEnd:
+      n: "<red>Scroll Right"
+      l: "You can not scroll any<br>further to the right"
+    arrowLeftEnd:
+      n: "<red>Scroll Left"
+      l: "You can not scroll any<br>further to the left"
+    arrowRight:
+      n: "<green>Scroll Right"
+      l: "<blue>Click ≫ +1 page<br><blue>Sneak-Click ≫ +5 pages"
+    arrowLeft:
+      n: "<green>Scroll Left"
+      l: "<blue>Click ≫ -1 page<br><blue>Sneak-Click ≫ -5 pages"
+    pageIndicator:
+      l: "Click to open a compact<br>GUI with quick access"
+  design:
+    n: "Timer Design"
+    l: "Customize your timer design<br>from simple colorizing to<br>complex animations and texts"
+  rules:
+    n: "Timer Rules"
+    l: "Define what rules apply to<br>your Server while the timer<br>is active"
+  goals:
+    n: "Timer Goals"
+    l: "Automate your timer with<br>certain events to start<br>or stop it"
+  isActive:
+    n: "Visibility"
+    l: "Global timer is always rendered<br>over personal timers"
+    s: "Visible"
+  direction:
+    n: "Timer Direction"
+    l: "Define your timer direction.<br>Hitting time zero will stop it"
+    s: "Count Up"
+  createDesign:
+    n: "New Design"
+    l: "Create a new design from<br>scratch. Animations are not<br>animated in the editor"
+  designName:
+    n: "Design Name"
+    l: "Choose a fitting name, it is<br>visible in the local & public<br>timer design list"
+  designRunning:
+    n: "Running State"
+    l: "Customize the running state<br>of your timer"
+  designIdle:
+    n: "Idle State"
+    l: "Customize the idle state<br>of your timer"
+  dragonDeath:
+    n: "Ender Dragon Death"
+    l: "Kill an Ender Dragon to<br>finish the timer"
+  witherDeath:
+    n: "Wither Death"
+    l: "Kill a Wither to<br>finish the timer"
+  elderDeath:
+    n: "Elder Guardian Death"
+    l: "Kill a Elder Guardian to<br>finish the timer"
+  wardenDeath:
+    n: "Warden Death"
+    l: "Kill a Warden to<br>finish the timer (1.19+)"
+  playerDeath:
+    n: "Player Death"
+    l: "Any player death fails<br>the timer"
+  lastPlayer:
+    n: "Empty Server"
+    l: "Pause the timer when<br>the last player leaves<br>the server"
+  announceSeed:
+    n: "Announce Seed"
+    l: "Announce world seed on timer<br>fail or success in chat"
+  announceLocation:
+    n: "Announce Location"
+    l: "Announce death location on timer<br>fail in chat, with a click<br>to teleport back"
+  specOnDeath:
+    n: "Spectator on death"
+    l: "Enter spectator mode on<br>death (only on running)"
+  specOnJoin:
+    n: "Spectator on join"
+    l: "Enter spectator mode on<br>server join (only on running)"
+  punishment:
+    n: "Death Punishment"
+    l: "Punish player deaths with<br>certain actions (only on running)"
+  freezeWorld:
+    n: "Freeze World"
+    l: "Freeze the world on timer<br>pause. This will prevent any<br>player interactions and pauses<br>all AIs and game logics"
+  announce:
+    n: "Announce End"
+    l: "Announce the end of the timer<br>(fail or success) in chat<br>and on screen"
+  publicLibrary:
+    n: "Design Workshop"
+    l: "Access designs from users all<br>over the world! Or share<br>your owns with everyone."
+  time: "Time"
+  color:
+    type:
+      n: "Color Type"
+      l: "Choose a color type to input<br>a new color. Confirm<br>to copy it"
+    hex:
+      n: "Hexcode Input"
+    vanilla:
+      n: "Vanilla Colors"
+    red:
+      n: "Red Value"
+    green:
+      n: "Green Value"
+    blue:
+      n: "Blue Value"
+    animate:
+      n: "Gradient Animation"
+      s: "Animation"
+      l: "Add animation to your<br>final gradient. This animation<br>will loop"
+  designSetting:
+    n: "Design Settings"
+    l: "General changes about the timer<br>appearance. Leaving them on default<br>works fine"
+  changeDisplay:
+    n: "Timer Display"
+    l: "Switch the display position between<br>top (bossbar) and bottom (actionbar)"
+
+
+#-----------------------------------------#
+#              Fabric Version             #
+#-----------------------------------------#
+fabric:
+  noTime: "<red>A countdown needs time left. Set a time first"
+  badTime: "<red>Unknown time. Use for example <blue>90</blue>, <blue>1:30:00</blue> or <blue>1h 30m</blue>"
+  time: "<grey>Time: <blue><input-1>" #v1
+  shown: "<grey>The timer is now <green>visible"
+  hidden: "<grey>The timer is now <red>hidden"
+  countUp: "<grey>The timer now <blue>counts up"
+  countDown: "<grey>The timer now <blue>counts down</blue>. It stops at 0"
+  design: "<grey>Design: <blue><input-1>" #v1
+  noDesign: "<red>There is no design <input-1>" #v1
+  changed: "<grey><input-1> is now <blue><input-2>" #v2
+  reloaded: "<grey>Reloaded settings, rules, goals and designs"
+  help:
+    global: "<grey>Install <blue>MTimer</blue> on your client for the menu. Commands: <blue>/timer start|pause|reset</blue>, <blue>/timer time set|add|get</blue>, <blue>/timer visible</blue>, <blue>/timer direction</blue>, <blue>/timer design</blue>, <blue>/timer rule</blue>, <blue>/timer goal</blue>, <blue>/timer display</blue>"
+    personal: "<grey>Install <blue>MTimer</blue> on your client for the menu. Commands: <blue>/ptimer start|pause|reset</blue>, <blue>/ptimer time set|add|get</blue>, <blue>/ptimer visible</blue>, <blue>/ptimer direction</blue>, <blue>/ptimer design</blue>"
+  menu:
+    title: "Timer"
+    synced: "Synced with challenges"
+    global: "Global"
+    personal: "Personal"
+    settings: "Menu Settings"
+    start: "Start"
+    pause: "Pause"
+    reset: "Reset"
+    resetTitle: "Reset the timer?"
+    resetText: "The global timer pauses and goes back to 0 for everyone"
+    resetPersonal: "Your timer pauses and goes back to 0"
+    hiddenNote: "Hidden"
+    timer: "Timer"
+    time: "Time"
+    timeInfo: "Type a time and press Enter. For example 90, 1:30:00 or 1h 30m"
+    up: "Count up"
+    down: "Count down"
+    slot:
+      HOTBAR: "Action bar"
+      BOSSBAR: "Boss bar"
+    slotInfo: "Where players without the mod see the timer. With the mod it always stands above the hotbar"
+    punishment:
+      "OFF": "Off"
+      KICK: "Kick"
+      BAN: "Ban"
+    preset: "Preset"
+    hintUse: "Left click: use"
+    hintEdit: "Right click: edit"
+    hintCopy: "Right click: edit a copy"
+    theme: "Theme"
+    themeInfo: "Look of the MUtils menus, only for you"
+    compact: "Compact"
+    compactInfo: "Small cards with icon and name, to see more at once. Descriptions move into the tooltip"
+    themes:
+      vanilla: "Vanilla"
+      dark: "Dark"
+  editor:
+    title: "Design Editor"
+    name: "Name"
+    newName: "My Design"
+    copyName: "Copy of <input-1>" #v1
+    save: "Save"
+    delete: "Delete"
+    deleteTitle: "Delete this design?"
+    deleteText: "<input-1> is gone for everyone. Timers that use it switch to Classic" #v1
+    advanced: "Advanced"
+    advancedInfo: "Edit the raw MiniMessage text of the design"
+    simpleTitle: "Back to the simple editor?"
+    simpleText: "The simple editor can not read a design written by hand. It starts over with a new look"
+    running: "Running"
+    paused: "Paused"
+    general: "General"
+    format: "Format"
+    formatInfo: "How the time is written"
+    millis: "Milliseconds"
+    millisInfo: "Show the milliseconds too"
+    colors: "Colors"
+    colorsHint: "Click a chip to remove it"
+    colorsHintAdd: "Shift + click adds a gradient"
+    hintPick: "Click: use this color"
+    hintAdd: "Shift + click: add to the gradient"
+    hintRemove: "Click: remove"
+    hex: "Hex Colors"
+    hexInfo: "Your own colors like #FF8800. Several with spaces make a gradient"
+    animated: "Animated"
+    animatedInfo: "Lets the gradient move"
+    animatedOff: "Needs at least two colors"
+    bold: "Bold"
+    boldInfo: "Thick letters"
+    italic: "Italic"
+    italicInfo: "Slanted letters"
+    before: "Text before"
+    beforeInfo: "Shown in front of the time, like a symbol"
+    after: "Text after"
+    afterInfo: "Shown behind the time"
+    copyRunning: "Copy running look"
+    copyRunningInfo: "Use the same look while paused"
+    copy: "Copy"
+    pausedLook: "Grey paused look"
+    pausedLookInfo: "The running look in grey and italic"
+    apply: "Apply"
+    barColor: "Boss bar color"
+    barColorInfo: "Color of the boss bar for players without the mod"
+    sound: "End sound"
+    soundInfo: "Plays when a countdown reaches 0"
+    noSound: "None"
+    pitch: "Pitch"
+    pitchInfo: "Higher or lower end sound"
+    syntax: "Syntax"
+    syntaxInfo: '\<d> \<h> \<m> \<s> \<ms> for the units, \<total> for all seconds, \<prefix> and \<suffix> for the texts below'
+    prefix: "Prefix"
+    prefixInfo: 'MiniMessage before the time, like \<gold> or \<gradient:red:blue:\<x>>'
+    suffix: "Suffix"
+    suffixInfo: "MiniMessage behind the time"
+    speed: "Animation speed"
+    speedInfo: 'How fast \<x> moves, 0 stands still'
+    unitPrefix: "Prefix"
+    unitPrefixInfo: "Text in front of this unit"
+    unitSuffix: "Suffix"
+    unitSuffixInfo: "Text behind this unit, like : or h"
+    twoDigits: "Two digits"
+    twoDigitsInfo: "Writes 5 as 05. Milliseconds get three"
+    always: "Always shown"
+    alwaysInfo: "Shown even when it is 0"
+    unit:
+      d: "Days"
+      h: "Hours"
+      m: "Minutes"
+      s: "Seconds"
+      ms: "Milliseconds"
+    bar:
+      PINK: "Pink"
+      BLUE: "Blue"
+      RED: "Red"
+      GREEN: "Green"
+      YELLOW: "Yellow"
+      PURPLE: "Purple"
+      WHITE: "White"

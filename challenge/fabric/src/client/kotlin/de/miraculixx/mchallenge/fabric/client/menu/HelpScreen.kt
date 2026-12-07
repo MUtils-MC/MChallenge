@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.fabric.client.menu
 
+import de.miraculixx.mutils.fabric.client.ui.*
 import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.mchallenge.fabric.client.iconOf
 import de.miraculixx.mchallenge.fabric.client.itemOf

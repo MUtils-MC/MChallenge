@@ -16,7 +16,7 @@ import de.miraculixx.mtimer.data.Punishment
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.GameMode
-import org.bukkit.GameRule
+import org.bukkit.GameRules
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
@@ -82,7 +82,7 @@ class TimerListener {
     private fun toggleFreeze(active: Boolean) {
         sync {
             worlds.forEach { world ->
-                world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, active)
+                world.setGameRule(GameRules.ADVANCE_TIME, active)
                 world.livingEntities.forEach { entity ->
                     if (entity !is Player) entity.setAI(active)
                 }
@@ -108,7 +108,7 @@ class TimerListener {
             val dash = cmp("\n======================\n", NamedTextColor.DARK_AQUA, bold = true, strikethrough = true)
             var cmp = dash + cmp(defaultLocale.msgString("event.gameOver", listOf(player.name)), cError, bold = true)
 
-            if (rules.announceLocation)
+            if (rules.announceLocation) {
                 cmp = cmp + cmp("\n>> ", NamedTextColor.DARK_GRAY) + (cmp(defaultLocale.msgString("event.location"), NamedTextColor.GOLD, true) + cmp(
                     "${loc.blockX} ${loc.blockY} ${loc.blockZ}",
                     NamedTextColor.YELLOW
@@ -117,6 +117,10 @@ class TimerListener {
                         cmp(defaultLocale.msgString("event.exactLocation"), cHighlight) + cmp(" ${loc.toSimpleString()}\n") +
                                 cmp(defaultLocale.msgString("event.world"), cHighlight) + cmp(" ${loc.world.name}")
                     )
+                val cmd = "/execute in ${loc.world.key().asString()} run teleport @s ${loc.blockX} ${loc.blockY} ${loc.blockZ}"
+                cmp = cmp + cmp("\n>> ", NamedTextColor.DARK_GRAY) + (cmp("") + defaultLocale.msg("event.backPrompt").addHover(cmp(cmd)).clickEvent(ClickEvent.runCommand(cmd))
+                    .color(NamedTextColor.GOLD))
+            }
 
             if (rules.announceSeed) {
                 val seed = loc.world.seed.toString()
@@ -127,21 +131,15 @@ class TimerListener {
 
             cmp = cmp + cmp("\n>> ", NamedTextColor.DARK_GRAY) + cmp(defaultLocale.msgString("event.playtime"), NamedTextColor.GOLD, true) + cmp(timer.buildSimple(), NamedTextColor.YELLOW)
 
-            if (rules.announceBack) {
-                val cmd = "/execute in ${loc.world.key().asString()} run teleport @s ${loc.blockX} ${loc.blockY} ${loc.blockZ}"
-                cmp = cmp + cmp("\n>> ", NamedTextColor.DARK_GRAY) + (cmp("") + defaultLocale.msg("event.backPrompt").addHover(cmp(cmd)).clickEvent(ClickEvent.runCommand(cmd))
-                    .color(NamedTextColor.GOLD))
-            }
-
-            broadcast(cmp + dash)
+            if (rules.announce) broadcast(cmp + dash)
         }
 
         if (rules.specOnDeath) {
             val loc = it.entity.location
-            val immediateRespawn = loc.world?.getGameRuleValue(GameRule.DO_IMMEDIATE_RESPAWN)
-            loc.world?.setGameRule(GameRule.DO_IMMEDIATE_RESPAWN, true)
+            val immediateRespawn = loc.world?.getGameRuleValue(GameRules.IMMEDIATE_RESPAWN)
+            loc.world?.setGameRule(GameRules.IMMEDIATE_RESPAWN, true)
             task(true, 2, 2, 2, endCallback = {
-                loc.world?.setGameRule(GameRule.DO_IMMEDIATE_RESPAWN, immediateRespawn ?: false)
+                loc.world?.setGameRule(GameRules.IMMEDIATE_RESPAWN, immediateRespawn ?: false)
             }) { _ ->
                 it.entity.gameMode = GameMode.SPECTATOR
                 it.entity.teleport(loc)
@@ -188,6 +186,7 @@ class TimerListener {
 
     private fun finished(entity: Entity, timer: Timer) {
         timer.running = false
+        if (!rules.announce) return
         //val tool = ChallengeManager()
         //tool.stopChallenges(ModuleManager.getChallenges())
         //challenges = ChallengeStatus.PAUSED

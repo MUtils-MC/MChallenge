@@ -14,6 +14,14 @@ loom {
     }
 }
 
+// Sprites every MUtils mod uses: menus, plates and bars. The rest of data/assets/sprites belongs to the mods
+tasks.named<ProcessResources>("processClientResources") {
+    from("$rootDir/data/assets/sprites") {
+        include("menu/**", "plate/**", "bar/**", "tooltip/**")
+        into("assets/mutils/textures/gui/sprites")
+    }
+}
+
 // Only for the optional Sodium mixins, players do not need it
 dependencies {
     val sodiumVersion: String by project

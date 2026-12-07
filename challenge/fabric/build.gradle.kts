@@ -30,8 +30,13 @@ providers.gradleProperty("challenge").orNull?.let { only ->
 // "-Pcore" only runs the core tests (login, menu, packets) and skips all challenge groups, for changes of the UI
 if (providers.gradleProperty("core").isPresent) tasks.withType<JavaExec>().configureEach { systemProperty("mchallenge.test.core", true) }
 
+// Shared sprites are packed by fabric-core under "mutils", the ones of MTimer by MTimer
+val sharedSprites = listOf("menu/**", "plate/**", "bar/**", "tooltip/**", "timer/**")
 tasks.named<ProcessResources>("processClientResources") {
-    from("$rootDir/data/assets/sprites") { into("assets/mchallenge/textures/gui/sprites") }
+    from("$rootDir/data/assets/sprites") {
+        exclude(sharedSprites)
+        into("assets/mchallenge/textures/gui/sprites")
+    }
 }
 
 // Kotlin itself is provided by fabric-language-kotlin
@@ -66,3 +71,11 @@ dependencies {
     // "-Psodium" runs the game and the tests with Sodium
     if (providers.gradleProperty("sodium").isPresent) localRuntime("maven.modrinth:sodium:${property("sodiumVersion")}")
 }
+
+// "runFabricClient" also loads MTimer, to try both mods together. Game tests stay without it
+val timerRuntime: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+dependencies { timerRuntime(project(":timer-fabric")) }
+tasks.matching { it.name == "runFabricClient" }.configureEach { (this as JavaExec).classpath(timerRuntime) }

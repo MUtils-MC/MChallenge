@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.fabric.client.display
 
+import de.miraculixx.mutils.fabric.client.ui.uiSprite
 import de.miraculixx.mchallenge.fabric.display.DisplayData
 import de.miraculixx.mchallenge.fabric.display.Urgency
 import de.miraculixx.mchallenge.fabric.display.formatTime
@@ -70,9 +71,9 @@ class Plate(data: DisplayData) : HudPlate(data) {
         val y = top - ((HEIGHT + top) * slide).roundToInt()
         renderMarker(graphics, font, (graphics.guiWidth() + width) / 2 + 2, y + 5)
 
-        graphics.sprite("plate/$state", x, y, width, HEIGHT)
-        tickFlash()?.let { graphics.sprite("plate/flash", x, y, width, HEIGHT, it) }
-        graphics.sprite("plate/socket", x + 4, y + 4, 20, 20)
+        graphics.uiSprite("plate/$state", x, y, width, HEIGHT)
+        tickFlash()?.let { graphics.uiSprite("plate/flash", x, y, width, HEIGHT, it) }
+        graphics.uiSprite("plate/socket", x + 4, y + 4, 20, 20)
         val beat = if (!calmMotion && now() - tickAt < 2 * FRAME) -1 else 0
         icon.render(graphics, x + 6, y + 6 + beat)
 
@@ -82,19 +83,19 @@ class Plate(data: DisplayData) : HudPlate(data) {
         val barWidth = width - 35
         val note = note
         if (note != null) {
-            graphics.sprite("bar/track", x + 28, y + 14, barWidth, 11)
+            graphics.uiSprite("bar/track", x + 28, y + 14, barWidth, 11)
             graphics.text(font, note, x + 28 + (barWidth - font.width(note)) / 2, y + 16, argb(HudColors.TEXT_PAUSED))
         } else renderBar(graphics, x, y, barWidth)
 
-        hitFlash()?.let { graphics.sprite("plate/flash", x, y, width, HEIGHT, it) }
+        hitFlash()?.let { graphics.uiSprite("plate/flash", x, y, width, HEIGHT, it) }
         return HEIGHT + 2
     }
 
     private fun renderBar(graphics: GuiGraphicsExtractor, x: Int, y: Int, barWidth: Int) {
-        graphics.sprite("bar/track", x + 28, y + 17, barWidth, 7)
+        graphics.uiSprite("bar/track", x + 28, y + 17, barWidth, 7)
         val filled = ((barWidth - 2) * bar).roundToInt()
-        if (filled > 0) graphics.sprite("bar/$state", x + 29, y + 18, filled, 5)
-        if (filled > 1 && !data.paused) graphics.sprite("bar/tip", x + 27 + filled, y + 18, 2, 5)
+        if (filled > 0) graphics.uiSprite("bar/$state", x + 29, y + 18, filled, 5)
+        if (filled > 1 && !data.paused) graphics.uiSprite("bar/tip", x + 27 + filled, y + 18, 2, 5)
     }
 
     private fun tickFlash(): Int? {

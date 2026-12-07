@@ -125,3 +125,9 @@ class ItemMergeEvent(val entity: ItemEntity, val other: ItemEntity) : Cancellabl
 // Levels
 /** Also for new chunks */
 class ChunkLoadEvent(val level: ServerLevel, val chunk: LevelChunk) : GameEvent
+
+// Between MUtils mods. Only called by the mods, never by the game. Lets MChallenge and MTimer start and stop each other when both are installed
+/** @param running false for paused and stopped */
+class ChallengeStatusEvent(val running: Boolean) : GameEvent
+/** Only the global timer, never personal ones */
+class TimerStatusEvent(val running: Boolean) : GameEvent

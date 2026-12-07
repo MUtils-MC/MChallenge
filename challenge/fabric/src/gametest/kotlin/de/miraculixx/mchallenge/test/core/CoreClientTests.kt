@@ -2,6 +2,7 @@
 
 package de.miraculixx.mchallenge.test.core
 
+import de.miraculixx.mutils.fabric.client.ui.*
 import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.mchallenge.test.*
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
@@ -16,12 +17,9 @@ import de.miraculixx.mchallenge.fabric.client.ClientChallengeContext
 import de.miraculixx.mchallenge.fabric.client.ClientChallenges
 import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
-import de.miraculixx.mchallenge.fabric.client.menu.CardGrid
 import de.miraculixx.mchallenge.fabric.client.menu.ChallengeScreen
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
 import de.miraculixx.mchallenge.fabric.client.menu.HelpScreen
-import de.miraculixx.mchallenge.fabric.client.menu.MenuSettingsScreen
-import de.miraculixx.mchallenge.fabric.client.menu.MenuThemes
 import de.miraculixx.mchallenge.fabric.client.menu.SettingsScreen
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.network.MenuActionType

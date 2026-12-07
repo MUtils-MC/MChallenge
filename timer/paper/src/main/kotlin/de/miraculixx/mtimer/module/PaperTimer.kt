@@ -4,6 +4,7 @@ import de.miraculixx.kpaper.extensions.bukkit.language
 import de.miraculixx.kpaper.extensions.onlinePlayers
 import de.miraculixx.kpaper.runnables.task
 import de.miraculixx.mcommons.text.msg
+import de.miraculixx.mtimer.data.TimerFormat
 import de.miraculixx.mtimer.data.TimerDisplaySlot.BOSSBAR
 import de.miraculixx.mtimer.data.TimerDisplaySlot.HOTBAR
 import net.kyori.adventure.key.Key
@@ -56,9 +57,7 @@ class PaperTimer(
                 }
             }
 
-            animator += (if (running) design.running?.animationSpeed else design.idle?.animationSpeed) ?: 0.05f
-            if (animator > 1.0f) animator -= 2.0f
-            else if (animator < -1.0f) animator += 2.0f
+            animator = TimerFormat.animate(animator, (if (running) design.running?.animationSpeed else design.idle?.animationSpeed) ?: 0.05f)
 
             val globalTimer = if (isPersonal) TimerManager.globalTimer else this
             if (!isPersonal || (!globalTimer.visible || !globalTimer.running)) {

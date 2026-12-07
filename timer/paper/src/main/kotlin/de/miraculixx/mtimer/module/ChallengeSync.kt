@@ -25,21 +25,14 @@ object ChallengeSync {
             if (challengeAPI == null) console.sendMessage(prefix + cmp("Failed to find MChallenge API implementation!", cError))
             else {
                 TimerAPI.onStartLogic {
-                    if (rules.syncWithChallenge) {
-                        when (challengeAPI?.getChallengeStatus()) {
-                            ChallengeStatus.PAUSED -> challengeAPI?.resumeChallenges()
-                            ChallengeStatus.STOPPED -> challengeAPI?.startChallenges()
-                            else -> Unit
-                        }
+                    when (challengeAPI?.getChallengeStatus()) {
+                        ChallengeStatus.PAUSED -> challengeAPI?.resumeChallenges()
+                        ChallengeStatus.STOPPED -> challengeAPI?.startChallenges()
+                        else -> Unit
                     }
                 }
                 TimerAPI.onStopLogic {
-                    if (rules.syncWithChallenge) {
-                        when (challengeAPI?.getChallengeStatus()) {
-                            ChallengeStatus.RUNNING -> challengeAPI?.pauseChallenges()
-                            else -> Unit
-                        }
-                    }
+                    if (challengeAPI?.getChallengeStatus() == ChallengeStatus.RUNNING) challengeAPI?.pauseChallenges()
                 }
             }
         } else {

@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.fabric.client.menu
 
+import de.miraculixx.mutils.fabric.client.ui.*
 import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
@@ -48,7 +49,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
         val sideButtons = listOfNotNull(
             Triple(tr("fabric.menu.favorites"), t.icons.star) { memory.favorites = !memory.favorites; filtersChanged() },
             Triple(tr("fabric.menu.history"), t.icons.clock) { memory.history = !memory.history; filtersChanged() },
-            Triple(tr("fabric.menu.settings"), t.icons.gear) { minecraft.gui.setScreen(MenuSettingsScreen(this)) },
+            Triple(tr("fabric.menu.settings"), t.icons.gear) { minecraft.gui.setScreen(MenuSettingsScreen(this, menuTexts())) },
             if (state.premium) null else Triple(tr("fabric.menu.premiumShop"), t.icons.gem) { openShop() },
         )
         val tagNames = FILTERS.map { tr("tags.${it.name}.n") }
@@ -173,11 +174,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
 
     override fun isPauseScreen() = false
 
-    private fun tooltip(graphics: GuiGraphicsExtractor, lines: List<Component>, mouseX: Int, mouseY: Int) {
-        val style = theme.tooltip
-        if (style == null) graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY)
-        else graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY, style)
-    }
+    private fun tooltip(graphics: GuiGraphicsExtractor, lines: List<Component>, mouseX: Int, mouseY: Int) = graphics.themeTooltip(font, lines, mouseX, mouseY)
 
     private fun hint(key: String): Component = tr(key).copy().withStyle(ChatFormatting.DARK_GRAY)
 
@@ -214,7 +211,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
                 nameRight -= 11
             }
             if (small) {
-                if (!locked) nameRight -= graphics.dots(tags.map { t.colors.tags[it.first] ?: -1 }, nameRight, y + (height - 5) / 2) + 3
+                if (!locked) nameRight -= graphics.dots(tags.map { t.colors.tags[it.first.name] ?: -1 }, nameRight, y + (height - 5) / 2) + 3
                 graphics.text(font, cut(font, message.string, nameRight - nameX), nameX, nameY, t.colors.name, t.colors.cardShadow)
                 if (state.active) {
                     graphics.sprite(t.cardOn, x - 1, y - 1, width + 2, height + 2)
@@ -230,7 +227,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             var tagX = x + 27
             for ((tag, text) in tags) {
                 if (tagX + Small.pillWidth(font, text) > right - 4) break
-                tagX += Small.pill(graphics, font, text, tagX, y + 16, t.colors.tags[tag] ?: -1) + 2
+                tagX += Small.pill(graphics, font, text, tagX, y + 16, t.colors.tags[tag.name] ?: -1) + 2
             }
             if (wrappedWidth != width) {
                 wrapped = Small.wrap(font, description, width - 10, if (scale < 1) 3 else 2)
@@ -256,7 +253,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             }
             lines += font.splitter.splitLines(description, 200, Style.EMPTY).map { Component.literal(it.string).withStyle(ChatFormatting.GRAY) }
             // Compact cards only show the tags as dots, so the tooltip names them
-            if (compact && tags.isNotEmpty()) lines += tags.map { (tag, text) -> Component.literal(text).withColor(theme.colors.tags[tag] ?: -1) }
+            if (compact && tags.isNotEmpty()) lines += tags.map { (tag, text) -> Component.literal(text).withColor(theme.colors.tags[tag.name] ?: -1) }
                 .reduce { all, tag -> all.append(Component.literal(", ").withStyle(ChatFormatting.GRAY)).append(tag) }
             lines += hint("fabric.menu.hintToggle")
             lines += hint("fabric.menu.hintSettings")
@@ -324,7 +321,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
     }
 
     companion object {
-        const val MARGIN = 4
+        const val MARGIN = MenuSettingsScreen.MARGIN
         const val CARD_WIDTH = 160
         const val COMPACT_WIDTH = 128
         const val SHOP = "https://mutils.net/premium"
@@ -332,6 +329,9 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             ChallengeTags.MULTIPLAYER, ChallengeTags.FREE)
         val CARD_TAGS = listOf(ChallengeTags.BETA, ChallengeTags.FUN, ChallengeTags.MEDIUM, ChallengeTags.HARD, ChallengeTags.RANDOMIZER,
             ChallengeTags.FORCE, ChallengeTags.MULTIPLAYER)
+
+        fun menuTexts() = MenuTexts(tr("fabric.menu.settings"), tr("fabric.menu.theme"), tr("fabric.menu.themeInfo").string, tr("fabric.menu.compact"),
+            tr("fabric.menu.compactInfo").string) { tr("fabric.menu.themes.${it.id}") }
 
         fun descriptionTop() = 19 + Small.pillHeight
         fun cardHeight() = if (compact) 22 else descriptionTop() + (if (Small.scale < 1) 3 else 2) * Small.lineHeight + 3

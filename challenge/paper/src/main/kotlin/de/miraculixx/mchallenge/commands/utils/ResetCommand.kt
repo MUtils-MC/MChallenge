@@ -31,7 +31,7 @@ class ResetCommand {
         ConfigManager.settings.reset = true
         ConfigManager.settings.resetSeed = seed
         onlinePlayers.forEach { player -> player.kick(sender.msg("command.reset", listOf(sender.name)), PlayerKickEvent.Cause.RESTART_COMMAND) }
-        if (Bukkit.getPluginManager().isPluginEnabled("MUtils-Timer")) MTimerAPI.INSTANCE?.setTime(Duration.ZERO)
+        if (Bukkit.getPluginManager().isPluginEnabled("Timer")) MTimerAPI.INSTANCE?.setTime(Duration.ZERO)
         ChallengeManager.reset()
         Bukkit.restart()
     }

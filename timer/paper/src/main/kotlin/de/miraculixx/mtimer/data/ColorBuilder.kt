@@ -13,7 +13,7 @@ data class ColorBuilder(
     fun getColor(): TextColor {
         return when (type) {
             ColorType.RGB -> TextColor.color(r, g, b)
-            ColorType.VANILLA -> NamedTextColor.NAMES.valueOr(input, NamedTextColor.WHITE)
+            ColorType.VANILLA -> NamedTextColor.NAMES.valueOr(input, NamedTextColor.WHITE) ?: NamedTextColor.WHITE
             ColorType.HEX_CODE -> TextColor.fromHexString(input) ?: NamedTextColor.WHITE
         }
     }

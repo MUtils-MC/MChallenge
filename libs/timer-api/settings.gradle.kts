@@ -1,1 +1,0 @@
-rootProject.name = "MTimer-API"

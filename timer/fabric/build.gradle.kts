@@ -1,36 +1,49 @@
 plugins {
-    `kotlin-script`
     `fabric-script`
-    `adventure-script`
 }
 
-dependencies {
-    implementation(include(project(":global"))!!)
+version = property("timerVersion") as String
+base.archivesName = "MTimer-Fabric"
+
+repositories {
+    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
 }
 
 loom {
-    runs {
-        named("server") {
-            ideConfigGenerated(true)
-        }
-        named("client") {
-            ideConfigGenerated(true)
-        }
+    splitEnvironmentSourceSets()
+    mods.register("mtimer") {
+        sourceSet(sourceSets["main"])
+        sourceSet(sourceSets["client"])
     }
+    runs.register("fabricServer") { server() }
+    runs.register("fabricClient") { client() }
 }
 
-kotlin {
-    sourceSets {
-        all {
-            languageSettings.optIn("net.silkmc.silk.core.annotations.ExperimentalSilkApi")
-        }
-    }
+tasks.named<ProcessResources>("processClientResources") {
+    from("$rootDir/data/assets/sprites/timer") { into("assets/mtimer/textures/gui/sprites") }
 }
 
-sourceSets {
-    main {
-        resources.srcDirs("$rootDir/timer/data/")
-    }
+fabricApi.configureTests {
+    createSourceSet = true
+    modId = "mtimer_test"
+    eula = true
 }
 
-group = "de.miraculixx.timer"
+dependencies {
+    val adventurePlatformVersion: String by project
+    implementation(include("net.kyori:adventure-platform-fabric:$adventurePlatformVersion")!!)
+    implementation(include("de.miraculixx:mc-commons:1.0.1")!!)
+    implementation(include("org.yaml:snakeyaml:2.2")!!)
+
+    implementation(include(project(":fabric-core"))!!)
+    "clientCompileOnly"(project(":fabric-core", "full"))
+    "gametestCompileOnly"(project(":fabric-core", "full"))
+    implementation(include(project(":timer-common"))!!)
+    implementation(include(project(":timer-api"))!!)
+
+    // Dev runs and tests also load MChallenge, to see both mods synced
+    localRuntime(project(":challenge-fabric"))
+    localRuntime(project(":challenge-dev"))
+    "gametestCompileOnly"(project(":challenge-fabric"))
+    if (providers.gradleProperty("sodium").isPresent) localRuntime("maven.modrinth:sodium:${property("sodiumVersion")}")
+}

@@ -17,6 +17,9 @@ import de.miraculixx.mchallenge.utils.config.json
 import de.miraculixx.mchallenge.utils.config.loadConfig
 import de.miraculixx.mchallenge.utils.config.saveConfig
 import de.miraculixx.mutils.fabric.ServerScope
+import de.miraculixx.mutils.fabric.event.ChallengeStatusEvent
+import de.miraculixx.mutils.fabric.event.TimerStatusEvent
+import de.miraculixx.mchallenge.fabric.command.startChallenges
 import kotlinx.serialization.json.JsonObject
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.minecraft.server.MinecraftServer
@@ -43,7 +46,11 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     val favorites: MutableSet<UniversalChallenge> = favoritesFile.loadConfig(emptySet<UniversalChallenge>()).toMutableSet()
     val history: MutableList<UniversalChallenge> = historyFile.loadConfig(emptyList<UniversalChallenge>()).toMutableList()
     var status = ChallengeStatus.STOPPED
-        private set
+        private set(value) {
+            val wasRunning = field == ChallengeStatus.RUNNING
+            field = value
+            if (wasRunning != (value == ChallengeStatus.RUNNING)) scope.events.call(ChallengeStatusEvent(value == ChallengeStatus.RUNNING))
+        }
     var startErrors = emptyList<String>()
     val running get() = active.map { it.ctx.challenge }
     internal val contexts get() = active.map { it.ctx }
@@ -154,6 +161,16 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         damage.setup()
         gate.setup()
         login.start()
+        followTimer()
+    }
+
+    /** With MTimer installed, the challenges start, resume and pause together with the global timer */
+    private fun followTimer() = scope.events.listen<TimerStatusEvent> { event ->
+        when {
+            event.running && status == ChallengeStatus.PAUSED -> if (resume()) server.broadcast("command.challenge.continue", "Timer")
+            event.running && status == ChallengeStatus.STOPPED -> startChallenges(server.createCommandSourceStack(), this)
+            !event.running && status == ChallengeStatus.RUNNING -> if (pause()) server.broadcast("command.challenge.pause", "Timer")
+        }
     }
 
     fun save() {

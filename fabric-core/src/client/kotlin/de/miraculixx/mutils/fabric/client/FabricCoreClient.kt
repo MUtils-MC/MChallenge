@@ -5,6 +5,7 @@ import de.miraculixx.mutils.fabric.client.render.GhostBlocks
 import de.miraculixx.mutils.fabric.client.render.HiddenBlocks
 import de.miraculixx.mutils.fabric.client.render.ItemMarks
 import de.miraculixx.mutils.fabric.client.render.WorldMarks
+import de.miraculixx.mutils.fabric.client.ui.MenuThemes
 import de.miraculixx.mutils.fabric.network.*
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking
@@ -58,5 +59,6 @@ object FabricCoreClient : ClientModInitializer {
         WorldMarks.register()
         EntityMarks.register()
         ItemMarks.register()
+        MenuThemes.load()
     }
 }

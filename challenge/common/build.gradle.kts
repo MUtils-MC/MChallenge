@@ -12,5 +12,5 @@ dependencies {
 
 sourceSets.main {
     resources.srcDirs("$rootDir/data/")
-    resources.exclude("assets/sprites/**")
+    resources.exclude("assets/sprites/**", "language/mtimer/**")
 }

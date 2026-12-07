@@ -43,7 +43,7 @@ dependencies {
 
     // External APIs
     compileOnly("de.miraculixx:mweb:1.1.0")
-    compileOnly("de.miraculixx:timer-api:1.1.3")
+    compileOnly(project(":timer-api"))
 
     // Paper Includes
     paperLibrary("io.ktor:ktor-client-core-jvm:$ktorVersion")
@@ -85,9 +85,11 @@ paper {
     authors = listOf("Miraculixx", "NoRisk")
 
     serverDependencies {
-        register("MTimer") {
-            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+        // The Timer loads after MChallenge, so it can sync with it
+        register("Timer") {
+            load = PaperPluginDescription.RelativeLoadOrder.OMIT
             required = false
+            joinClasspath = true
         }
 
         register("MWeb") {

@@ -3,7 +3,7 @@ package de.miraculixx.mtimer.module
 import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mcommons.text.cError
 import de.miraculixx.mcommons.text.cmp
-import de.miraculixx.mtimer.data.TimerDesignValue
+import de.miraculixx.mtimer.data.TimerFormat
 import de.miraculixx.mtimer.data.TimerPresets
 import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.text.Component
@@ -63,41 +63,10 @@ abstract class Timer(
         } else false
     }
 
-    fun buildSimple(): String {
-        return buildString {
-            time.toComponents { days, hours, minutes, seconds, _ ->
-                if (days > 0) append("$days ")
-                if (time.inWholeHours > 0) append("${replaceNumber(true, hours)}:")
-                append("${replaceNumber(true, minutes)}:${replaceNumber(true, seconds)}")
-            }
-        }
-    }
+    fun buildSimple() = TimerFormat.simple(time)
 
     fun buildFormatted(running: Boolean): Component {
-        val formatter = if (running) design.running else design.idle
-        if (formatter == null) return cmp("<invalid-design>", cError)
-        var syntax = formatter.syntax
-        syntax = syntax.replace("<prefix>", formatter.prefix)
-        syntax = syntax.replace("<suffix>", formatter.suffix)
-        time.toComponents { days, hours, minutes, seconds, millis ->
-            syntax = replaceDigit(syntax, "<d>", formatter.days, days.toInt())
-            syntax = replaceDigit(syntax, "<h>", formatter.hours, hours)
-            syntax = replaceDigit(syntax, "<m>", formatter.minutes, minutes)
-            syntax = replaceDigit(syntax, "<s>", formatter.seconds, seconds)
-            syntax = replaceDigit(syntax, "<ms>", formatter.millis, millis / 1000000)
-        }
-        syntax = syntax.replace("<x>", animator.toString())
-        return miniMessage.deserialize(syntax)
-    }
-
-    private fun replaceDigit(base: String, key: String, data: TimerDesignValue, value: Int): String {
-        val final = if (data.visibleOnNull || value > 0)
-            "${data.prefix}${replaceNumber(data.forcedTwoDigits, value)}${data.suffix}"
-        else ""
-        return base.replace(key, final)
-    }
-
-    private fun replaceNumber(forcedTwo: Boolean, value: Int): String {
-        return if (forcedTwo && value <= 9) "0$value" else "$value"
+        val formatter = (if (running) design.running else design.idle) ?: return cmp("<invalid-design>", cError)
+        return miniMessage.deserialize(TimerFormat.miniMessage(formatter, time, animator))
     }
 }

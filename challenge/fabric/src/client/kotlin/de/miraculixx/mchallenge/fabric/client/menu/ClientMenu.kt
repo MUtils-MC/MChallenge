@@ -1,5 +1,6 @@
 package de.miraculixx.mchallenge.fabric.client.menu
 
+import de.miraculixx.mutils.fabric.client.ui.*
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
 import de.miraculixx.mchallenge.fabric.network.ChallengeChannels
 import de.miraculixx.mchallenge.fabric.network.MenuAction
