@@ -2,6 +2,7 @@
 
 package de.miraculixx.mchallenge.test.core
 
+import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.mchallenge.test.*
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
@@ -18,11 +19,14 @@ import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
 import de.miraculixx.mchallenge.fabric.client.menu.CardGrid
 import de.miraculixx.mchallenge.fabric.client.menu.ChallengeScreen
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
+import de.miraculixx.mchallenge.fabric.client.menu.HelpScreen
 import de.miraculixx.mchallenge.fabric.client.menu.MenuSettingsScreen
 import de.miraculixx.mchallenge.fabric.client.menu.MenuThemes
 import de.miraculixx.mchallenge.fabric.client.menu.SettingsScreen
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.network.MenuActionType
+import de.miraculixx.mchallenge.fabric.utils.capture
+import de.miraculixx.mcommons.text.plainText
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.flatten
 import de.miraculixx.mchallenge.utils.config.configFolder
@@ -32,8 +36,13 @@ import kotlinx.serialization.serializer
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.EditBox
+import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.client.gui.screens.ConfirmScreen
 import net.minecraft.client.gui.screens.DeathScreen
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
@@ -180,6 +189,77 @@ class CoreClientTests(private val messages: MutableList<String>) {
 
     private fun TestServerContext.session(action: (ChallengeSession) -> Boolean) = waitFor { server -> ChallengeSession.of(server)?.let(action) == true }
 
+    /** Help screen: groups start closed, left click opens the details of a complex command, right click writes it into the chat. Players without the mod get a chat list */
+    private fun help(context: ClientGameTestContext, server: TestServerContext) {
+        val usage = "/reset [<seed>|recreate]"
+        fun card(mc: Minecraft) = mc.gui.screen()!!.children().filterIsInstance<CardGrid>().first().children()
+            .filterIsInstance<AbstractWidget>().first { it.message.string == usage }
+        fun clickCard(button: Int) = context.runOnClient<Exception> { mc ->
+            val card = card(mc)
+            mc.gui.screen()!!.mouseClicked(MouseButtonEvent(card.x + 40.0, card.y + 8.0, MouseButtonInfo(button, 0)), false)
+        }
+
+        context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge help") }
+        context.waitForScreen(HelpScreen::class.java)
+        context.waitTicks(3)
+        context.takeScreenshot("help")
+        check(context.computeOnClient<Boolean, Exception> { mc ->
+            mc.gui.screen()!!.children().filterIsInstance<CardGrid>().first().children().none { (it as AbstractWidget).message.string.startsWith("/") }
+        }, "help groups are not closed")
+        fun show() = context.computeOnClient<Int, Exception> { mc ->
+            mc.gui.screen()!!.children().filterIsInstance<CardGrid>().first().scrollTo(card(mc), "UTILITY")
+            card(mc).height
+        }
+        context.runOnClient<Exception> { mc ->
+            val header = mc.gui.screen()!!.children().filterIsInstance<CardGrid>().first().children()
+                .filterIsInstance<AbstractWidget>().first { it.message.string == "Utility" }
+            mc.gui.screen()!!.mouseClicked(MouseButtonEvent(header.x + 40.0, header.y + 8.0, MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false)
+        }
+        context.waitTicks(2)
+        context.takeScreenshot("help-group")
+        val closed = show()
+        context.waitTicks(2)
+        clickCard(InputConstants.MOUSE_BUTTON_LEFT)
+        context.waitTicks(3)
+        check(context.computeOnClient<Int, Exception> { card(it).height } > closed, "card did not open")
+        context.takeScreenshot("help-expanded")
+        context.runOnClient<Exception> {
+            MenuThemes.select(MenuThemes.DARK)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+        context.waitTicks(3)
+        context.takeScreenshot("help-dark")
+        context.runOnClient<Exception> {
+            MenuThemes.select(MenuThemes.VANILLA)
+            MenuThemes.selectCompact(true)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+        context.waitTicks(3)
+        context.takeScreenshot("help-compact")
+        context.runOnClient<Exception> {
+            MenuThemes.selectCompact(false)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+        show()
+        context.waitTicks(2)
+        clickCard(InputConstants.MOUSE_BUTTON_RIGHT)
+        context.waitForScreen(ChatScreen::class.java)
+        checkEquals("/reset ", context.computeOnClient<String, Exception> { mc ->
+            mc.gui.screen()!!.children().filterIsInstance<EditBox>().first().value
+        }, "suggested command")
+        context.runOnClient<Exception> { it.gui.setScreen(null) }
+
+        val lines = server.computeOnServer<List<String>, Exception> { s ->
+            val vanilla = s.playerList.players.first().let { fakePlayer(it.level(), it.position(), "helpless") }
+            val (_, sent) = capture(vanilla) { s.commands.performPrefixedCommand(vanilla.createCommandSourceStack(), "challenge help") }
+            s.playerList.remove(vanilla)
+            sent.map { it.plainText() }
+        }
+        check(lines.any { it.startsWith("/backpack [<player>]") }, "chat help misses /backpack: $lines")
+        check(lines.any { it.startsWith("/rivalscollect") }, "chat help misses /rivalscollect, its score is for everyone: $lines")
+        check(lines.none { it.startsWith("/reset") || it.startsWith("/challenge start") }, "chat help shows admin commands: $lines")
+    }
+
     private fun singleplayer(context: ClientGameTestContext, api: FakeApi) {
         var firstSession = 0
         context.worldBuilder().create().use { world ->
@@ -247,6 +327,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.takeScreenshot("hud")
             checkEquals(0, world.server.computeOnServer<Int, Exception> { it.customBossEvents.events.size }, "bossbars for a modded player")
             utility(context, world.server)
+            help(context, world.server)
 
             context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge stop") }
             context.waitFor { ClientDisplays.shown.isEmpty() }

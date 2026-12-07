@@ -22,7 +22,7 @@ class Sprite(val id: Identifier, val width: Int = 0, val height: Int = 0)
 
 class MenuColors(
     val label: Int, val labelShadow: Boolean, val text: Int, val textOff: Int, val header: Int, val count: Int, val arrow: Int,
-    val name: Int, val desc: Int, val cardShadow: Boolean, val separator: Int,
+    val name: Int, val desc: Int, val argument: Int, val cardShadow: Boolean, val separator: Int,
     val selected: Int, val premium: Int, val start: Int, val stop: Int, val pause: Int, val star: Int, val starEmpty: Int, val locked: Int,
     val tagText: Int, val tags: Map<ChallengeTags, Int>
 )
@@ -71,7 +71,7 @@ object MenuThemes {
         icons = icons,
         colors = MenuColors(
             label = 0xFF404040.toInt(), labelShadow = false, text = -1, textOff = 0xFFA0A0A0.toInt(), header = -1, count = 0xFFC6C6C6.toInt(),
-            arrow = 0xFFE0E0E0.toInt(), name = 0xFF404040.toInt(), desc = 0xFF3A3A3A.toInt(), cardShadow = false,
+            arrow = 0xFFE0E0E0.toInt(), name = 0xFF404040.toInt(), desc = 0xFF3A3A3A.toInt(), argument = 0xFF1F5FA8.toInt(), cardShadow = false,
             separator = 0xFF555555.toInt(), selected = 0xFFFFFF55.toInt(), premium = 0xFFFFAA00.toInt(), start = 0xFF55FF55.toInt(),
             stop = 0xFFFF5555.toInt(), pause = 0xFFFFFF55.toInt(), star = 0xFFFFAA00.toInt(), starEmpty = 0xFF8B8B8B.toInt(),
             locked = 0x46FFAA00, tagText = 0xFF303030.toInt(),
@@ -99,7 +99,8 @@ object MenuThemes {
         icons = icons,
         colors = MenuColors(
             label = 0xFFF4EFFA.toInt(), labelShadow = true, text = 0xFFF4EFFA.toInt(), textOff = 0xFF837C94.toInt(), header = 0xFFF4EFFA.toInt(),
-            count = 0xFF837C94.toInt(), arrow = 0xFFB5AEC6.toInt(), name = 0xFFF4EFFA.toInt(), desc = 0xFFB5AEC6.toInt(), cardShadow = true,
+            count = 0xFF837C94.toInt(), arrow = 0xFFB5AEC6.toInt(), name = 0xFFF4EFFA.toInt(), desc = 0xFFB5AEC6.toInt(), argument = 0xFF9AD8FF.toInt(),
+            cardShadow = true,
             separator = 0xFF17121F.toInt(), selected = 0xFFFFE08A.toInt(), premium = 0xFFFFB02E.toInt(), start = 0xFF3FCF7A.toInt(),
             stop = 0xFFE8364A.toInt(), pause = 0xFFFFB02E.toInt(), star = 0xFFFFB02E.toInt(), starEmpty = 0xFF6E6285.toInt(),
             locked = 0x46FFB02E, tagText = 0xFF17121F.toInt(),

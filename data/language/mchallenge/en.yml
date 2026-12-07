@@ -987,7 +987,7 @@ tags:
 #-----------------------------------------#
 fabric:
   command:
-    help: "<grey>Use <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> and <blue>/<input-1> start</blue>. Install the mod on your client to get a menu"
+    help: "<grey>Use <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> and <blue>/<input-1> start</blue>, all commands are in <blue>/<input-1> help</blue>. Install the mod on your client to get a menu"
     unknown: "<red>The challenge <input-1> does not exist!"
     invalidValue: "<red><input-1> is not a valid value!"
     reset: "<grey>Reset the settings of <blue><input-1>"
@@ -1070,3 +1070,89 @@ fabric:
     hint: "All other blocks become invisible. You can not change this later"
     confirm: "Confirm"
     paused: "The challenge is paused"
+  help:
+    title: "Commands"
+    chat: "<grey>All commands you can use. Hover for details, click to write one into the chat:"
+    hintMore: "Left click: show details"
+    hintLess: "Left click: hide details"
+    hintSuggest: "Right click: write into the chat"
+    group:
+      CHALLENGE: "Challenges"
+      TEAM: "Teams"
+      UTILITY: "Utility"
+      MODS: "Commands of challenges"
+    cmd:
+      menu:
+        n: "Opens the challenge menu"
+      status:
+        n: "Starts, stops, pauses or resumes all challenges"
+        l: "start: starts all challenges that are on<br>stop: ends all running challenges, their settings stay<br>pause: freezes all challenges and their timers<br>resume: continues the paused challenges"
+      list:
+        n: "Lists all challenges, the ones that are on in green"
+      toggle:
+        n: "Turns a challenge on or off"
+      set:
+        n: "Changes one setting of a challenge"
+        l: "challenge: name of the challenge, like ITEM_HUNT<br>setting: name of the setting, the suggestions show all of them<br>value: the new value, the suggestion shows the current one"
+      reset:
+        n: "Sets all settings of a challenge back to default"
+      login:
+        n: "Connects or disconnects your MUtils account for Premium"
+        l: "login: logs in with your Minecraft account, needs the mod on your client<br>logout: removes the login from this server"
+      settings:
+        n: "Settings of the mod itself, like its language"
+      teamList:
+        n: "Lists all teams and their members"
+      teamCreate:
+        n: "Creates a new team and joins it"
+      teamJoin:
+        n: "Joins a team"
+      teamLeave:
+        n: "Leaves your team"
+      teamColor:
+        n: "Changes the color of a team"
+        l: "team: a team you are in, admins can change every team<br>color: one of the 16 chat colors, like red or dark_aqua"
+      teamDelete:
+        n: "Deletes a team"
+      teamKick:
+        n: "Removes a player from their team"
+      heal:
+        n: "Fills health and hunger"
+        l: "players: who gets healed, without it only you<br>attributes: true also removes effects, flying, glowing and changed health or speed"
+      hide:
+        n: "Hides players from all others"
+      show:
+        n: "Makes hidden players visible again"
+      invsee:
+        n: "Opens the inventory of another player"
+      backpack:
+        n: "Opens the backpack"
+        l: "player: admins can open the backpack of another player<br>One backpack for everyone or one per player, see backpack setup"
+      backpackSetup:
+        n: "Settings of the backpack"
+        l: "global: true for one shared backpack, false for one per player<br>size: rows of the backpack, from 1 to 5<br>reset: empties all backpacks"
+      position:
+        n: "Saves and shares positions"
+        l: "new: saves your position under a name<br>get: shows a saved position<br>remove: deletes a saved position"
+      positionReset:
+        n: "Deletes all saved positions"
+      rule:
+        n: "Turns extra rules on or off"
+        l: "hearts_in_tab: health of all players in the player list<br>pvp: players can hurt each other"
+      worldReset:
+        n: "Creates a new world"
+        l: "Without a seed the new world gets a random one<br>seed: a new world with this seed<br>recreate: the same world again, with the current seed<br>Singleplayer creates it right away, servers stop and create it on the next start"
+      itemHunt:
+        n: "Controls the item hunt"
+        l: "skip: counts the current item as found<br>reset: starts the hunt from the beginning"
+      mobHunt:
+        n: "Controls the mob hunt"
+        l: "skip: counts the current mob as killed<br>reset: starts the hunt from the beginning"
+      deathHunt:
+        n: "Controls the death hunt"
+        l: "skip: counts the current death as found<br>reset: starts the hunt from the beginning"
+      rivals:
+        n: "Jokers, score and leaderboard of Rivals Collect"
+        l: "joker: gives jokers, from 1 to 64, to the named players or you<br>score: shows your score, admins can name a player<br>leaderboard: shows the leaderboard of all players"
+      blockAsync:
+        n: "Shows all hidden blocks of Block Async to everyone"

@@ -15,6 +15,11 @@ interface WithControls {
     val controls: List<AbstractWidget>
 }
 
+/** Card whose height depends on its width or state, like an opened help card */
+interface FlexCard {
+    fun heightFor(width: Int): Int
+}
+
 /**
  * Collapsible groups of cards in a grid with a scrollbar. Cards are as wide as possible, at least [minWidth].
  * [collapsed] holds the ids of closed groups and is changed by clicks on the headers
@@ -40,7 +45,8 @@ class CardGrid(
         arrange()
     }
 
-    private fun arrange() {
+    /** Places the cards again, for cards that changed their height */
+    fun arrange() {
         val inner = width - 2 - scrollbarWidth() - 2 * PAD
         val columns = ((inner + gap) / (minWidth + gap)).coerceAtLeast(1)
         val cardWidth = (inner - gap * (columns - 1)) / columns
@@ -53,11 +59,14 @@ class CardGrid(
                 top += header
             }
             if (group.name == null || group.id !in collapsed) {
-                group.cards.forEachIndexed { i, card ->
-                    card.setSize(cardWidth, cardHeight)
-                    result += Placed(card, PAD + i % columns * (cardWidth + gap), top + i / columns * (cardHeight + gap))
+                group.cards.chunked(columns).forEach { row ->
+                    val heights = row.map { (it as? FlexCard)?.heightFor(cardWidth) ?: cardHeight }
+                    row.forEachIndexed { i, card ->
+                        card.setSize(cardWidth, heights[i])
+                        result += Placed(card, PAD + i * (cardWidth + gap), top)
+                    }
+                    top += heights.max() + gap
                 }
-                top += (group.cards.size + columns - 1) / columns * (cardHeight + gap)
             }
             top += 2
         }

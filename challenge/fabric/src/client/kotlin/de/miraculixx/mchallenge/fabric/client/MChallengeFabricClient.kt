@@ -3,6 +3,7 @@ package de.miraculixx.mchallenge.fabric.client
 import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
+import de.miraculixx.mchallenge.fabric.client.menu.HelpScreen
 import de.miraculixx.mchallenge.fabric.client.menu.MenuThemes
 import de.miraculixx.mchallenge.fabric.client.mods.randomizer.ChunkRandomizerClient
 import de.miraculixx.mchallenge.fabric.client.mods.force.*
@@ -48,6 +49,7 @@ object MChallengeFabricClient : ClientModInitializer {
         RivalsClient.register()
         MenuThemes.load()
         ClientMenu.register()
+        HelpScreen.register()
         ClientLogin.register()
         ClientWorldReset.register()
     }

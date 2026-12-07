@@ -43,6 +43,7 @@ data class LoginAnswer(val token: String? = null, val error: LoginError? = null)
 object ChallengeChannels {
     val MENU = Channel("mchallenge:menu", serializer<MenuState>())
     val MENU_ACTION = Channel("mchallenge:menu_action", serializer<MenuAction>())
+    val HELP = Channel("mchallenge:help", serializer<Boolean>())
     val DISPLAY = Channel("mchallenge:display", serializer<DisplayData>())
     val DISPLAY_HIDE = Channel("mchallenge:display_hide", serializer<String>())
     val CUE = Channel("mchallenge:cue", serializer<CueData>())

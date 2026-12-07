@@ -897,7 +897,7 @@ tags:
 #-----------------------------------------#
 fabric:
   command:
-    help: "<grey>Nutze <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> und <blue>/<input-1> start</blue>. Mit der Mod im Client gibt es ein Menü"
+    help: "<grey>Nutze <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> und <blue>/<input-1> start</blue>, alle Befehle stehen in <blue>/<input-1> help</blue>. Mit der Mod im Client gibt es ein Menü"
     unknown: "<red>Die Challenge <input-1> existiert nicht!"
     invalidValue: "<red><input-1> ist kein gültiger Wert!"
     reset: "<grey>Einstellungen von <blue><input-1></blue> zurückgesetzt"
@@ -980,3 +980,89 @@ fabric:
     hint: "Alle anderen Blöcke werden unsichtbar. Das lässt sich später nicht ändern"
     confirm: "Bestätigen"
     paused: "Die Challenge ist pausiert"
+  help:
+    title: "Befehle"
+    chat: "<grey>Alle Befehle, die du nutzen kannst. Fahre darüber für Details, klicke, um einen in den Chat zu schreiben:"
+    hintMore: "Linksklick: Details zeigen"
+    hintLess: "Linksklick: Details verbergen"
+    hintSuggest: "Rechtsklick: in den Chat schreiben"
+    group:
+      CHALLENGE: "Challenges"
+      TEAM: "Teams"
+      UTILITY: "Werkzeuge"
+      MODS: "Befehle von Challenges"
+    cmd:
+      menu:
+        n: "Öffnet das Challenge Menü"
+      status:
+        n: "Startet, stoppt, pausiert oder setzt alle Challenges fort"
+        l: "start: startet alle aktivierten Challenges<br>stop: beendet alle laufenden Challenges, ihre Einstellungen bleiben<br>pause: friert alle Challenges und ihre Timer ein<br>resume: setzt die pausierten Challenges fort"
+      list:
+        n: "Listet alle Challenges auf, aktivierte in Grün"
+      toggle:
+        n: "Schaltet eine Challenge an oder aus"
+      set:
+        n: "Ändert eine Einstellung einer Challenge"
+        l: "challenge: Name der Challenge, wie ITEM_HUNT<br>setting: Name der Einstellung, die Vorschläge zeigen alle<br>value: der neue Wert, der Vorschlag zeigt den aktuellen"
+      reset:
+        n: "Setzt alle Einstellungen einer Challenge zurück"
+      login:
+        n: "Verbindet oder trennt deinen MUtils Account für Premium"
+        l: "login: meldet dich mit deinem Minecraft Account an, braucht die Mod im Client<br>logout: entfernt die Anmeldung von diesem Server"
+      settings:
+        n: "Einstellungen der Mod selbst, wie ihre Sprache"
+      teamList:
+        n: "Listet alle Teams und ihre Mitglieder auf"
+      teamCreate:
+        n: "Erstellt ein neues Team und tritt ihm bei"
+      teamJoin:
+        n: "Tritt einem Team bei"
+      teamLeave:
+        n: "Verlässt dein Team"
+      teamColor:
+        n: "Ändert die Farbe eines Teams"
+        l: "team: ein Team, in dem du bist, Admins können jedes Team ändern<br>color: eine der 16 Chatfarben, wie red oder dark_aqua"
+      teamDelete:
+        n: "Löscht ein Team"
+      teamKick:
+        n: "Entfernt einen Spieler aus seinem Team"
+      heal:
+        n: "Füllt Leben und Hunger auf"
+        l: "players: wer geheilt wird, ohne nur du<br>attributes: true entfernt auch Effekte, Fliegen, Leuchten und geänderte Leben oder Geschwindigkeit"
+      hide:
+        n: "Versteckt Spieler vor allen anderen"
+      show:
+        n: "Macht versteckte Spieler wieder sichtbar"
+      invsee:
+        n: "Öffnet das Inventar eines anderen Spielers"
+      backpack:
+        n: "Öffnet den Rucksack"
+        l: "player: Admins können den Rucksack eines anderen Spielers öffnen<br>Ein Rucksack für alle oder einer pro Spieler, siehe backpack setup"
+      backpackSetup:
+        n: "Einstellungen des Rucksacks"
+        l: "global: true für einen gemeinsamen Rucksack, false für einen pro Spieler<br>size: Reihen des Rucksacks, von 1 bis 5<br>reset: leert alle Rucksäcke"
+      position:
+        n: "Speichert und teilt Positionen"
+        l: "new: speichert deine Position unter einem Namen<br>get: zeigt eine gespeicherte Position<br>remove: löscht eine gespeicherte Position"
+      positionReset:
+        n: "Löscht alle gespeicherten Positionen"
+      rule:
+        n: "Schaltet zusätzliche Regeln an oder aus"
+        l: "hearts_in_tab: Leben aller Spieler in der Spielerliste<br>pvp: Spieler können sich gegenseitig verletzen"
+      worldReset:
+        n: "Erstellt eine neue Welt"
+        l: "Ohne Seed bekommt die neue Welt einen zufälligen<br>seed: eine neue Welt mit diesem Seed<br>recreate: dieselbe Welt noch einmal, mit dem aktuellen Seed<br>Im Einzelspieler sofort, Server stoppen und erstellen sie beim nächsten Start"
+      itemHunt:
+        n: "Steuert die Item Jagd"
+        l: "skip: zählt das aktuelle Item als gefunden<br>reset: startet die Jagd von vorne"
+      mobHunt:
+        n: "Steuert die Mob Jagd"
+        l: "skip: zählt den aktuellen Mob als getötet<br>reset: startet die Jagd von vorne"
+      deathHunt:
+        n: "Steuert Death Hunt"
+        l: "skip: zählt den aktuellen Tod als gefunden<br>reset: startet die Jagd von vorne"
+      rivals:
+        n: "Joker, Punkte und Bestenliste von Rivals Collect"
+        l: "joker: gibt Joker, von 1 bis 64, an die genannten Spieler oder dich<br>score: zeigt deinen Punktestand, Admins können einen Spieler nennen<br>leaderboard: zeigt die Bestenliste aller Spieler"
+      blockAsync:
+        n: "Zeigt allen die versteckten Blöcke von Block Async"

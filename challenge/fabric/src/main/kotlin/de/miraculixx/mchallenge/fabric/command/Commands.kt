@@ -82,6 +82,7 @@ private fun challengeCommand(name: String) = literal(name) {
             else -> source.send("fabric.command.help", name)
         }
     }
+    then(literal("help") { run { CommandHelp.show(source) } })
     then(teamCommand())
     then(literal("start", true) { run { startChallenges(source, it) } })
     then(literal("stop", true) { run { stopChallenges(source, it) } })
