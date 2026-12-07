@@ -921,6 +921,8 @@ fabric:
   backpack:
     global: "Globaler Rucksack"
     owner: "Rucksack von <input-1>"
+  reset:
+    progress: "Neue Welt wird erstellt..."
   invsee:
     self: "<red>Du kannst nicht in dein eigenes Inventar schauen!"
   menu:

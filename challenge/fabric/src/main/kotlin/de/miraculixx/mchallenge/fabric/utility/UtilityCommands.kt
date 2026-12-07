@@ -34,6 +34,7 @@ internal fun registerUtilityCommands() = CommandRegistrationCallback.EVENT.regis
     dispatcher.register(hideCommand("show", false))
     dispatcher.register(invseeCommand())
     dispatcher.register(ruleCommand())
+    dispatcher.register(WorldReset.command())
     listOf("backpack", "bp").forEach { dispatcher.register(backpackCommand(it)) }
     listOf("position", "pos", "location", "loc").forEach { dispatcher.register(positionCommand(it)) }
 }

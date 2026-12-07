@@ -49,5 +49,6 @@ object MChallengeFabricClient : ClientModInitializer {
         MenuThemes.load()
         ClientMenu.register()
         ClientLogin.register()
+        ClientWorldReset.register()
     }
 }

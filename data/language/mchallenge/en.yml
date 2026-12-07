@@ -1011,6 +1011,8 @@ fabric:
   backpack:
     global: "Global Backpack"
     owner: "<input-1>'s Backpack"
+  reset:
+    progress: "Creating a new world..."
   invsee:
     self: "<red>You can not look into your own inventory!"
   menu:

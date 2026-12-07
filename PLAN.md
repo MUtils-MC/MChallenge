@@ -52,7 +52,7 @@ multiplayer must keep working.
 | Challenges | Rewrite, same rules |
 | Utility commands: heal, backpack, hide/show, invsee, position, rule | Done on Fabric, see "Results of step 3" |
 | Competition | Rewrite, after the challenges |
-| `/reset` | Open, see "World reset" in section 3 |
+| `/reset` | Done: singleplayer creates the world again in the same folder (game rules, data packs, LAN kept), dedicated servers stop and delete the world on the next start |
 | `/experimental-features` | Dropped, not needed anymore |
 | Spectator, `/spectate` | Dropped. Already mostly removed and never switched on today |
 
@@ -305,7 +305,6 @@ Health Drainer runs in singleplayer and on a dedicated server. The API has to be
 | Finished jar | Starts on a real server, with the network library packed in |
 
 Still open:
-- **World reset** (section 3). It was not part of the step 2 row.
 - **Display style** (`challenge/fabric/STYLE.md`): first version on Health Drainer. Not checked: how it sounds, other GUI scales, comfort settings.
 - **Client UI for challenges** has to be revised once more challenges exist (step 5b).
 - **Metrics** on Fabric, addon challenges, player-head icons in the menu (they show as plain heads).

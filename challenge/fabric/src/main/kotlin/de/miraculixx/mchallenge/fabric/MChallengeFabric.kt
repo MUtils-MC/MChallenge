@@ -8,6 +8,7 @@ import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.mods.force.Hunt
 import de.miraculixx.mchallenge.fabric.mods.multiplayer.BlockAsync
 import de.miraculixx.mchallenge.fabric.mods.multiplayer.RivalsCollect
+import de.miraculixx.mchallenge.fabric.utility.WorldReset
 import de.miraculixx.mchallenge.fabric.utility.registerUtilityCommands
 import de.miraculixx.mchallenge.utils.config.ConfigManager
 import de.miraculixx.mchallenge.utils.config.configFolder
@@ -29,6 +30,7 @@ object MChallengeFabric : ModInitializer {
         }
         prefix = cmp("MChallenge", cHighlight) + _prefixSeparator
         ConfigManager.settings
+        WorldReset.onStart()
 
         ChallengeSession.registerLifecycle()
         registerCommands()
