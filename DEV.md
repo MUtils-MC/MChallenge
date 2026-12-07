@@ -14,6 +14,12 @@ Contains some shortcuts that i often need for development, like gradle tasks.
 ## Building
 - `./gradlew build` - Builds & runs all tests
 
+## Publishing
+Bump `version` / `timerVersion` and update `changelog` / `timerChangelog` in `gradle.properties` first!!! DINK DONK
+- `./gradlew publishChallenge` - MChallenge Paper & Fabric to Modrinth
+- `./gradlew publishTimer`     - MTimer Paper & Fabric to Modrinth
+- `./gradlew craftReadme`      - Regenerates README + Modrinth page text
+
 ---
 
 ## Testing

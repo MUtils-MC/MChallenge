@@ -1,4 +1,3 @@
-import dex.plugins.outlet.v2.util.ReleaseType
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
@@ -6,8 +5,7 @@ import net.minecrell.pluginyml.paper.PaperPluginDescription
 
 plugins {
     `paper-script`
-    id("com.modrinth.minotaur")
-    id("io.github.dexman545.outlet")
+    `publish-script`
 }
 
 version = property("timerVersion") as String
@@ -73,15 +71,11 @@ paper {
 }
 
 modrinth {
-    projectId.set("timer")
-    versionNumber.set(version as String)
-    versionType.set(properties["publishState"] as String)
-    token.set(properties["modrinthToken"] as? String ?: "")
+    projectId.set(properties["timerModrinthProjectId"] as String)
     uploadFile.set(tasks.shadowJar)
-    versionName = "MTimer - $version"
+    versionName = "MTimer Paper - $version"
+    changelog = properties["timerChangelog"] as String
     outlet.mcVersionRange = properties["supportedVersions"] as String
-    outlet.allowedReleaseTypes = setOf(ReleaseType.RELEASE)
     gameVersions.addAll(outlet.mcVersions())
-    loaders.addAll(listOf("paper", "purpur"))
-    changelog = "- Moved into the MUtils repository, syncs with MChallenge without a setting"
+    loaders.addAll("paper", "purpur")
 }

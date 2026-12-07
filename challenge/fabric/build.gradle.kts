@@ -1,5 +1,6 @@
 plugins {
     `fabric-script`
+    `publish-script`
 }
 
 repositories {
@@ -79,3 +80,16 @@ val timerRuntime: Configuration by configurations.creating {
 }
 dependencies { timerRuntime(project(":timer-fabric")) }
 tasks.matching { it.name == "runFabricClient" }.configureEach { (this as JavaExec).classpath(timerRuntime) }
+
+modrinth {
+    projectId.set(properties["modrinthProjectId"] as String)
+    uploadFile.set(tasks.jar)
+    versionName = "MChallenge Fabric - $version"
+    outlet.mcVersionRange = properties["fabricSupportedVersions"] as String
+    gameVersions.addAll(outlet.mcVersions())
+    loaders.addAll("fabric", "quilt")
+    dependencies {
+        required.project("fabric-api")
+        required.project("fabric-language-kotlin")
+    }
+}

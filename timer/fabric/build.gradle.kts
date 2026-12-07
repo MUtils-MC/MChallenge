@@ -1,5 +1,6 @@
 plugins {
     `fabric-script`
+    `publish-script`
 }
 
 version = property("timerVersion") as String
@@ -46,4 +47,18 @@ dependencies {
     localRuntime(project(":challenge-dev"))
     "gametestCompileOnly"(project(":challenge-fabric"))
     if (providers.gradleProperty("sodium").isPresent) localRuntime("maven.modrinth:sodium:${property("sodiumVersion")}")
+}
+
+modrinth {
+    projectId.set(properties["timerModrinthProjectId"] as String)
+    uploadFile.set(tasks.jar)
+    versionName = "MTimer Fabric - $version"
+    changelog = properties["timerChangelog"] as String
+    outlet.mcVersionRange = properties["fabricSupportedVersions"] as String
+    gameVersions.addAll(outlet.mcVersions())
+    loaders.addAll("fabric", "quilt")
+    dependencies {
+        required.project("fabric-api")
+        required.project("fabric-language-kotlin")
+    }
 }

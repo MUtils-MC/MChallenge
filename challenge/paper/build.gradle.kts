@@ -1,4 +1,3 @@
-import dex.plugins.outlet.v2.util.ReleaseType
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
@@ -8,8 +7,7 @@ import org.yaml.snakeyaml.Yaml
 
 plugins {
     `paper-script`
-    id("com.modrinth.minotaur")
-    id("io.github.dexman545.outlet")
+    `publish-script`
 }
 
 description = properties["description"] as String
@@ -101,27 +99,14 @@ paper {
 
 modrinth {
     projectId.set(properties["modrinthProjectId"] as String)
-    versionNumber.set(version as String)
-    versionType.set(properties["publishState"] as String)
-    token.set(properties["modrinthToken"] as? String ?: "")
-
     uploadFile.set(tasks.shadowJar)
-    versionName = "MChallenge - ${properties["version"]}"
+    versionName = "MChallenge Paper - $version"
     outlet.mcVersionRange = properties["supportedVersions"] as String
-    outlet.allowedReleaseTypes = setOf(ReleaseType.RELEASE)
     gameVersions.addAll(outlet.mcVersions())
-    loaders.addAll(buildList {
-        add("paper")
-        add("purpur")
-    })
+    loaders.addAll("paper", "purpur")
     dependencies {
-        // The scope can be `required`, `optional`, `incompatible`, or `embedded`
-        // The type can either be `project` or `version`
         required.project("mweb")
     }
-
-    changelog = "- Fix many issues related to new world format & gamerules"
-
     syncBodyFrom = rootProject.file(".github/assets/README-Modrinth.md").readText()
 }
 

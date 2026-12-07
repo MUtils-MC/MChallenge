@@ -21,4 +21,4 @@ jobs:
       - name: Sync README
         run: |
           ./gradlew craftReadme -PmodrinthToken=${{ env.MODRINTH_TOKEN }}
-          ./gradlew modrinthSyncBody -PmodrinthToken=${{ env.MODRINTH_TOKEN }}
+          ./gradlew :challenge-paper:modrinthSyncBody -PmodrinthToken=${{ env.MODRINTH_TOKEN }}
