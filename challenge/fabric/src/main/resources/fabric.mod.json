@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "MChallenge",
   "license": "AGPL-3.0",
+  "icon": "assets/mchallenge/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [{ "adapter": "kotlin", "value": "de.miraculixx.mchallenge.fabric.MChallengeFabric" }],
