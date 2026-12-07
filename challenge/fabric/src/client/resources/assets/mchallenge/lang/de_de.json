@@ -1,4 +1,6 @@
 {
   "key.category.mchallenge.main": "MChallenge",
-  "key.mchallenge.joker": "Joker benutzen (Rivals Collect)"
+  "key.mchallenge.joker": "Joker benutzen (Rivals Collect)",
+  "key.mchallenge.menu": "Challenge-Menü öffnen",
+  "mchallenge.menu.missing": "MChallenge ist auf diesem Server nicht installiert"
 }

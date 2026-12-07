@@ -3,6 +3,7 @@ package de.miraculixx.mchallenge.fabric.client.mods.multiplayer
 import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.mchallenge.fabric.client.ClientChallengeContext
 import de.miraculixx.mchallenge.fabric.client.display.hudId
+import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
 import de.miraculixx.mchallenge.fabric.mods.multiplayer.RivalsCollect
 import kotlinx.serialization.builtins.serializer
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
@@ -62,8 +63,7 @@ class RivalsClient(ctx: ClientChallengeContext) : TargetItemClient(ctx) {
             private set
 
         fun register() {
-            val category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("mchallenge", "main"))
-            key = KeyMappingHelper.registerKeyMapping(KeyMapping("key.mchallenge.joker", InputConstants.KEY_J, category))
+            key = KeyMappingHelper.registerKeyMapping(KeyMapping("key.mchallenge.joker", InputConstants.KEY_J, ClientMenu.keyCategory))
             HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, hudId("rivals_joker")) { graphics, _ -> active?.render(graphics) }
         }
     }

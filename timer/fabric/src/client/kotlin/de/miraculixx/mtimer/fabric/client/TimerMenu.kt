@@ -1,12 +1,17 @@
 package de.miraculixx.mtimer.fabric.client
 
+import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mtimer.fabric.*
 import de.miraculixx.mutils.fabric.client.ClientNetwork
 import de.miraculixx.mutils.fabric.client.ui.MenuTexts
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
 import net.minecraft.util.Util
 import net.minecraft.world.level.storage.LevelResource
 import java.util.*
@@ -50,16 +55,29 @@ object TimerMenu {
         get() = MenuTexts(tr("fabric.menu.settings"), tr("fabric.menu.theme"), trPlain("fabric.menu.themeInfo"), tr("fabric.menu.compact"),
             trPlain("fabric.menu.compactInfo")) { tr("fabric.menu.themes.${it.id}") }
 
-    fun register() = ClientNetwork.receive(TimerChannels.MENU) {
-        state = it
-        receivedAt = Util.getMillis()
-        val mc = Minecraft.getInstance()
-        val screen = mc.gui.screen()
-        if (screen is TimerView) screen.refresh()
-        else if (it.open) {
-            memory.personal = it.personalTab
-            mc.gui.setScreen(TimerScreen())
+    fun register() {
+        ClientNetwork.receive(TimerChannels.MENU) {
+            state = it
+            receivedAt = Util.getMillis()
+            val mc = Minecraft.getInstance()
+            val screen = mc.gui.screen()
+            if (screen is TimerView) screen.refresh()
+            else if (it.open) {
+                memory.personal = it.personalTab
+                mc.gui.setScreen(TimerScreen())
+            }
         }
+        val category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("mtimer", "main"))
+        val key = KeyMappingHelper.registerKeyMapping(KeyMapping("key.mtimer.menu", InputConstants.KEY_I, category))
+        ClientTickEvents.END_CLIENT_TICK.register { mc -> while (key.consumeClick()) openMenu(mc) }
+    }
+
+    /** Runs the command, so the server checks permissions and servers with the plugin open their menu too. The global timer is only sent to admins */
+    private fun openMenu(mc: Minecraft) {
+        val player = mc.player ?: return
+        val command = listOf("timer", "ptimer").firstOrNull { player.connection.commands.root.getChild(it) != null }
+        if (command != null) player.connection.sendCommand(command)
+        else player.sendOverlayMessage(Component.translatable("mtimer.menu.missing"))
     }
 
     fun info(personal: Boolean) = if (personal) state.personal else state.global
