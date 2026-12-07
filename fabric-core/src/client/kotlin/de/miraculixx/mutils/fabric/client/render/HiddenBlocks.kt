@@ -1,8 +1,12 @@
 package de.miraculixx.mutils.fabric.client.render
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import it.unimi.dsi.fastutil.longs.LongSet
+import it.unimi.dsi.fastutil.longs.LongSets
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.minecraft.client.Minecraft
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.SectionPos
 import net.minecraft.world.level.LightLayer
@@ -20,15 +24,36 @@ object HiddenBlocks {
     private val air = Blocks.AIR.defaultBlockState()
     private val directions = Direction.entries.toTypedArray()
     private val sources = HashMap<String, Set<Block>>()
+    private val positionSources = HashMap<String, LongSet>()
 
     // Read by the chunk builder threads, only replaced as a whole
     @Volatile
     private var hidden: Set<Block> = emptySet()
 
+    @Volatile
+    private var positions: LongSet = LongSets.EMPTY_SET
+
     @JvmStatic
-    fun isActive() = hidden.isNotEmpty()
+    fun isActive() = hidden.isNotEmpty() || positions.isNotEmpty()
 
     fun isHidden(block: Block) = block in hidden
+
+    fun isHidden(state: BlockState, x: Int, y: Int, z: Int) = state.block in hidden || (positions.isNotEmpty() && BlockPos.asLong(x, y, z) in positions)
+
+    /** Single blocks, as [BlockPos.asLong]. Call on the client thread */
+    fun setPositions(source: String, blocks: Set<Long>) {
+        val old = positionSources[source] ?: LongSets.EMPTY_SET
+        if (old == blocks) return
+        if (blocks.isEmpty()) positionSources.remove(source) else positionSources[source] = LongOpenHashSet(blocks)
+        positions = if (positionSources.isEmpty()) LongSets.EMPTY_SET else LongOpenHashSet().apply { positionSources.values.forEach { addAll(it) } }
+        val changed = HashSet<Long>()
+        old.forEach { if (it !in blocks) changed.add(SectionPos.blockToSection(it)) }
+        blocks.forEach { if (it !in old) changed.add(SectionPos.blockToSection(it)) }
+        val extractor = Minecraft.getInstance().levelExtractor
+        changed.forEach { extractor.setSectionDirtyWithNeighbors(SectionPos.x(it), SectionPos.y(it), SectionPos.z(it)) }
+    }
+
+    fun removePositions(source: String) = setPositions(source, emptySet())
 
     /** Several sources can hide blocks at the same time. Call on the client thread */
     fun set(source: String, blocks: Set<Block>) {
@@ -56,6 +81,13 @@ object HiddenBlocks {
 
     /** What the renderer gets instead of [state] */
     @JvmStatic
+    fun visible(state: BlockState, x: Int, y: Int, z: Int): BlockState {
+        val positions = positions
+        if (positions.isNotEmpty() && !state.isAir && BlockPos.asLong(x, y, z) in positions) return air
+        return visible(state)
+    }
+
+    @JvmStatic
     fun visible(state: BlockState): BlockState {
         val hidden = hidden
         if (hidden.isEmpty()) return state
@@ -69,7 +101,7 @@ object HiddenBlocks {
     @JvmStatic
     fun light(region: HiddenRegion, layer: LightLayer, x: Int, y: Int, z: Int): Int {
         val raw = region.`mutils$light`(layer, x, y, z)
-        if (raw >= 15 || region.`mutils$state`(x, y, z).block !in hidden) return raw
+        if (raw >= 15 || !isHidden(region.`mutils$state`(x, y, z), x, y, z)) return raw
         var light = raw
         for (dir in directions) {
             val nx = x + dir.stepX
@@ -88,7 +120,7 @@ object HiddenBlocks {
         var lastHidden = true
         while (region.`mutils$inside`(x, top, z)) {
             val state = region.`mutils$state`(x, top, z)
-            if (state.block in hidden) lastHidden = true
+            if (isHidden(state, x, top, z)) lastHidden = true
             else {
                 if (state.lightDampening >= 15) return 0
                 val sky = region.`mutils$light`(LightLayer.SKY, x, top, z)
@@ -104,7 +136,9 @@ object HiddenBlocks {
     internal fun register() = ClientPlayConnectionEvents.DISCONNECT.register { _, client ->
         client.execute {
             sources.clear()
+            positionSources.clear()
             hidden = emptySet()
+            positions = LongSets.EMPTY_SET
         }
     }
 }

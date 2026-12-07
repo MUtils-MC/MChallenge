@@ -31,6 +31,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.entity.ChestBlockEntity
+import net.minecraft.world.level.gamerules.GameRules
 import net.minecraft.world.level.storage.loot.BuiltInLootTables
 import net.minecraft.network.chat.Component
 import net.minecraft.world.level.portal.TeleportTransition
@@ -478,6 +479,25 @@ class EventTests {
             checkEquals(cancelled, around.all { helper.level.getFluidState(it).isEmpty }, "no water around it")
         }
         around.plus(pos).forEach { helper.level.setBlock(it, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS) }
+        helper.succeed()
+    }
+
+    @GameTest
+    fun fireSpread(helper: GameTestHelper) {
+        val pos = helper.absolutePos(BlockPos(2, 1, 2))
+        val rules = helper.level.server.gameRules
+        val radius = rules.get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER)
+        rules.set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, -1, helper.level.server)
+        try {
+            listOf(true, false).forEach { cancel ->
+                var spread = true
+                val events = helper.recording<FireSpreadEvent>(cancel) { spread = helper.level.canSpreadFireAround(pos) }
+                checkEquals(pos, events.firstOrNull()?.pos, "position")
+                checkEquals(!cancel, spread, "fire spreads")
+            }
+        } finally {
+            rules.set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, radius, helper.level.server)
+        }
         helper.succeed()
     }
 

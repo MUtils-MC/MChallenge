@@ -131,7 +131,7 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
             )
             REALISTIC -> emptyMap()
             GHOST -> mapOf(
-                "radius" to ChallengeIntSetting("SNOWBALL", 7, "b", max = 20, min = 1),
+                "radius" to ChallengeIntSetting("SNOWBALL", 12, "b", max = 24, min = 1),
                 "adventure" to ChallengeBoolSetting("IRON_SWORD", false),
                 "glide" to ChallengeBoolSetting("FEATHER", true),
             )

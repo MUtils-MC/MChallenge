@@ -3,10 +3,19 @@
   "package": "de.miraculixx.mutils.fabric.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractBoatMixin",
     "AbstractContainerMenuMixin",
+    "BlockCollisionsMixin",
     "BlockItemMixin",
     "BlockStateBaseMixin",
+    "ChunkGeneratorMixin",
+    "ClipContextMixin",
+    "ChunkMapMixin",
+    "ChunkStatusTasksMixin",
     "CombatTrackerMixin",
+    "EndPortalBlockMixin",
+    "EnderDragonFightAccessor",
+    "EntityMixin",
     "ExperienceOrbMixin",
     "FallingBlockEntityMixin",
     "FlowingFluidMixin",
@@ -16,11 +25,16 @@
     "LivingEntityMixin",
     "LootTableMixin",
     "MannequinAccessor",
+    "MinecraftServerAccessor",
+    "NetherPortalBlockMixin",
+    "NoiseBasedChunkGeneratorMixin",
     "PlayerAdvancementsMixin",
+    "PrepareSpawnTaskMixin",
     "ServerExplosionMixin",
     "ServerGamePacketListenerMixin",
     "ServerLevelMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "TeleportTransitionMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

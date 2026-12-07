@@ -2,6 +2,12 @@ package de.miraculixx.mutils.fabric.mixin;
 
 import de.miraculixx.mutils.fabric.event.MixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +28,11 @@ public abstract class ServerPlayerMixin {
     private void mutils$teleport(TeleportTransition transition, CallbackInfoReturnable<ServerPlayer> cir) {
         var self = (ServerPlayer) (Object) this;
         if (!self.isRemoved() && MixinHooks.teleport(self, transition.newLevel(), transition.position())) cir.setReturnValue(null);
+    }
+
+    @WrapOperation(method = "findRespawnPositionAndUseSpawnBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;getLevel(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/server/level/ServerLevel;"))
+    private ServerLevel mutils$respawnPoint(MinecraftServer server, ResourceKey<Level> key, Operation<ServerLevel> original) {
+        return MixinHooks.respawnPoint(original.call(server, key));
     }
 
     @Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true)

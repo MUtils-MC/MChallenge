@@ -66,6 +66,16 @@ object FabricChallenges {
         register(Challenges.CHECKPOINTS, ClientSupport.NONE, ::Checkpoints)
         register(Challenges.LIMITED_SKILLS, ClientSupport.REQUIRED, ::LimitedSkills)
         register(Challenges.ROCKET, ClientSupport.REQUIRED, ::Rocket)
+        register(Challenges.BLOCK_WORLD, ClientSupport.NONE, ::BlockWorld)
+        register(Challenges.MINEFIELD_WORLD, ClientSupport.NONE, ::MinefieldWorld)
+        register(Challenges.RANDOMIZER_BIOMES, ClientSupport.NONE, ::RandomizerBiomes)
+        register(Challenges.ONE_BIOME, ClientSupport.OPTIONAL, ::OneBiome)
+        register(Challenges.MLG, ClientSupport.OPTIONAL, ::MLG)
+        register(Challenges.DIM_SWAP, ClientSupport.OPTIONAL, ::DimSwap)
+        register(Challenges.CHUNK_RANDOMIZER, ClientSupport.OPTIONAL, ::ChunkRandomizer)
+        register(Challenges.GRAVITY, ClientSupport.OPTIONAL, ::Gravity)
+        register(Challenges.GHOST, ClientSupport.REQUIRED, ::Ghost)
+        register(Challenges.BLOCK_ASYNC, ClientSupport.REQUIRED, ::BlockAsync)
     }
 
     val available get() = Challenges.entries.filter { it in entries }
@@ -74,7 +84,12 @@ object FabricChallenges {
         entries[challenge] = Entry(clientSupport, factory)
     }
 
-    fun unregister(challenge: Challenges) = entries.remove(challenge) != null
+    /** For tests: [challenge] runs [factory] until the returned function is called */
+    fun takeOver(challenge: Challenges, clientSupport: ClientSupport, factory: (ChallengeContext) -> FabricChallenge): () -> Unit {
+        val old = entries[challenge]
+        register(challenge, clientSupport, factory)
+        return { if (old != null) entries[challenge] = old else entries.remove(challenge) }
+    }
 
     fun find(name: String) = available.firstOrNull { it.name.equals(name, true) }
     fun clientSupport(challenge: Challenges) = entries[challenge]?.clientSupport ?: ClientSupport.NONE

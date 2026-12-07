@@ -39,6 +39,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     val teams = FabricTeams(this)
     val login = ServerLogin(this)
     val damage = ChallengeDamage(this)
+    val worlds = ChallengeWorlds(this)
     val favorites: MutableSet<UniversalChallenge> = favoritesFile.loadConfig(emptySet<UniversalChallenge>()).toMutableSet()
     val history: MutableList<UniversalChallenge> = historyFile.loadConfig(emptyList<UniversalChallenge>()).toMutableList()
     var status = ChallengeStatus.STOPPED
@@ -76,7 +77,11 @@ class ChallengeSession private constructor(val scope: ServerScope) {
             history.remove(entry)
             history.add(0, entry)
         }
-        if (active.isEmpty()) return false
+        if (active.isEmpty()) {
+            worlds.close()
+            return false
+        }
+        worlds.open()
         status = ChallengeStatus.RUNNING
         register()
         sendMenuUpdate(this)
@@ -91,6 +96,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
             it.ctx.close()
         }
         active.clear()
+        worlds.close()
         status = ChallengeStatus.STOPPED
         gate.release()
         sendMenuUpdate(this)

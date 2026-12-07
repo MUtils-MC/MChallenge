@@ -232,6 +232,8 @@ Ghost, Block Async and Limited Skills work without a client mod on Paper. On Fab
 
 **RHYTHM_CRAFT** (roughly 10 days). Design notes are in `misc/rhythm/DESIGN.md`.
 
+**REALISTIC** (L). Skipped in step 6, still Paper only.
+
 ### Bugs in the Paper version that we should not copy
 
 Found by reading the code, not by playing.
@@ -245,6 +247,7 @@ Found by reading the code, not by playing.
 | IN_TIME | Player and mob times are swapped |
 | CHUNK_CLEARER | Compares `from.y` with `to.x` |
 | ONE_BIOME | The portal creates a world with the wrong name |
+| GHOST | Puts scaffolding into the real world, so every player walks through it and it can stay after a crash |
 | DISABLED, RANDOMIZER_CHESTS, BORDER, TRAFFIC_LIGHT, FORCE_COLLECT | Some listeners are active before the start |
 
 ## 6. Order of work
@@ -257,8 +260,8 @@ Found by reading the code, not by playing.
 | 3 (done) | Packets, utility commands, World Decay, Low Vision | 10 | Tested with two modded players and one vanilla player |
 | 4 (done) | S challenges | 13 | 29 finished (27 here, 2 from step 3). First beta |
 | 5 (done) | M challenges | 26 | 50 finished |
-| 5b | Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
-| 6 | Custom worlds and the other L challenges | 35 | All 61 finished |
+| 5b (done)| Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
+| 6 (done) | Custom worlds and the other L challenges | 35 | All 61 finished (60, Realistic moved to TODO) |
 | 7 | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
 | 8 | Release | – | Paper only gets fixes and game updates, then retires |
 
@@ -443,6 +446,45 @@ Chosen from mockups: cards (A) in the look of the game's screens. A compact list
 - Player heads in the menu now show their texture (`iconOf`).
 - Game test: screenshots at GUI scale 4, 3 and 2 in 1080p, locked cards, saved state, Stop asks first.
 - Rhythm Craft is in Rules for now. The shop button opens `https://mutils.net/premium`.
+
+### Results of step 6
+
+All L challenges except Realistic run on Fabric, 60 in total. Each has a client game test, the drawn ones also with Sodium.
+
+| Part | State |
+|---|---|
+| Temporary worlds | `TempWorlds` in `fabric-core` (`scope.worlds`): own levels with seed, biome source and a `WorldShaper` for terrain and decoration. Portals and respawns can be linked to a set of them. Deleted on stop, leftovers on the next start |
+| World challenges | `ChallengeWorlds` (`session.worlds`): Block World, Minefield World, One Biome and Randomizer Biomes add a `WorldRule` in `start()`, all share one set of overworld, nether and end |
+| Per player blocks | `PassableBlocks` in `fabric-core`: blocks one player walks through and cannot aim at, the same rule on server and client. `HiddenBlocks` hides single positions too, `GhostBlocks` draws blocks see-through |
+| Client marks | `WorldMarks.Wall`: upright walls around an area |
+| Events | `PortalEvent`, the target of a nether or end portal can be changed |
+| Mod required | Ghost, Block Async |
+| Mod optional | Gravity (display), Chunk Randomizer (walls), One Biome and MLG (display) |
+| Server only | Block World, Minefield World, Randomizer Biomes, Dim Swap |
+
+Paper bugs fixed on Fabric:
+- One Biome: the portal world had the wrong name. Now the portals of all world challenges lead into the matching temporary world.
+- Ghost changed the real world for everyone. Now only the ghost walks through, the world stays untouched.
+- Gravity used potion effects. Now it changes the real gravity, also on the client.
+
+Decided while building:
+- Temporary worlds always use the normal generation of vanilla with a random seed, also when the main world is flat.
+- After stop, players return to where they were before the start. Offline players land at the world spawn when they join.
+- One Biome builds the next set of worlds 10 seconds before the swap, so the swap does not lag. The void biome is left out here and in Randomizer Biomes.
+- Block World uses only full blocks without gravity. Minefield places no mines within one chunk of the spawn and keeps the gold pressure plate. The Paper side effect that reset the respawn point is gone.
+- MLG: own flat world per round, announced 3 seconds before. Landing means 10 ticks on the floor. Who would die comes back first and dies at home.
+- Dim Swap: start in the nether (the arrival portal is removed). Nether portals lead to the outer end at (0, 1130), on an obsidian platform if there is no land. The end has no dragon, its exit portal is open from the start and leads to the overworld spawn. There the end pillars with crystals and the podium are built, and the dragon appears with the first player. A display shows its health. After stop the end fight is set back.
+- Chunk Randomizer: a locked chunk is a world border that only this player gets. No instant effects. Fluids, bedrock and portals stay.
+- Gravity: players and mobs within 96 blocks. Items and projectiles keep the normal gravity, changing it on the server only would make them stutter on the client. No gravity: sneak to sink. Anti gravity hurts above the build limit + 32.
+- Ghost: the ghost cannot aim at its blocks, so it can mine what is behind them. Inside them it freezes, with glide it sinks slowly.
+- Block Async: the broken block stays real on the server, the breaker gets the drops and no longer sees or touches it. Breaking, hitting or using a block that someone else broke kills, and everyone sees a red outline there. On stop and with `/blockasync show-all` all broken blocks are removed for everyone. Paper also moved the respawn point there, that is dropped.
+
+Still open:
+- **Not tested:** Ghost and Block Async with two modded clients, the view of the other player.
+- Block entities (chests, signs) are still drawn when Ghost or Block Async hide their block.
+- Placing a block into an own broken block in Block Async fails, the real block is still there.
+- Area Timer in world mode shows the name of the temporary world (`temp/challenge_1_overworld`).
+- Spanish and French have no texts for the new gravity names.
 
 ## 7. Moving the Timer in
 

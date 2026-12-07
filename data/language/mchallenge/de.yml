@@ -133,6 +133,11 @@ event:
     show: "Alle Spieler sind nun <green>sichtbar"
   gravity:
     switch: "<red>⚠ Die Schwerkraft ändert sich in <b><input-1></b> Sekunden ⚠</red>"
+    normal: "Normale Schwerkraft"
+    high: "Hohe Schwerkraft"
+    low: "Niedrige Schwerkraft"
+    anti: "Anti-Schwerkraft"
+    none: "Keine Schwerkraft"
   noSameItem:
     duplicate: "<red><input-2></red> wurde schon von <red><input-1></red> eingesammelt!"
     collectedBy: "<dark_gray>(bereits gesammelt von <input-1>)"
@@ -215,6 +220,11 @@ event:
     minimum: "<#B5AEC6>Minimale Leben"
   worldDecay:
     done: "<#B5AEC6>Nichts mehr übrig"
+  mlg:
+    waiting: "Warte auf MLG"
+  ghost:
+    become: "Geist"
+    solid: "Fest"
 #-----------------------------------------#
 #Items                  #
 #Messages only visible on GUI items    #

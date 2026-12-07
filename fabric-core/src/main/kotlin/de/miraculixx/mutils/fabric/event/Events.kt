@@ -21,6 +21,7 @@ import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
+import net.minecraft.world.level.portal.TeleportTransition
 import net.minecraft.world.phys.Vec3
 
 abstract class CancellableEvent : GameEvent, Cancellable {
@@ -35,6 +36,8 @@ class PlayerChangedWorldEvent(val player: ServerPlayer, val from: ServerLevel, v
 class PlayerMoveEvent(val player: ServerPlayer, val from: Vec3, val to: Vec3) : CancellableEvent() {
     val changedBlock get() = BlockPos.containing(from) != BlockPos.containing(to)
 }
+/** A nether or end portal. Set [transition] to null to stay */
+class PortalEvent(val entity: Entity, val from: ServerLevel, var transition: TeleportTransition?) : GameEvent
 class PlayerTeleportEvent(val player: ServerPlayer, val level: ServerLevel, val to: Vec3) : CancellableEvent()
 class PlayerSneakEvent(val player: ServerPlayer, val sneaking: Boolean) : GameEvent
 class PlayerSwapHandsEvent(val player: ServerPlayer) : CancellableEvent()
@@ -82,6 +85,9 @@ class BlockDropsEvent(val level: ServerLevel, val pos: BlockPos, val state: Bloc
 
 /** Fluid at [pos] is about to flow on */
 class FluidSpreadEvent(val level: ServerLevel, val pos: BlockPos) : CancellableEvent()
+
+/** Fire at [pos] spreads or burns blocks, or lava sets something on fire. Canceled: fire stays as it is */
+class FireSpreadEvent(val level: ServerLevel, val pos: BlockPos) : CancellableEvent()
 
 /** Loot that fills a chest or another container. @param items can be changed */
 class LootGenerateEvent(val level: ServerLevel, val items: MutableList<ItemStack>) : GameEvent

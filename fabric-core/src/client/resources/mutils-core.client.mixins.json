@@ -6,6 +6,7 @@
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "GuiGraphicsExtractorMixin",
+    "LevelExtractorMixin",
     "MinecraftMixin",
     "RenderSectionRegionMixin"
   ],

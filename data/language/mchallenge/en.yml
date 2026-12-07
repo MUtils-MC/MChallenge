@@ -144,6 +144,11 @@ event:
     show: "All players are now <green>visible"
   gravity:
     switch: "<red>⚠ Gravity switch in <b><input-1></b> seconds ⚠</red>"
+    normal: "Normal gravity"
+    high: "High gravity"
+    low: "Low gravity"
+    anti: "Anti gravity"
+    none: "No gravity"
   noSameItem:
     duplicate: "<red><input-2></red> was already collected by <red><input-1></red>!"
     collectedBy: "<dark_gray>(already collected by <input-1>)"
@@ -224,6 +229,11 @@ event:
     stop: "<red>(Rejoin to remove the border)"
   inTime:
     noTime: "<red>The player <input-1> run out of time!"
+  mlg:
+    waiting: "Waiting for MLG"
+  ghost:
+    become: "Ghost"
+    solid: "Solid"
 
 
 
@@ -1015,7 +1025,7 @@ fabric:
     resume: "Resume"
     reset: "Reset"
     premium: "Needs a Premium account"
-    noSettings: "This challenge has no settings"
+    noSettings: "This challenge has no settings :("
     tags: "Tags"
     premiumShop: "Premium"
     premiumInfo: "Premium unlocks all challenges"

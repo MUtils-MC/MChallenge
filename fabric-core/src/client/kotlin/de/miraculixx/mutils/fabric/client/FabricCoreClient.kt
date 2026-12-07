@@ -1,6 +1,7 @@
 package de.miraculixx.mutils.fabric.client
 
 import de.miraculixx.mutils.fabric.client.render.EntityMarks
+import de.miraculixx.mutils.fabric.client.render.GhostBlocks
 import de.miraculixx.mutils.fabric.client.render.HiddenBlocks
 import de.miraculixx.mutils.fabric.client.render.ItemMarks
 import de.miraculixx.mutils.fabric.client.render.WorldMarks
@@ -53,6 +54,7 @@ object FabricCoreClient : ClientModInitializer {
     override fun onInitializeClient() {
         ClientNetwork.register()
         HiddenBlocks.register()
+        GhostBlocks.register()
         WorldMarks.register()
         EntityMarks.register()
         ItemMarks.register()

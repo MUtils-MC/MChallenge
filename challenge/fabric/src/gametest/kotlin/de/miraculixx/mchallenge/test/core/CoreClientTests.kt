@@ -290,9 +290,11 @@ class CoreClientTests(private val messages: MutableList<String>) {
     }
 
     private fun packets(context: ClientGameTestContext, server: TestServerContext) {
-        // A challenge without a Fabric part, it is taken over for the test
-        val challenge = Challenges.entries.first { it !in FabricChallenges.available && ChallengeTags.FREE in it.filter }
-        FabricChallenges.register(challenge, ClientSupport.REQUIRED, ::PacketTest)
+        // A free challenge without a client part, it is taken over for the test
+        val challenge = Challenges.entries.first {
+            it != Challenges.HP_DRAIN && ChallengeTags.FREE in it.filter && FabricChallenges.clientSupport(it) == ClientSupport.NONE
+        }
+        val restore = FabricChallenges.takeOver(challenge, ClientSupport.REQUIRED, ::PacketTest)
         ClientChallenges.register(challenge.name, ::PacketTestClient)
         fun client() = ClientChallenges.running[challenge.name] as PacketTestClient?
         try {
@@ -346,7 +348,8 @@ class CoreClientTests(private val messages: MutableList<String>) {
 
             gate(context, server)
         } finally {
-            FabricChallenges.unregister(challenge)
+            restore()
+            ClientChallenges.unregister(challenge.name)
             server.runOnServer<Exception> { s ->
                 ChallengeSession.of(s)!!.data(challenge).active = false
                 ChallengeSession.of(s)!!.data(Challenges.HP_DRAIN).active = true

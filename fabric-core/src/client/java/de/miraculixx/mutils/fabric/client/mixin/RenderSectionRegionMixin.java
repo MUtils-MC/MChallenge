@@ -1,6 +1,7 @@
 package de.miraculixx.mutils.fabric.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import de.miraculixx.mutils.fabric.client.render.HiddenBlocks;
 import de.miraculixx.mutils.fabric.client.render.HiddenRegion;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -29,8 +30,8 @@ public abstract class RenderSectionRegionMixin implements BlockAndTintGetter, Hi
     @Shadow @Final private LevelLightEngine lightEngine;
 
     @ModifyReturnValue(method = "getBlockState", at = @At("RETURN"))
-    private BlockState mutils$hide(BlockState state) {
-        return HiddenBlocks.visible(state);
+    private BlockState mutils$hide(BlockState state, @Local(argsOnly = true) BlockPos pos) {
+        return HiddenBlocks.visible(state, pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Inject(method = "getFluidState", at = @At("HEAD"), cancellable = true)

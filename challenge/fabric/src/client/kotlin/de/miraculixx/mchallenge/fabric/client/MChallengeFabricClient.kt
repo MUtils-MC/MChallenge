@@ -4,6 +4,7 @@ import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
 import de.miraculixx.mchallenge.fabric.client.menu.MenuThemes
+import de.miraculixx.mchallenge.fabric.client.mods.randomizer.ChunkRandomizerClient
 import de.miraculixx.mchallenge.fabric.client.mods.force.*
 import de.miraculixx.mchallenge.fabric.client.mods.misc.*
 import de.miraculixx.mchallenge.fabric.client.mods.multiplayer.*
@@ -23,6 +24,10 @@ object MChallengeFabricClient : ClientModInitializer {
         ClientChallenges.register(Challenges.RIGHT_TOOL.name, ::RightToolClient)
         ClientChallenges.register(Challenges.ANVIL_CRUSHER.name, ::AnvilCrusherClient)
         ClientChallenges.register(Challenges.BLOCK_WALL.name, ::BlockWallClient)
+        ClientChallenges.register(Challenges.CHUNK_RANDOMIZER.name, ::ChunkRandomizerClient)
+        ClientChallenges.register(Challenges.GHOST.name, ::GhostClient)
+        ClientChallenges.register(Challenges.GRAVITY.name, ::GravityClient)
+        ClientChallenges.register(Challenges.BLOCK_ASYNC.name, ::BlockAsyncClient)
         ClientChallenges.register(Challenges.BOOST_UP.name, ::BoostUpClient)
         ClientChallenges.register(Challenges.TICK_RATE.name, ::TickRateClient)
         ClientChallenges.register(Challenges.STACK_LIMIT.name, ::StackLimitClient)
@@ -39,6 +44,7 @@ object MChallengeFabricClient : ClientModInitializer {
         ClientChallenges.register(Challenges.ROCKET.name, ::RocketClient)
         TrafficLightHud.register()
         NoSameItemClient.register()
+        GhostClient.register()
         RivalsClient.register()
         MenuThemes.load()
         ClientMenu.register()

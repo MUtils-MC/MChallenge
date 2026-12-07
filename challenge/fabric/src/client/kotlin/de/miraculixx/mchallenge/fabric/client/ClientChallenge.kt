@@ -72,6 +72,8 @@ object ClientChallenges {
         factories[id] = factory
     }
 
+    fun unregister(id: String) = factories.remove(id)
+
     internal fun register() {
         ClientNetwork.receive(ChallengeChannels.CHALLENGE_SYNC) { sync(it) }
         ClientNetwork.receive(ChallengeChannels.CHALLENGE_STOP) { stop(it) }

@@ -1,6 +1,11 @@
 package de.miraculixx.mchallenge.fabric.utils
 
+import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.level.EmptyBlockGetter
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.FallingBlock
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.flag.FeatureFlags
@@ -23,6 +28,15 @@ object ItemPools {
         BuiltInRegistries.ITEM.filter { item ->
             val name = BuiltInRegistries.ITEM.getKey(item).path
             item !in CREATIVE && CREATIVE_NAMES.none { it in name } && item.isEnabled(FeatureFlags.DEFAULT_FLAGS)
+        }
+    }
+
+    /** Solid cubes players can get, without block entities */
+    val fullBlocks: List<Block> by lazy {
+        survival.mapNotNull { (it as? BlockItem)?.block }.distinct().filter { block ->
+            val state = block.defaultBlockState()
+            !state.hasBlockEntity() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) &&
+                state.isSolidRender && block !is FallingBlock
         }
     }
 

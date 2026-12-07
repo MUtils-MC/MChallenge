@@ -1,6 +1,7 @@
 package de.miraculixx.mutils.fabric.mixin;
 
 import de.miraculixx.mutils.fabric.event.MixinHooks;
+import de.miraculixx.mutils.fabric.world.EntityGravity;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -33,6 +34,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class LivingEntityMixin {
     @Shadow protected ItemStack useItem;
     @Shadow public abstract void stopUsingItem();
+
+    // Water takes away most of the gravity
+    @Inject(method = "travelInFluid", at = @At("TAIL"))
+    private void mutils$fluidPush(CallbackInfo ci) {
+        EntityGravity.fluidPush((LivingEntity) (Object) this);
+    }
 
     // After the checks for invulnerability, before shields and armor
     @Inject(method = "hurtServer", cancellable = true,

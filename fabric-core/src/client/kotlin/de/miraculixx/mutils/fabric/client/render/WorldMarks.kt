@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
+import net.minecraft.util.Util
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.Shapes
@@ -39,16 +40,26 @@ object WorldMarks {
 
     data class Box(val box: AABB, val color: Int) : Mark
 
+    /**
+     * A [color]ed, border like wall that [scroll]s up in the pixel grid
+     */
+    data class Wall(val area: AABB, val color: Int, val texture: Identifier = FORCEFIELD, val scroll: Int = 0) : Mark
+
     private class Piece(val texture: Identifier, val x0: Float, val x1: Float, val y: Float, val z0: Float, val z1: Float,
                         val u0: Float, val u1: Float, val v0: Float, val v1: Float, val color: Int)
 
+    private class Face(val x0: Float, val z0: Float, val x1: Float, val z1: Float, val y0: Float, val y1: Float, val v0: Float, val v1: Float, val color: Int)
+
+    val FORCEFIELD: Identifier = Identifier.withDefaultNamespace("textures/misc/forcefield.png")
     private const val PIXELS = 16
+    private const val VIEW = 128.0
     private val logger = LoggerFactory.getLogger("MUtils")
     private val white = Identifier.fromNamespaceAndPath("mutils", "dynamic/white")
     private val sources = LinkedHashMap<String, List<Mark>>()
     private val textures = HashMap<Pair<Identifier, Int>, Identifier?>()
     private var pieces: Map<Identifier, List<Piece>> = emptyMap()
     private var boxes: List<Box> = emptyList()
+    private var faces: Map<Identifier, List<Face>> = emptyMap()
     private var camera = Vec3.ZERO
 
     fun set(source: String, marks: List<Mark>) {
@@ -71,6 +82,7 @@ object WorldMarks {
         sources.clear()
         pieces = emptyMap()
         boxes = emptyList()
+        faces = emptyMap()
         val manager = Minecraft.getInstance().textureManager
         textures.values.filterNotNull().forEach { manager.release(it) }
         textures.clear()
@@ -81,29 +93,75 @@ object WorldMarks {
         if (sources.isEmpty()) {
             pieces = emptyMap()
             boxes = emptyList()
+            faces = emptyMap()
             return
         }
         val result = ArrayList<Piece>()
         val newBoxes = ArrayList<Box>()
+        val newFaces = HashMap<Identifier, MutableList<Face>>()
         marks().forEach { mark ->
             when (mark) {
                 is Ring -> ring(level, mark, result)
                 is Square -> square(level, mark, result)
                 is Box -> newBoxes.add(mark)
+                is Wall -> wall(mark, newFaces.getOrPut(mark.texture) { ArrayList() })
             }
         }
         pieces = result.groupBy { it.texture }
         boxes = newBoxes
+        faces = newFaces
     }
 
     private fun submit(collector: net.minecraft.client.renderer.SubmitNodeCollector, poseStack: PoseStack) {
         pieces.forEach { (texture, list) ->
             collector.submitCustomGeometry(poseStack, RenderTypes.entityShadow(texture)) { pose, buffer -> list.forEach { quad(pose, buffer, it) } }
         }
+        faces.forEach { (texture, list) ->
+            collector.submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(texture)) { pose, buffer -> list.forEach { face(pose, buffer, it) } }
+        }
         boxes.forEach { mark ->
             val box = mark.box.move(-camera.x, -camera.y, -camera.z)
             collector.submitShapeOutline(poseStack, Shapes.create(box), RenderTypes.linesTranslucent(), mark.color, 2f, true)
         }
+    }
+
+    // One face per block, lined up with the blocks of the world, so the texture repeats and stands still when the camera moves
+    private fun wall(wall: Wall, out: MutableList<Face>) {
+        val a = wall.area
+        val minY = max(a.minY, floor(camera.y) - VIEW)
+        val maxY = min(a.maxY, floor(camera.y) + VIEW)
+        val shift = if (wall.scroll == 0) 0.0 else (Util.getMillis() * wall.scroll / 1000 % PIXELS) / PIXELS.toDouble()
+        val corners = listOf(a.minX to a.minZ, a.maxX to a.minZ, a.maxX to a.maxZ, a.minX to a.maxZ)
+        for (side in 0..3) {
+            val (x0, z0) = corners[side]
+            val (x1, z1) = corners[(side + 1) % 4]
+            val length = hypot(x1 - x0, z1 - z0)
+            val steps = max(1, ceil(length).toInt())
+            var block = floor(minY - shift) + shift
+            while (block < maxY) {
+                val bottom = max(block, minY)
+                val top = min(block + 1, maxY)
+                for (i in 0 until steps) {
+                    val f0 = i / steps.toDouble()
+                    val f1 = (i + 1) / steps.toDouble()
+                    out.add(Face(
+                        (x0 + (x1 - x0) * f0 - camera.x).toFloat(), (z0 + (z1 - z0) * f0 - camera.z).toFloat(),
+                        (x0 + (x1 - x0) * f1 - camera.x).toFloat(), (z0 + (z1 - z0) * f1 - camera.z).toFloat(),
+                        (bottom - camera.y).toFloat(), (top - camera.y).toFloat(), (block + 1 - top).toFloat(), (block + 1 - bottom).toFloat(), wall.color
+                    ))
+                }
+                block += 1
+            }
+        }
+    }
+
+    // One winding only, the render type draws both sides. Two windings on the same spot flicker
+    private fun face(pose: PoseStack.Pose, buffer: VertexConsumer, f: Face) {
+        fun put(x: Float, y: Float, z: Float, u: Float, v: Float) {
+            val pos = pose.pose().transformPosition(x, y, z, org.joml.Vector3f())
+            buffer.addVertex(pos.x(), pos.y(), pos.z(), f.color, u, v, OverlayTexture.NO_OVERLAY, 15728880, 0f, 1f, 0f)
+        }
+        put(f.x0, f.y0, f.z0, 0f, f.v1); put(f.x1, f.y0, f.z1, 1f, f.v1); put(f.x1, f.y1, f.z1, 1f, f.v0); put(f.x0, f.y1, f.z0, 0f, f.v0)
     }
 
     private fun quad(pose: PoseStack.Pose, buffer: VertexConsumer, p: Piece) {

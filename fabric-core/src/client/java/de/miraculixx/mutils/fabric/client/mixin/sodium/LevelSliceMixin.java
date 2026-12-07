@@ -1,6 +1,7 @@
 package de.miraculixx.mutils.fabric.client.mixin.sodium;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import de.miraculixx.mutils.fabric.client.render.HiddenBlocks;
@@ -29,8 +30,8 @@ public abstract class LevelSliceMixin implements HiddenRegion {
     @Shadow private int originBlockZ;
 
     @ModifyReturnValue(method = "getBlockState(III)Lnet/minecraft/world/level/block/state/BlockState;", at = @At("RETURN"))
-    private BlockState mutils$hide(BlockState state) {
-        return HiddenBlocks.visible(state);
+    private BlockState mutils$hide(BlockState state, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z) {
+        return HiddenBlocks.visible(state, x, y, z);
     }
 
     @Inject(method = "getBrightness", at = @At("HEAD"), cancellable = true)

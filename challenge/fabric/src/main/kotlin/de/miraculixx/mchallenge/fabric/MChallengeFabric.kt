@@ -6,6 +6,7 @@ import de.miraculixx.mchallenge.fabric.network.ChallengeNetwork
 import de.miraculixx.mchallenge.fabric.network.registerMenu
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.mods.force.Hunt
+import de.miraculixx.mchallenge.fabric.mods.multiplayer.BlockAsync
 import de.miraculixx.mchallenge.fabric.mods.multiplayer.RivalsCollect
 import de.miraculixx.mchallenge.fabric.utility.registerUtilityCommands
 import de.miraculixx.mchallenge.utils.config.ConfigManager
@@ -34,6 +35,7 @@ object MChallengeFabric : ModInitializer {
         registerUtilityCommands()
         Hunt.registerCommands()
         RivalsCollect.registerCommands()
+        BlockAsync.registerCommands()
         registerMenu()
         ChallengeNetwork.register()
         ServerLogin.registerNetwork()

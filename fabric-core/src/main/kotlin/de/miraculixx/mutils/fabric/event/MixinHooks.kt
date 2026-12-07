@@ -1,6 +1,9 @@
 package de.miraculixx.mutils.fabric.event
 
 import de.miraculixx.mutils.fabric.ServerScope
+import de.miraculixx.mutils.fabric.world.TempWorlds
+import net.minecraft.server.MinecraftServer
+import net.minecraft.world.level.portal.TeleportTransition
 import net.minecraft.advancements.AdvancementHolder
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
@@ -35,6 +38,27 @@ object MixinHooks {
 
     @JvmStatic
     fun teleport(player: ServerPlayer, level: ServerLevel, to: Vec3) = fire(level.server) { PlayerTeleportEvent(player, level, to) }?.cancelled == true
+
+    /** Portals of temporary worlds lead into their own group */
+    @JvmStatic
+    fun portalLevel(from: ServerLevel, target: ServerLevel?, end: Boolean) = ServerScope.of(from.server)?.worlds?.portal(from, target, end) ?: target
+
+    @JvmStatic
+    fun portal(entity: Entity, from: ServerLevel, transition: TeleportTransition?): TeleportTransition? {
+        val event = fire(from.server) { PortalEvent(entity, from, transition) } ?: return transition
+        return event.transition
+    }
+
+    @JvmStatic
+    fun respawnLevel(level: ServerLevel) = ServerScope.of(level.server)?.worlds?.respawn(level) ?: level
+
+    /** null: the respawn point does not count */
+    @JvmStatic
+    fun respawnPoint(level: ServerLevel?) = if (level != null && ServerScope.of(level.server)?.worlds?.isReplaced(level) == true) null else level
+
+    @JvmStatic
+    fun savedPosition(server: MinecraftServer, saved: ServerPlayer.SavedPosition): ServerPlayer.SavedPosition =
+        if (saved.dimension().filter { TempWorlds.isGone(server, it) }.isPresent) ServerPlayer.SavedPosition.EMPTY else saved
 
     @JvmStatic
     fun sneak(player: ServerPlayer, sneaking: Boolean) {
@@ -127,6 +151,9 @@ object MixinHooks {
 
     @JvmStatic
     fun spread(level: ServerLevel, pos: BlockPos) = fire(level.server) { FluidSpreadEvent(level, pos) }?.cancelled == true
+
+    @JvmStatic
+    fun fireSpread(level: ServerLevel, pos: BlockPos) = fire(level.server) { FireSpreadEvent(level, pos) }?.cancelled == true
 
     @JvmStatic
     fun loot(level: ServerLevel, items: MutableList<ItemStack>) {

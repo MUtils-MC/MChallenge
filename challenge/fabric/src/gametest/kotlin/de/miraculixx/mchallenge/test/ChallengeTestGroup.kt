@@ -30,6 +30,13 @@ import de.miraculixx.mchallenge.test.challenge.simple.HPDrainTests
 import de.miraculixx.mchallenge.test.challenge.simple.NearbyTests
 import de.miraculixx.mchallenge.test.challenge.simple.TickRateTests
 import de.miraculixx.mchallenge.test.challenge.worldChanging.ChunkTests
+import de.miraculixx.mchallenge.test.challenge.worldChanging.NewWorldTests
+import de.miraculixx.mchallenge.test.challenge.worldChanging.DimSwapTests
+import de.miraculixx.mchallenge.test.challenge.misc.MLGTests
+import de.miraculixx.mchallenge.test.challenge.misc.GravityTests
+import de.miraculixx.mchallenge.test.challenge.misc.GhostTests
+import de.miraculixx.mchallenge.test.challenge.multiplayer.BlockAsyncTests
+import de.miraculixx.mchallenge.test.challenge.randomizer.ChunkRandomizerTests
 import de.miraculixx.mchallenge.test.challenge.worldChanging.WorldChangingTests
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext
@@ -41,7 +48,7 @@ object ChallengeTestGroups {
     val all = listOf(
         HPDrainTests, DamageRuleTests, NearbyTests, TickRateTests, MultiplayerTests, RandomizerTests,
         HuntTests, TimerTests, FallingTests, ChunkTests, WorldChangingTests, LimitTests, ItemDecayTests, LifeTests, TrailTests, MovementTests,
-        CollectTests, SharedTests, DropTests, SyncTests
+        CollectTests, SharedTests, DropTests, SyncTests, NewWorldTests, MLGTests, DimSwapTests, ChunkRandomizerTests, GravityTests, GhostTests, BlockAsyncTests
     )
     val selected get() = all.filter { it.selected }
 }
