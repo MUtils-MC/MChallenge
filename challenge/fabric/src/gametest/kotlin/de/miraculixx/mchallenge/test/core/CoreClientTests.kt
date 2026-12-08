@@ -16,6 +16,8 @@ import de.miraculixx.mchallenge.fabric.client.ClientChallenge
 import de.miraculixx.mchallenge.fabric.client.ClientChallengeContext
 import de.miraculixx.mchallenge.fabric.client.ClientChallenges
 import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
+import de.miraculixx.mchallenge.fabric.client.display.StatusTitleHud
+import de.miraculixx.mchallenge.fabric.display.StatusTitle
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
 import de.miraculixx.mchallenge.fabric.client.menu.ChallengeScreen
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
@@ -312,6 +314,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
 
             context.clickScreenButton("Start")
             context.waitFor { ClientMenu.state.status == ChallengeStatus.RUNNING }
+            checkEquals(StatusTitle.START, context.computeOnClient<StatusTitle?, Exception> { StatusTitleHud.shown }, "status title")
             context.waitTicks(5)
             context.takeScreenshot("menu-running")
             context.clickScreenButton("Stop")
@@ -329,6 +332,9 @@ class CoreClientTests(private val messages: MutableList<String>) {
 
             context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge stop") }
             context.waitFor { ClientDisplays.shown.isEmpty() }
+            context.waitFor { StatusTitleHud.shown == StatusTitle.STOP }
+            context.waitTicks(4)
+            context.takeScreenshot("status-title")
             packets(context, world.server)
         }
         checkEquals(0, ClientNetwork.session, "session after leaving")

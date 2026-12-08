@@ -3,6 +3,7 @@ package de.miraculixx.mchallenge.fabric.network
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.mchallenge.fabric.display.CueData
 import de.miraculixx.mchallenge.fabric.display.DisplayData
+import de.miraculixx.mchallenge.fabric.display.StatusTitle
 import de.miraculixx.mutils.fabric.network.Channel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
@@ -47,6 +48,7 @@ object ChallengeChannels {
     val DISPLAY = Channel("mchallenge:display", serializer<DisplayData>())
     val DISPLAY_HIDE = Channel("mchallenge:display_hide", serializer<String>())
     val CUE = Channel("mchallenge:cue", serializer<CueData>())
+    val STATUS_TITLE = Channel("mchallenge:status_title", serializer<StatusTitle>())
     val CHALLENGE_SYNC = Channel("mchallenge:challenge_sync", serializer<ChallengeSync>())
     val CHALLENGE_STOP = Channel("mchallenge:challenge_stop", serializer<String>())
     val CHALLENGE_STATE = Channel("mchallenge:challenge_state", serializer<ChallengeMessage>())

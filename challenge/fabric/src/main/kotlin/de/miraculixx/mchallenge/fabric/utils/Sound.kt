@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundSource
 
 /** Only this player hears it */
-fun ServerPlayer.play(sound: Holder<SoundEvent>, volume: Float = 1f, pitch: Float = 1f) =
-    connection.send(ClientboundSoundPacket(sound, SoundSource.PLAYERS, x, y, z, volume, pitch, random.nextLong()))
+fun ServerPlayer.play(sound: Holder<SoundEvent>, volume: Float = 1f, pitch: Float = 1f, source: SoundSource = SoundSource.PLAYERS) =
+    connection.send(ClientboundSoundPacket(sound, source, x, y, z, volume, pitch, random.nextLong()))
 
 fun ServerPlayer.play(sound: SoundEvent, volume: Float = 1f, pitch: Float = 1f) = play(Holder.direct(sound), volume, pitch)

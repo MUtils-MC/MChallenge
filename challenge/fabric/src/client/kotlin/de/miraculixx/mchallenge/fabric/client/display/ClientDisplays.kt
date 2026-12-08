@@ -37,8 +37,10 @@ object ClientDisplays {
             }
         }
         ClientNetwork.receive(ChallengeChannels.CUE) { cue(it) }
+        ClientNetwork.receive(ChallengeChannels.STATUS_TITLE) { StatusTitleHud.show(it) }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> clear() }
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, hudId("border")) { graphics, _ -> ScreenBorder.render(graphics) }
+        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, hudId("status_title")) { graphics, _ -> StatusTitleHud.render(graphics) }
         HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR) { bossBar ->
             HudElement { graphics, delta ->
                 graphics.pose().pushMatrix()
@@ -69,6 +71,7 @@ object ClientDisplays {
     private fun clear() {
         plates.clear()
         ScreenBorder.clear()
+        StatusTitleHud.clear()
         lastCue = null
         height = 0
     }

@@ -4,6 +4,7 @@ import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
 import de.miraculixx.challenge.api.settings.ChallengeData
 import de.miraculixx.mchallenge.fabric.display.Displays
+import de.miraculixx.mchallenge.fabric.display.StatusTitle
 import de.miraculixx.mchallenge.fabric.logger
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.network.sendMenuUpdate
@@ -74,7 +75,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
 
     fun start(): Boolean {
         if (status == ChallengeStatus.RUNNING || playersWithoutMod().isNotEmpty()) return false
-        if (status == ChallengeStatus.PAUSED) stop()
+        if (status == ChallengeStatus.PAUSED) halt()
         enabled.forEach { challenge ->
             if (isLocked(challenge)) return@forEach server.broadcast("fabric.login.required", challenge.name)
             val ctx = ChallengeContext(this, challenge, ++runs)
@@ -92,10 +93,13 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         status = ChallengeStatus.RUNNING
         register()
         sendMenuUpdate(this)
+        StatusTitle.START.show(server)
         return true
     }
 
-    fun stop(): Boolean {
+    fun stop() = halt().also { if (it) StatusTitle.STOP.show(server) }
+
+    private fun halt(): Boolean {
         if (status == ChallengeStatus.STOPPED) return false
         if (status == ChallengeStatus.RUNNING) unregister()
         active.forEach {
@@ -115,6 +119,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         unregister()
         status = ChallengeStatus.PAUSED
         sendMenuUpdate(this)
+        StatusTitle.PAUSE.show(server)
         return true
     }
 
@@ -123,6 +128,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         register()
         status = ChallengeStatus.RUNNING
         sendMenuUpdate(this)
+        StatusTitle.RESUME.show(server)
         return true
     }
 
@@ -182,7 +188,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     }
 
     private fun close() {
-        stop()
+        halt()
         login.close()
         save()
     }
