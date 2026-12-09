@@ -3,6 +3,13 @@
   "id": "mchallenge",
   "version": "${version}",
   "name": "MChallenge",
+  "description": "MUtils Challenges - Play various Challenges that can modify the game slightly to completely against or in coop with your friends!",
+  "authors": ["Miraculixx"],
+  "contact": {
+    "homepage": "https://mutils.net",
+    "sources": "https://github.com/MUtils-MC/MChallenge",
+    "issues": "https://github.com/MUtils-MC/MChallenge/issues"
+  },
   "license": "AGPL-3.0",
   "icon": "assets/mchallenge/icon.png",
   "environment": "*",
@@ -16,6 +23,6 @@
     "java": ">=25",
     "fabric-api": "*",
     "fabric-language-kotlin": "*",
-    "mutils_fabric_core": "*"
+    "mutils_fabric_core": ">=${coreVersion}"
   }
 }

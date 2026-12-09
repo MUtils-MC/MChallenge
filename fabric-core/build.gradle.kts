@@ -2,6 +2,8 @@ plugins {
     `fabric-script`
 }
 
+version = property("coreVersion") as String
+
 repositories {
     maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
 }

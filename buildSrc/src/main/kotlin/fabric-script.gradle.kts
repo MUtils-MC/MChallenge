@@ -19,6 +19,8 @@ dependencies {
 tasks.matching { it.name == "runServer" }.configureEach { enabled = false }
 
 tasks.processResources {
+    val coreVersion = project.property("coreVersion") as String
     inputs.property("version", version)
-    filesMatching("fabric.mod.json") { expand("version" to version) }
+    inputs.property("coreVersion", coreVersion)
+    filesMatching("fabric.mod.json") { expand("version" to version, "coreVersion" to coreVersion) }
 }

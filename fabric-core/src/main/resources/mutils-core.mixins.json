@@ -6,6 +6,7 @@
     "AbstractBoatMixin",
     "AbstractContainerMenuMixin",
     "BlockCollisionsMixin",
+    "BlockPlaceContextMixin",
     "BlockItemMixin",
     "BlockStateBaseMixin",
     "ChunkGeneratorMixin",

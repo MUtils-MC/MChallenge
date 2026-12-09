@@ -3,6 +3,13 @@
   "id": "mutils_fabric_core",
   "version": "${version}",
   "name": "MUtils Fabric Core",
+  "description": "Shared base of the MUtils mods (MChallenge, MTimer): menus, display, events and network.",
+  "authors": ["Miraculixx"],
+  "contact": {
+    "homepage": "https://mutils.net",
+    "sources": "https://github.com/MUtils-MC/MChallenge",
+    "issues": "https://github.com/MUtils-MC/MChallenge/issues"
+  },
   "license": "AGPL-3.0",
   "environment": "*",
   "entrypoints": {

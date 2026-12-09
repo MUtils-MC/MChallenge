@@ -85,6 +85,8 @@ modrinth {
     projectId.set(properties["modrinthProjectId"] as String)
     uploadFile.set(tasks.jar)
     versionName = "MChallenge Fabric - $version"
+    versionNumber.set(provider { "$version-fabric" })
+    versionType.set(properties["fabricPublishState"] as String)
     outlet.mcVersionRange = properties["fabricSupportedVersions"] as String
     gameVersions.addAll(outlet.mcVersions())
     loaders.addAll("fabric", "quilt")

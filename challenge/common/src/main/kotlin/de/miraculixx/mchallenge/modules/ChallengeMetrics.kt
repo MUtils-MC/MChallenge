@@ -1,31 +1,31 @@
 package de.miraculixx.mchallenge.modules
 
-import de.miraculixx.mchallenge.MChallenge
-import de.miraculixx.mchallenge.PluginManager
-import de.miraculixx.mchallenge.modules.challenges.Challenges
-import de.miraculixx.mchallenge.modules.challenges.challenges
-import de.miraculixx.mchallenge.modules.challenges.getSetting
 import de.miraculixx.mchallenge.utils.Metrics
 import de.miraculixx.mchallenge.utils.config.ConfigManager
 import de.miraculixx.mchallenge.utils.config.Configurable
+import de.miraculixx.mchallenge.utils.config.configFolder
 import de.miraculixx.mchallenge.utils.config.loadConfig
 import de.miraculixx.mchallenge.utils.config.saveConfig
-import de.miraculixx.mchallenge.utils.getAccountStatus
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import org.bukkit.Bukkit
+import org.slf4j.Logger
 import java.io.File
 
 /**
- * Counts challenge starts and running time for the anonymous daily metrics report (metrics/mch/server).
- * Unsent usage is saved with the config and survives restarts, an accepted report subtracts exactly what it carried.
+ * Counts challenge starts and running time for the anonymous daily metrics report (metrics/mch/server)
  */
 object ChallengeMetrics : Configurable {
     private const val MINUTE = 60_000L
-    private val file = File(MChallenge.configFolder, "metrics-usage.json")
+    private val file by lazy { File(configFolder, "metrics-usage.json") }
+
+    /** What the platform reports. The lambdas are called from the report thread */
+    class Source(
+        val platform: String, val mcVersion: String, val version: String, val logger: Logger,
+        val keyConnected: () -> Boolean, val addons: () -> Int, val active: () -> Set<String>,
+    )
 
     @Serializable
     private data class Usage(var starts: Int = 0, var millis: Long = 0)
@@ -35,12 +35,14 @@ object ChallengeMetrics : Configurable {
     private var paused = false
     private var since = 0L
     private var pending: Map<String, Usage> = emptyMap()
+    private lateinit var source: Source
 
-    fun start() {
-        val hint = "\"metrics\": false in ${File(MChallenge.configFolder, "config.json").path}"
+    fun start(source: Source) {
+        this.source = source
+        val hint = "\"metrics\": false in ${File(configFolder, "config.json").path}"
         Metrics.start(
             "mch", "server", "MChallenge", "versions, account state, used challenges",
-            File(MChallenge.configFolder, "metrics.json").toPath(), PluginManager.slF4JLogger, hint,
+            File(configFolder, "metrics.json").toPath(), source.logger, hint,
             { ConfigManager.settings.metrics }, ::sent, ::payload,
         )
     }
@@ -83,14 +85,14 @@ object ChallengeMetrics : Configurable {
     private fun payload(id: String): JsonObject {
         checkpoint()
         pending = usage.mapValues { (_, it) -> Usage(it.starts, it.millis / MINUTE * MINUTE) }
-        val active = Challenges.entries.filter { challenges.getSetting(it).active }.mapTo(HashSet()) { it.name }
+        val active = runCatching { source.active() }.getOrDefault(emptySet())
         return buildJsonObject {
             put("id", id)
-            put("platform", Bukkit.getName())
-            put("mcVersion", Bukkit.getMinecraftVersion())
-            put("version", PluginManager.pluginMeta.version)
-            put("keyConnected", runCatching { getAccountStatus() }.getOrDefault(false))
-            put("addons", ChallengeManager.getCustomChallenges().size)
+            put("platform", source.platform)
+            put("mcVersion", source.mcVersion)
+            put("version", source.version)
+            put("keyConnected", runCatching { source.keyConnected() }.getOrDefault(false))
+            put("addons", runCatching { source.addons() }.getOrDefault(0))
             putJsonObject("challenges") {
                 (active + pending.keys).forEach { key ->
                     val used = pending[key]

@@ -53,6 +53,8 @@ modrinth {
     projectId.set(properties["timerModrinthProjectId"] as String)
     uploadFile.set(tasks.jar)
     versionName = "MTimer Fabric - $version"
+    versionNumber.set(provider { "$version-fabric" })
+    versionType.set(properties["fabricPublishState"] as String)
     changelog = properties["timerChangelog"] as String
     outlet.mcVersionRange = properties["fabricSupportedVersions"] as String
     gameVersions.addAll(outlet.mcVersions())

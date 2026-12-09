@@ -234,6 +234,8 @@ Ghost, Block Async and Limited Skills work without a client mod on Paper. On Fab
 
 **REALISTIC** (L). Skipped in step 6, still Paper only.
 
+**Addon challenges** (from other mods through the Challenge-API). Not on Fabric yet: the client part takes any name, the server part only knows our own list.
+
 ### Bugs in the Paper version that we should not copy
 
 Found by reading the code, not by playing.
@@ -263,7 +265,7 @@ Found by reading the code, not by playing.
 | 5b (done)| Revise the client UI for challenges (menu, settings screen, HUD, based on `challenge/fabric/STYLE.md`), now that enough challenges exist to judge it | not estimated | Works well with all finished challenges |
 | 6 (done) | Custom worlds and the other L challenges | 35 | All 61 finished (60, Realistic moved to TODO) |
 | 7 (done) | Move the Timer in and build its Fabric version | 8–11 | Timer runs on Fabric |
-| 8 | Release | – | Paper only gets fixes and game updates, then retires |
+| 8 | Release (first Fabric upload as beta) | – | Paper only gets fixes and game updates, then retires |
 
 ### Results of step 0
 
@@ -305,11 +307,11 @@ Health Drainer runs in singleplayer and on a dedicated server. The API has to be
 | Finished jar | Starts on a real server, with the network library packed in |
 
 Still open:
-- **Display style** (`challenge/fabric/STYLE.md`): first version on Health Drainer. Not checked: how it sounds, other GUI scales, comfort settings.
+- **Display style** (`challenge/fabric/STYLE.md`): first version on Health Drainer. Sounds checked in step 8. Not checked: comfort settings.
 - **Client UI for challenges** has to be revised once more challenges exist (step 5b).
-- **Metrics** on Fabric, addon challenges, player-head icons in the menu (they show as plain heads).
+- Metrics: done in step 8. Addon challenges: TODO (section 5). Player-head icons: done in step 5b.
 - **Tested over LAN** with one client with and one without the mod (`runVanillaClient`): Health Drainer, boss bar, chat.
-- **Not tested:** two clients with the mod at once, a real Mojang login with the new `serverId`.
+- A real Mojang login with the new `serverId` works. **Not tested:** two clients with the mod at once.
 - Spanish and French have no texts for the new menu and login yet. They show the server's default language.
 
 ### Results of step 3
@@ -343,7 +345,7 @@ Good to know:
 
 Still open:
 - **Not tested:** two clients with the mod at once, and an older mod version.
-- **Addon challenges:** the client part takes any name, the server part only knows our own list.
+- **Addon challenges:** moved to the TODO list in section 5.
 
 ### Results of step 4
 
@@ -377,7 +379,7 @@ Decided while building:
 - Tick Rate: `ticks` is the range of ticks per second (default 3 to 60), `timings` are seconds (default 8 to 30). Paper ignores both.
 
 Still open:
-- **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`), how the new cues sound.
+- **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`). The cues sound good (checked in step 8).
 - Spanish and French have no texts for the new messages yet.
 
 ### Results of step 5
@@ -408,7 +410,7 @@ Decided while building:
 - `InventoryChangeEvent.item` is a copy. Changing the inventory in that event does not reach the client, do it in the next tick.
 
 Still open:
-- **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`), how the new cues sound.
+- **Not tested:** two clients with the mod at once, players without the mod (`runVanillaClient`). The cues sound good (checked in step 8).
 - Spanish and French have no texts for the new messages yet.
 
 ### Decisions for step 5b
@@ -438,7 +440,7 @@ Chosen from mockups: cards (A) in the look of the game's screens. A compact list
 | Rules | Disabled, Right Tool, Stack Limit, Item Decay, Area Timer, Tick Rate |
 | Multiplayer | Block Async, Collect Battle, Damage Duell, Hit Order, Limited Skills, Mirror, No Same Item, Partner Items, Rivals Collect, Tron |
 
-**State of step 5b.** Menu and settings screen are done, the HUD part is still open.
+**State of step 5b.** Menu, settings screen and HUD are done.
 - Screens in `client/menu/`: `ChallengeScreen`, `SettingsScreen`, `CardGrid` (groups and scrolling), widgets in `MenuWidgets.kt`.
   Every sprite and color comes from `MenuThemes.current` in `MenuTheme.kt`, own sprites are in `sprites/menu/`.
 - Settings: Back returns to the list, Esc closes the menu and the settings open again next time.
@@ -479,10 +481,9 @@ Decided while building:
 - Block Async: the broken block stays real on the server, the breaker gets the drops and no longer sees or touches it. Breaking, hitting or using a block that someone else broke kills, and everyone sees a red outline there. On stop and with `/blockasync show-all` all broken blocks are removed for everyone. Paper also moved the respawn point there, that is dropped.
 
 Still open:
-- **Not tested:** Ghost and Block Async with two modded clients, the view of the other player.
-- Block entities (chests, signs) are still drawn when Ghost or Block Async hide their block.
-- Placing a block into an own broken block in Block Async fails, the real block is still there.
-- Area Timer in world mode shows the name of the temporary world (`temp/challenge_1_overworld`).
+- **Not tested:** Ghost and Block Async with two modded clients, the view of the other player. Block Async was never played, only the game test runs.
+- Block Async: block entities and placing, fixed in step 8.
+- Area Timer in world mode shows the name of the temporary world (`temp/challenge_1_overworld`). Decided: fine as it is.
 - Spanish and French have no texts for the new gravity names.
 
 ## 7. Moving the Timer in
@@ -538,6 +539,23 @@ Still open:
 - The design workshop of Paper (public designs from the web) has no Fabric version yet.
 - Spanish and French have no texts for the Fabric menu and editor, they show English.
 - The time field needs Enter, there is no hint when an input is wrong besides the red text.
+
+### Step 8: before the release
+
+| Part | State |
+|---|---|
+| Login API | Live. A real Mojang login works |
+| `mutils_fabric_core` | Own version `coreVersion` in `gradle.properties`, MChallenge and MTimer both bundle it and need `>=coreVersion`. Bump it on every change of `fabric-core`, else Fabric may load an older copy with the same number |
+| Mod metadata | Description, author and links (mutils.net, GitHub) in all three `fabric.mod.json` |
+| Modrinth | Version numbers get the loader: `140-paper`, `140-fabric`. Fabric uploads use `fabricPublishState` (beta). Not published yet |
+| Metrics | `Metrics` and `ChallengeMetrics` moved to `challenge/common`, Paper and Fabric fill a `ChallengeMetrics.Source`. Fabric reports from every logical server (dedicated, singleplayer, LAN) with platform `fabric`, same endpoint and opt-out as Paper. Dev runs and game tests send nothing |
+| Block Async | Placing into an own broken block replaces the real block (`PassableBlocks` with `replaceable`). Everyone else keeps seeing and touching the old block (`FakeBlocks` on both sides, `HiddenBlocks.setReplaced` for the look). Block entities of hidden blocks are not drawn, vanilla and Sodium only ask for them when the state they get has one. Game test with a chest and a simulated second player, vanilla and Sodium |
+
+Still open:
+- Changelogs (`changelog`, `timerChangelog`) for the first Fabric upload, README and Modrinth page with a Fabric part.
+- Spanish and French: MChallenge misses 330 keys (`fabric.help`, `fabric.menu`, `fabric.login`, …), MTimer 133 (`fabric.editor`, `fabric.menu`).
+- **Not tested:** two clients with the mod at once (Block Async, Ghost). Two dev clients over LAN would work: `runFabricClient` twice, `challenge/dev` lets LAN accept clients without an account.
+- Block Async: when the old block was a chest, the others see no chest there after the placing (its look comes from the block entity, which is gone). Its items drop when the placer replaces it.
 
 ## 8. One code base for Paper and Fabric, using Silk?
 

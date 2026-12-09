@@ -12,13 +12,16 @@ import de.miraculixx.mchallenge.commands.*
 import de.miraculixx.mchallenge.commands.utils.*
 import de.miraculixx.mchallenge.modules.ChallengeManager
 import de.miraculixx.mchallenge.modules.ChallengeMetrics
+import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.modules.challenges.challenges
+import de.miraculixx.mchallenge.modules.challenges.getSetting
 import de.miraculixx.mchallenge.modules.global.DeathListener
 import de.miraculixx.mchallenge.modules.global.RuleListener
 import de.miraculixx.mchallenge.modules.packs.ResourcePacks
 import de.miraculixx.mchallenge.modules.spectator.Spectator
 import de.miraculixx.mchallenge.modules.teams.TeamManager
 import de.miraculixx.mchallenge.utils.config.ConfigManager
+import de.miraculixx.mchallenge.utils.getAccountStatus
 import de.miraculixx.mchallenge.utils.config.configFolder as commonConfigFolder
 import de.miraculixx.mcommons.text.*
 import dev.jorel.commandapi.CommandAPI
@@ -27,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.bukkit.Bukkit
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -107,7 +111,11 @@ class MChallenge : KPaper() {
 
             // Connect Bridge
             bridgeAPI = MUtilsBridge(MUtilsPlatform.PAPER, MUtilsModule.CHALLENGES, server.minecraftVersion, server.port, debug, pluginMeta.version.toIntOrNull() ?: 0)
-            ChallengeMetrics.start()
+            ChallengeMetrics.start(ChallengeMetrics.Source(
+                Bukkit.getName(), Bukkit.getMinecraftVersion(), pluginMeta.version, slF4JLogger,
+                { getAccountStatus() }, { ChallengeManager.getCustomChallenges().size },
+                { Challenges.entries.filter { challenges.getSetting(it).active }.mapTo(HashSet()) { it.name } },
+            ))
 //            val version = bridgeAPI.versionCheck(description.version.toIntOrNull() ?: 0, File("plugins/update"))
             //bridgeAPI.modrinthUpdate(File("plugins/update"))
             // TODO Prompt with click to update

@@ -10,6 +10,7 @@ import de.miraculixx.mchallenge.fabric.login.ServerLogin
 import de.miraculixx.mchallenge.fabric.network.sendMenuUpdate
 import de.miraculixx.mchallenge.fabric.teams.FabricTeams
 import de.miraculixx.mchallenge.fabric.utils.broadcast
+import de.miraculixx.mchallenge.modules.ChallengeMetrics
 import de.miraculixx.mchallenge.modules.challenges.*
 import de.miraculixx.mchallenge.utils.UniversalChallenge
 import de.miraculixx.mchallenge.utils.config.ConfigManager
@@ -67,7 +68,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         data(challenge).active = wasActive
     }
 
-    private val enabled get() = FabricChallenges.available.filter { data(it).active }
+    val enabled get() = FabricChallenges.available.filter { data(it).active }
     private fun isLocked(challenge: Challenges) = !login.premium && ChallengeTags.FREE !in challenge.filter
 
     /** Players who keep the enabled challenges from starting because they do not have the mod */
@@ -91,6 +92,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         }
         worlds.open()
         status = ChallengeStatus.RUNNING
+        ChallengeMetrics.started(running.map { it.name })
         register()
         sendMenuUpdate(this)
         StatusTitle.START.show(server)
@@ -109,6 +111,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         active.clear()
         worlds.close()
         status = ChallengeStatus.STOPPED
+        ChallengeMetrics.stopped()
         gate.release()
         sendMenuUpdate(this)
         return true
@@ -118,6 +121,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         if (status != ChallengeStatus.RUNNING) return false
         unregister()
         status = ChallengeStatus.PAUSED
+        ChallengeMetrics.paused()
         sendMenuUpdate(this)
         StatusTitle.PAUSE.show(server)
         return true
@@ -127,6 +131,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         if (status != ChallengeStatus.PAUSED) return false
         register()
         status = ChallengeStatus.RUNNING
+        ChallengeMetrics.resumed()
         sendMenuUpdate(this)
         StatusTitle.RESUME.show(server)
         return true
@@ -194,7 +199,8 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     }
 
     companion object {
-        private var current: ChallengeSession? = null
+        var current: ChallengeSession? = null
+            private set
 
         fun of(server: MinecraftServer) = current?.takeIf { it.server === server }
 

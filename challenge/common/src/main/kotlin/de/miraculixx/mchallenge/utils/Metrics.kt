@@ -29,7 +29,7 @@ import kotlin.io.path.writeText
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Anonymous usage stats, sent once a day (also across restarts) to `https://api.miraculixx.de/metrics/<project>/<kind>`.
+ * Anonymous usage stats, sent once a day to `https://api.miraculixx.de/metrics/<project>/<kind>`.
  * The install id is random and not derived from anything.
  * Needs kotlinx-serialization-json, kotlinx-coroutines and slf4j
  */

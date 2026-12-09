@@ -59,7 +59,7 @@ class MUtilsBridge(
         val response = kotlin.runCatching {
             json.decodeFromString<List<ModrinthVersion>>(WebClient.get(target))
         }.getOrNull() ?: return true
-        val latest = response.firstOrNull()?.version_number?.toIntOrNull()
+        val latest = response.firstOrNull()?.version_number?.substringBefore('-')?.toIntOrNull()
 
         if (latest == null) {
             LOGGER.warning("You are running an unsupported version for ${module.module} ($serverVersion). Proceed at your own risk!")

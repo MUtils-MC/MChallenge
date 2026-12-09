@@ -74,6 +74,7 @@ modrinth {
     projectId.set(properties["timerModrinthProjectId"] as String)
     uploadFile.set(tasks.shadowJar)
     versionName = "MTimer Paper - $version"
+    versionNumber.set(provider { "$version-paper" })
     changelog = properties["timerChangelog"] as String
     outlet.mcVersionRange = properties["supportedVersions"] as String
     gameVersions.addAll(outlet.mcVersions())

@@ -101,6 +101,7 @@ modrinth {
     projectId.set(properties["modrinthProjectId"] as String)
     uploadFile.set(tasks.shadowJar)
     versionName = "MChallenge Paper - $version"
+    versionNumber.set(provider { "$version-paper" })
     outlet.mcVersionRange = properties["supportedVersions"] as String
     gameVersions.addAll(outlet.mcVersions())
     loaders.addAll("paper", "purpur")
