@@ -1,5 +1,9 @@
 package de.miraculixx.mutils.fabric.client.render
 
+import de.miraculixx.mutils.fabric.world.FakeBlocks
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
 import it.unimi.dsi.fastutil.longs.LongSet
 import it.unimi.dsi.fastutil.longs.LongSets
@@ -17,14 +21,16 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import kotlin.math.max
 
 /**
- * Blocks that are drawn as air, with and without Sodium. Only the look changes, collisions and the server stay real.
- * Faces next to a hidden block are drawn and lit as if it was air.
+ * Blocks that are drawn as air or as another state, with and without Sodium. Only the look changes, collisions and the server stay real
+ * (FakeBlocks for collisions). Faces next to a hidden block are drawn and lit as if it was air. Block entities of hidden or replaced
+ * blocks are not drawn, the renderer only asks for them when the state it gets has one.
  */
 object HiddenBlocks {
     private val air = Blocks.AIR.defaultBlockState()
     private val directions = Direction.entries.toTypedArray()
     private val sources = HashMap<String, Set<Block>>()
     private val positionSources = HashMap<String, LongSet>()
+    private val replacedSources = HashMap<String, Map<Long, BlockState>>()
 
     // Read by the chunk builder threads, only replaced as a whole
     @Volatile
@@ -33,8 +39,11 @@ object HiddenBlocks {
     @Volatile
     private var positions: LongSet = LongSets.EMPTY_SET
 
+    @Volatile
+    private var replaced: Long2ObjectMap<BlockState> = Long2ObjectMaps.emptyMap()
+
     @JvmStatic
-    fun isActive() = hidden.isNotEmpty() || positions.isNotEmpty()
+    fun isActive() = hidden.isNotEmpty() || positions.isNotEmpty() || replaced.isNotEmpty()
 
     fun isHidden(block: Block) = block in hidden
 
@@ -47,13 +56,28 @@ object HiddenBlocks {
         if (blocks.isEmpty()) positionSources.remove(source) else positionSources[source] = LongOpenHashSet(blocks)
         positions = if (positionSources.isEmpty()) LongSets.EMPTY_SET else LongOpenHashSet().apply { positionSources.values.forEach { addAll(it) } }
         val changed = HashSet<Long>()
-        old.forEach { if (it !in blocks) changed.add(SectionPos.blockToSection(it)) }
-        blocks.forEach { if (it !in old) changed.add(SectionPos.blockToSection(it)) }
-        val extractor = Minecraft.getInstance().levelExtractor
-        changed.forEach { extractor.setSectionDirtyWithNeighbors(SectionPos.x(it), SectionPos.y(it), SectionPos.z(it)) }
+        old.forEach { if (it !in blocks) changed.add(it) }
+        blocks.forEach { if (it !in old) changed.add(it) }
+        redraw(changed)
     }
 
     fun removePositions(source: String) = setPositions(source, emptySet())
+
+    /** Single blocks drawn as another state, keys as [BlockPos.asLong]. Call on the client thread */
+    fun setReplaced(source: String, blocks: Map<Long, BlockState>) {
+        val old = replacedSources[source] ?: emptyMap()
+        if (old == blocks) return
+        if (blocks.isEmpty()) replacedSources.remove(source) else replacedSources[source] = HashMap(blocks)
+        replaced = if (replacedSources.isEmpty()) Long2ObjectMaps.emptyMap() else Long2ObjectOpenHashMap<BlockState>().apply { replacedSources.values.forEach { putAll(it) } }
+        redraw(old.keys.filter { blocks[it] != old[it] } + blocks.keys.filter { it !in old })
+    }
+
+    fun removeReplaced(source: String) = setReplaced(source, emptyMap())
+
+    private fun redraw(blocks: Collection<Long>) {
+        val extractor = Minecraft.getInstance().levelExtractor
+        blocks.mapTo(HashSet()) { SectionPos.blockToSection(it) }.forEach { extractor.setSectionDirtyWithNeighbors(SectionPos.x(it), SectionPos.y(it), SectionPos.z(it)) }
+    }
 
     /** Several sources can hide blocks at the same time. Call on the client thread */
     fun set(source: String, blocks: Set<Block>) {
@@ -82,6 +106,8 @@ object HiddenBlocks {
     /** What the renderer gets instead of [state] */
     @JvmStatic
     fun visible(state: BlockState, x: Int, y: Int, z: Int): BlockState {
+        val replaced = replaced
+        if (replaced.isNotEmpty()) replaced.get(BlockPos.asLong(x, y, z))?.let { return it }
         val positions = positions
         if (positions.isNotEmpty() && !state.isAir && BlockPos.asLong(x, y, z) in positions) return air
         return visible(state)
@@ -137,8 +163,11 @@ object HiddenBlocks {
         client.execute {
             sources.clear()
             positionSources.clear()
+            replacedSources.clear()
             hidden = emptySet()
             positions = LongSets.EMPTY_SET
+            replaced = Long2ObjectMaps.emptyMap()
+            FakeBlocks.clearClient()
         }
     }
 }

@@ -49,7 +49,7 @@ class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
     override fun stop() {
         if (active == this) active = null
         GhostBlocks.remove(ctx.id)
-        PassableBlocks.setClient(ctx.id, null)
+        PassableBlocks.setClient(ctx.id, rule = null)
     }
 
     private fun render(graphics: GuiGraphicsExtractor) {
@@ -65,7 +65,7 @@ class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
         if (changed || now != type) {
             type = now
             center = null
-            PassableBlocks.setClient(ctx.id, now?.let { selected -> PassableBlocks.Rule { _, pos, state -> state.`is`(selected) && Ghost.isNear(player, pos, radius.value) } })
+            PassableBlocks.setClient(ctx.id, rule = now?.let { selected -> PassableBlocks.Rule { _, pos, state -> state.`is`(selected) && Ghost.isNear(player, pos, radius.value) } })
         }
         val selected = type ?: return GhostBlocks.remove(ctx.id)
         // On every step, and now and then for changes of the world

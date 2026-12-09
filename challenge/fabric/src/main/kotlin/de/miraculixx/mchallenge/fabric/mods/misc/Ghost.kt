@@ -84,7 +84,7 @@ class Ghost(ctx: ChallengeContext) : FabricChallenge(ctx) {
 
     private fun deselect(player: ServerPlayer) {
         selected.remove(player.uuid) ?: return
-        PassableBlocks.set(player.uuid, ctx.challenge.name, null)
+        PassableBlocks.set(player.uuid, ctx.challenge.name, rule = null)
         block[player] = null
         player.play(SoundEvents.SCULK_CLICKING_STOP, pitch = 0.8f)
         if (adventure && player.gameMode() == GameType.ADVENTURE) player.setGameMode(GameType.SURVIVAL)

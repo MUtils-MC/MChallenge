@@ -5,15 +5,20 @@ import de.miraculixx.mchallenge.fabric.client.ClientChallengeContext
 import de.miraculixx.mchallenge.fabric.mods.multiplayer.BlockAsync
 import de.miraculixx.mutils.fabric.client.render.HiddenBlocks
 import de.miraculixx.mutils.fabric.client.render.WorldMarks
+import de.miraculixx.mutils.fabric.world.FakeBlocks
 import de.miraculixx.mutils.fabric.world.PassableBlocks
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import net.minecraft.client.Minecraft
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.AABB
 
-/** Own broken blocks are gone: hidden and passable. Places where someone died get a red outline */
+/** Own broken blocks are gone: hidden, passable and replaceable. Blocks others replaced keep their old look. Places where someone died get a red outline */
 class BlockAsyncClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
     private val removed = HashSet<Long>()
+    private val fakes = HashMap<Long, BlockState>()
     private val marks = ctx.state("marks", ListSerializer(BlockAsync.Mark.serializer()), emptyList())
     private val sync = ctx.request("sync", Boolean.serializer())
 
@@ -27,10 +32,16 @@ class BlockAsyncClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
             removed.addAll(it)
             update()
         }
+        ctx.event("fakes", MapSerializer(Long.serializer(), Int.serializer())) {
+            fakes.clear()
+            it.forEach { (pos, id) -> fakes[pos] = Block.stateById(id) }
+            HiddenBlocks.setReplaced(ctx.id, HashMap(fakes))
+        }
     }
 
     override fun start() {
-        PassableBlocks.setClient(ctx.id) { _, pos, _ -> pos.asLong() in removed }
+        PassableBlocks.setClient(ctx.id, true) { _, pos, _ -> pos.asLong() in removed }
+        FakeBlocks.setClient(ctx.id) { _, pos -> fakes[pos.asLong()] }
         sync(true)
     }
 
@@ -41,8 +52,10 @@ class BlockAsyncClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
     }
 
     override fun stop() {
-        PassableBlocks.setClient(ctx.id, null)
+        PassableBlocks.setClient(ctx.id, rule = null)
+        FakeBlocks.setClient(ctx.id, null)
         HiddenBlocks.removePositions(ctx.id)
+        HiddenBlocks.removeReplaced(ctx.id)
         WorldMarks.remove(ctx.id)
     }
 

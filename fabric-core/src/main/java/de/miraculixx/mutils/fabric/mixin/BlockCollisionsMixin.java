@@ -2,6 +2,7 @@ package de.miraculixx.mutils.fabric.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import de.miraculixx.mutils.fabric.world.FakeBlocks;
 import de.miraculixx.mutils.fabric.world.PassableBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockCollisions;
@@ -23,7 +24,8 @@ public abstract class BlockCollisionsMixin {
     @WrapOperation(method = "computeNext", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/BlockGetter;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState mutils$passable(BlockGetter getter, BlockPos pos, Operation<BlockState> original) {
         BlockState state = original.call(getter, pos);
-        if (context instanceof EntityCollisionContext entity && PassableBlocks.passable(entity.getEntity(), pos, state)) return Blocks.AIR.defaultBlockState();
-        return state;
+        if (!(context instanceof EntityCollisionContext entity)) return state;
+        state = FakeBlocks.view(entity.getEntity(), pos, state);
+        return PassableBlocks.passable(entity.getEntity(), pos, state) ? Blocks.AIR.defaultBlockState() : state;
     }
 }
