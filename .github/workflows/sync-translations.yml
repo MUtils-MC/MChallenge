@@ -26,3 +26,15 @@ jobs:
           user_email: 'miraculixxyt@gmail.com'
           user_name: 'MiraculixxT'
           commit_message: 'Sync new translation keys from MChallenge'
+
+      - name: Sync timer translations
+        uses: dmnemec/copy_file_to_another_repo_action@main
+        env:
+          API_TOKEN_GITHUB: ${{ secrets.ACCESS_TOKEN }}
+        with:
+          source_file: '${{ github.workspace }}/data/language/mtimer/en.yml'
+          destination_repo: 'MUtils-MC/Translations'
+          destination_folder: 'mtimer'
+          user_email: 'miraculixxyt@gmail.com'
+          user_name: 'MiraculixxT'
+          commit_message: 'Sync new translation keys from MTimer'

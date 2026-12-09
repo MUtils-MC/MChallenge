@@ -32,10 +32,10 @@ common:
 #-----------------------------------------#
 command:
   challenge:
-    stop: "<grey>Die Challenges wurden <red><b>gestoppt</b></red>! (<input-1>)"
-    start: "<grey>Die Challenges wurden <green><b>gestartet</b></green>! (<input-1>)"
-    pause: "<grey>Die Challenges wurden <red>pausiert</red>! (<input-1>)"
-    continue: "<grey>Die Challenges wurden <green>fortgesetzt</green>! (<input-1>)"
+    stop: "<grey>Die Challenges wurden <red><b>gestoppt</b></red>! <dark_gray>(<input-1>)"
+    start: "<grey>Die Challenges wurden <green><b>gestartet</b></green>! <dark_gray>(<input-1>)"
+    pause: "<grey>Die Challenges wurden <red>pausiert</red>! <dark_gray>(<input-1>)"
+    continue: "<grey>Die Challenges wurden <green>fortgesetzt</green>! <dark_gray>(<input-1>)"
     failed: "<red>Fehler beim Starten der Challenges! Es muss mindestens eine Challenge aktiviert und genügend Spieler für Mehrspieler Challenges online sein"
     alreadyOn: "<red>Challenges sind bereits gestartet!"
     alreadyOff: "<red>Challenges sind bereits gestoppt!"
@@ -104,7 +104,21 @@ event:
     forceHunt: "<red><input-1> hat das Ziel nicht erfüllt!"
     noDoubleKill: "<red><input-1> hat den gleichen Mob zweimal hintereinander getötet!"
     hitOrder: "<red><input-1> wurde nicht erlaubt einen Mob zu schlagen"
+    timeRunOut: "<red><input-1> war zu lange in einem Gebiet!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
+    mirror: "<red><input-1> ist durch den Spiegel gestorben!"
+    vampire: "<red><input-1> hatte kein Blut mehr!"
+    inTime: "<red><input-1> hatte keine Zeit mehr!"
+    border: "<red><input-1> blieb außerhalb der Grenze!"
+    snake:
+      hit: "<red><input-1> ist in die eigene Schlange gelaufen!"
+      leave: "<red><input-1> hat die eigene Schlange verlassen!"
+    collectBattle:
+      noPreset: "<red><input-1> hat kein Item rechtzeitig registriert!"
+      timeout: "<red><input-1> hat das Item nicht rechtzeitig gefunden!"
+    partnerItems:
+      wrongItem: "<red><input-1> hat ein falsches Item eingesammelt!"
+      timeout: "<red><input-1> hat das Item nicht rechtzeitig eingesammelt!"
   mobHunt:
     collect: "<green><input-1> hat <input-2> gefunden!"
     success: "<green>Glückwunsch! Alle Mobs wurden erfolgreich gefunden"
@@ -119,23 +133,34 @@ event:
     show: "Alle Spieler sind nun <green>sichtbar"
   gravity:
     switch: "<red>⚠ Die Schwerkraft ändert sich in <b><input-1></b> Sekunden ⚠</red>"
+    normal: "Normale Schwerkraft"
+    high: "Hohe Schwerkraft"
+    low: "Niedrige Schwerkraft"
+    anti: "Anti-Schwerkraft"
+    none: "Keine Schwerkraft"
   noSameItem:
     duplicate: "<red><input-2></red> wurde schon von <red><input-1></red> eingesammelt!"
+    collectedBy: "<dark_gray>(bereits gesammelt von <input-1>)"
     deathTitle: "<red>Du bist gestorben"
   forceHunt:
     height: "Auf Höhe"
     item: "Sammle Item"
     biome: "Besuche Biom"
     waiting: "Warte auf neues Ziel..."
+    noGoals: "<red>Force Collect hat keine Ziele aktiviert! Aktiviere mindestens eins"
   collectBattle:
+    choose: "Registriere ein Item (F)"
+    players: "<red>Collect Battle braucht mindestens 2 Spieler!"
     finished: "Aktuelle Aufgabe abgeschlossen"
     notAllowed: "Nur neu gesammelte Items sind erlaubt!"
     timeLeft: "Verbleibende Zeit:"
     cooldown: "Keine aktuelle Aufgabe"
     register: "Du hast <green><input-1></green> als Gegenstand registriert! Jetzt musst du warten, bis alle anderen Spieler ihre Items registrieren"
-    startHunt: "<grey>Alle Spieler haben ihre Gegenstände gesammelt! Jetzt musst du <blue><input-1></blue> schneller finden als <blue><input-2></blue> (<input-3>)</grey>"
+    startHunt: "<grey>Alle Spieler haben ihre Gegenstände gesammelt! Jetzt musst du <blue><input-1></blue> schneller finden als <blue><input-2></blue> <dark_gray>(<input-3>)"
     startCooldown: "<green>Runde <input-1> beendet!</green>"
   rivalCollect:
+    noMode: "<red>Rivals Collect hat keinen Modus aktiviert! Aktiviere mindestens einen"
+    notRunning: "<red>Rivals Collect läuft nicht"
     itemFound: "<grey><input-1> hat gerade <blue><input-2></blue> gefunden!"
     newItem: "<grey>Deine nächste Aufgabe ist <blue><input-1> zu finden/töten"
     jokerGiven: "<grey><blue><input-1></blue> Joker an <blue><input-2></blue> Spieler vergeben"
@@ -153,8 +178,38 @@ event:
   enterFilter: "Gib einen Filter ein für <color:#6e94ff><input-1></color>" #m v1
   hitOrder:
     nextPlayer: "Aktueller Spieler: "
+  mob_hunt:
+    collect: "<green><input-1> hat <input-2> gefunden!"
+    success: "<green>Glückwunsch! Ihr habt alle Mobs gefunden"
+  item_hunt:
+    collect: "<green><input-1> hat <input-2> gesammelt!"
+    success: "<green>Glückwunsch! Ihr habt alle <input-1> Items gesammelt"
+  death_hunt:
+    collect: "<green><input-1> ist an <input-2> gestorben!"
+    success: "<green>Glückwunsch! Ihr seid alle <input-1> Tode gestorben"
+  hunt:
+    finished: "Fertig"
+    notRunning: "<red>Diese Jagd läuft gerade nicht"
+  trafficLight:
+    green: "Los"
+    yellow: "Langsamer"
+    red: "Stopp!"
+  randomizer:
+    goal: "Ziel"
   tickRate:
     gameSpeed: "Spielgeschwindigkeit"
+  partnerItems:
+    newTask: "<blue><input-1></blue> hat <blue><input-2>x <input-3></blue> eingesammelt! Sammle die gleiche Menge innerhalb von <blue><input-4>s</blue>"
+    finished: "<green>Du hast das Item geschafft! Warte auf die anderen"
+    success: "<green>Alle Spieler haben das Item! Das nächste Aufsammeln startet eine neue Aufgabe"
+    done: "Fertig, warte auf die anderen"
+    players: "<red>Partner Items braucht mindestens 2 Spieler!"
+  checkpoints:
+    active: "Checkpoint gesetzt"
+  rocket:
+    heat: "Hitze"
+  border:
+    start: "<red>Klicke hier, um alle deine Fortschritte zurückzusetzen (nur neue Fortschritte vergrößern die Grenze)"
   vampire:
     bloodPack: "Blutpäckchen"
   mirror:
@@ -162,6 +217,14 @@ event:
   hpDrain:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
+    minimum: "<#B5AEC6>Minimale Leben"
+  worldDecay:
+    done: "<#B5AEC6>Nichts mehr übrig"
+  mlg:
+    waiting: "Warte auf MLG"
+  ghost:
+    become: "Geist"
+    solid: "Fest"
 #-----------------------------------------#
 #Items                  #
 #Messages only visible on GUI items    #
@@ -445,6 +508,9 @@ items:
       speed:
         n: "Tempo"
         l: "Snake movement speed"
+      length:
+        n: "Länge"
+        l: "Länge der Schlange am Anfang.<br>Jedes zweite Level fügt einen Block hinzu"
     GHOST:
       radius:
         n: "Radius"
@@ -468,6 +534,7 @@ items:
     LIMITED_SKILLS:
       random:
         n: "Zufällige Rollen"
+        l: "Aktiviert: Rollen werden zufällig verteilt,<br>Deaktiviert: Jeder Spieler wählt eine Rolle"
     RUN_RANDOMIZER:
       goal:
         n: "Blockziel"
@@ -486,6 +553,7 @@ items:
     BOOST_UP:
       radius:
         n: "Effekt Radius"
+        l: "Bereich um dich, in dem<br>Mobs geboostet werden"
       boost:
         n: "Boost Kraft"
         l: "Mobs will fly higher on<br>higher power"
@@ -518,10 +586,16 @@ items:
       random:
         n: "Komplett zufällig"
         l: "Enabled: Each action is random,<br>Disabled: Same block = same item"
+      perPlayer:
+        n: "Pro Spieler"
+        l: "Jeder Spieler hat verschiedene zufällige Block-Drops"
     RANDOMIZER_ENTITY:
       random:
         n: "Komplett zufällig"
         l: "Enabled: Each action is random,<br>Disabled: Same mob = same drop"
+      itemMode:
+        n: "Item Modus"
+        l: "Aktivieren, um alle Items statt<br>nur Mob-Drops zu mischen"
     RANDOMIZER_BIOMES:
       random:
         n: "Komplett zufällig"
@@ -542,15 +616,24 @@ items:
         n: "Min Force Zeit"
       maxTime:
         n: "Max Force Zeit"
+      cooldown:
+        n: "Abklingzeit"
+        l: "Zufällige Pause zwischen<br>zwei Zielen"
+      time:
+        n: "Force Zeit"
+        l: "Zufällige Zeit, um ein Ziel<br>zu finden oder zu sammeln"
       objects:
         n: "Ziele"
         l: "All goals that will randomly be<br>prompted to find/collect"
       items:
         n: "Force Item"
+        l: "Ziele können Items<br>zum Sammeln sein"
       biomes:
         n: "Force Biom"
+        l: "Ziele können Biome<br>zum Finden sein"
       height:
         n: "Force Höhe"
+        l: "Ziele können Höhen<br>zum Erreichen sein"
     RANDOMIZER_DAMAGE:
       random:
         n: "Komplett zufällig"
@@ -575,10 +658,13 @@ items:
         l: "All tasks that will randomly be<br>prompted to find/collect"
       items:
         n: "Items"
+        l: "Alle Items einbeziehen"
       biomes:
         n: "Biome"
+        l: "Alle Biome einbeziehen"
       mobs:
         n: "Mobs"
+        l: "Alle Mobs einbeziehen"
       joker:
         n: "Joker"
         l: "Amount of joker to skip a task"
@@ -629,32 +715,41 @@ items:
         l: "Disable specific block actions"
       break:
         n: "Abbauen deaktivieren"
+        l: "Blöcke abbauen wird blockiert<br>oder verursacht Schaden"
       place:
         n: "Platzieren deaktivieren"
+        l: "Blöcke platzieren wird blockiert<br>oder verursacht Schaden"
       interact:
         n: "Interaktionskategorie"
         l: "Disable specific interaction actions"
       craft:
         n: "Werkbank deaktivieren"
+        l: "Werkbänke nutzen wird blockiert<br>oder verursacht Schaden"
       trade:
         n: "Handel deaktivieren"
+        l: "Handeln mit Dorfbewohnern wird<br>blockiert oder verursacht Schaden"
       misc:
         n: "Sonstige Kategorie"
         l: "Disable actions that didn't<br>fit into other categories"
       xp:
         n: "XP Einsammeln deaktivieren"
+        l: "XP einsammeln wird blockiert<br>oder verursacht Schaden"
       items:
         n: "Item Einsammeln deaktivieren"
+        l: "Items einsammeln wird blockiert<br>oder verursacht Schaden"
       damage:
         n: "Schaden"
         l: "0 = disable actions,<br>20 = instant kill"
     MIRROR:
       hearts:
         n: "Synchronisiere Gesundheit"
+        l: "Schaden und Heilung gelten<br>für alle Spieler"
       food:
         n: "Synchronisiere Nahrung"
+        l: "Hunger wird mit allen<br>Spielern geteilt"
       potions:
         n: "Synchronisiere Tränke"
+        l: "Trankeffekte werden mit<br>allen Spielern geteilt"
       hotbar:
         n: "Synchronisiere Hotbar"
         l: "This will not sync items,<br>only the selected slot"
@@ -691,15 +786,19 @@ items:
         l: "Base and modifier spawn timings"
       startDelay:
         n: "Basis"
+        l: "Ticks zwischen Amboss Wellen<br>zu Beginn"
       amplifierDelay:
         n: "Schneller pro DMG"
+        l: "Ticks weniger zwischen Wellen<br>pro Herz erlittenem Schaden"
       density:
         n: "Amboss Dichte"
         l: "Base and modifier spawn density"
       startDensity:
         n: "Basis"
+        l: "Anteil der Blöcke im Radius,<br>auf die zu Beginn ein Amboss fällt"
       amplifierDensity:
         n: "Höher pro DMG"
+        l: "Mehr Dichte pro Herz<br>erlittenem Schaden"
       radius:
         n: "Amboss Radius"
         l: "Anvil spawn radius"
@@ -785,10 +884,10 @@ items:
     TICK_RATE:
       ticks:
         n: "Tick Geschwindigkeit"
-        l: "The range in with the<br>tick speed can change"
+        l: "Bereich der Spielgeschwindigkeit<br>in Ticks pro Sekunde (20 = normal)"
       timings:
-        n: "Shuffelrate"
-        l: "Timings between each<br>tick shuffling"
+        n: "Wechselrate"
+        l: "Sekunden zwischen zwei<br>Geschwindigkeitswechseln"
       min:
         n: "Minimalgeschwindigkeit"
       max:
@@ -800,20 +899,248 @@ items:
       interval:
         n: "Intervall"
         l: "Timing for each health draining"
+    BORDER:
+      radius:
+        n: "Grenzen Radius"
+        l: "Radius Einstellungen der Grenze"
+      start:
+        n: "Start Radius"
+        l: "Radius, mit dem die Grenze startet"
+      step:
+        n: "Blöcke pro Schritt"
+        l: "Anzahl Blöcke, um die die Grenze<br>pro Schritt wächst"
+      mode:
+        n: "Grenzen Modus"
+        l: "Wann die Grenze wächst"
+      extra:
+        n: "Extra Einstellungen"
+        l: "Wirkung je nach Modus:<br>- TIMED: Minuten zwischen den Schritten<br>- ACHIEVEMENT: Keine<br>- LEVEL: Keine, das höchste Level<br>  aller Spieler bestimmt die Größe"
+    CHUNK_RANDOMIZER:
+      onlyNew:
+        n: "Nur neue Chunks"
+        l: "Aktiviert: Nur Chunks, die noch niemand<br>betreten hat, lösen eine Aktion aus,<br>Deaktiviert: Jeder Chunkwechsel löst aus"
+      mode:
+        n: "Aktions Modus"
+        l: "Was beim Betreten eines Chunks passiert:<br>- MOB: Ein leuchtender Mob erscheint und eine<br>Grenze sperrt dich ein, bis er tot ist<br>- EFFECT: Ein zufälliger Effekt im Chunk<br>- BLOCK: Der ganze Chunk wird zu einem Block<br>- MIXED: Eins der drei, zufällig gewählt"
+    MLG:
+      delay:
+        n: "Verzögerung"
+        l: "Minimale und maximale Zeit<br>zwischen MLGs"
+      height:
+        n: "Höhe"
+        l: "Minimale und maximale Höhe<br>in Blöcken für den MLG"
+      hardMLGs:
+        n: "Schwere MLGs"
+        l: "Aktivieren für die schwersten<br>MLGs. Nur für geübte Spieler!"
+    PARTNER_ITEMS:
+      time:
+        n: "Sammelzeit"
+        l: "Zeit, die alle anderen Spieler haben,<br>um das gleiche Item und die Menge zu sammeln"
+      prevent:
+        n: "Falsche Items blockieren"
+        l: "Aktiviert: Aufheben eines falschen Items<br>wird verhindert,<br>Deaktiviert: Der Spieler stirbt stattdessen"
+    STACK_LIMIT:
+      limit:
+        n: "Stack Limit"
+        l: "Anzahl Items, die in<br>einem Slot sein können"
 tags:
   FUN:
+    n: "Spaß"
     l: "Easy Challenge with fun in focus"
   MEDIUM:
+    n: "Mittel"
     l: "Slightly more difficult than normal Minecraft but still very doable"
   HARD:
+    n: "Schwer"
     l: "Good for everyone searching a Challenge!"
   RANDOMIZER:
+    n: "Randomizer"
     l: "Parts of Minecraft are randomized and change each play through"
   FORCE:
+    n: "Force"
     l: "You receive a task and are forced to finish it to proceed"
   MULTIPLAYER:
+    n: "Mehrspieler"
     l: "Needs 2 or more players. Perfect for a little party!"
   FREE:
+    n: "Kostenlos"
     l: "You can play this Challenge without premium!"
   BETA:
+    n: "Beta"
     l: "Not finished yet. Lacks content and/or contains bugs"
+
+#-----------------------------------------#
+#               Fabric Mod                #
+#-----------------------------------------#
+fabric:
+  command:
+    help: "<grey>Nutze <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> und <blue>/<input-1> start</blue>, alle Befehle stehen in <blue>/<input-1> help</blue>. Mit der Mod im Client gibt es ein Menü"
+    unknown: "<red>Die Challenge <input-1> existiert nicht!"
+    invalidValue: "<red><input-1> ist kein gültiger Wert!"
+    reset: "<grey>Einstellungen von <blue><input-1></blue> zurückgesetzt"
+  login:
+    required: "<red><input-1> benötigt einen Premium Account! Anmelden mit <blue>/challenge login"
+    needMod: "<red>Für die Anmeldung mit deinem Minecraft Account brauchst du die Mod im Client!"
+    success: "<green>Angemeldet als <input-1>, Premium ist aktiv!"
+    noPremium: "<yellow>Angemeldet als <input-1>, aber dieser Account hat kein Premium"
+    logout: "<grey>Abgemeldet"
+    confirmTitle: "Diesen Server anmelden?"
+    confirmText: "Der Server erhält einen Premium Pass für deinen Account. Deine Minecraft Anmeldung sieht er nie. Fahre nur fort, wenn du diesem Server vertraust. Rückgängig machen kannst du es mit /challenge logout"
+    error:
+      cancelled: "<red>Anmeldung abgebrochen"
+      mojang: "<red>Mojang hat deinen Minecraft Account nicht bestätigt. Offline Accounts können nur kostenlose Challenges spielen"
+      rejected: "<red>MUtils hat die Anmeldung abgelehnt. Bitte versuche es erneut"
+      unreachable: "<red>MUtils ist gerade nicht erreichbar. Bitte versuche es später erneut"
+  mod:
+    missing: "<red>Diese Spieler brauchen die Mod für die aktivierten Challenges: <input-1>"
+    required: "<red>Die laufenden Challenges brauchen die MChallenge Mod!<br><white>Download: <input-1>"
+    spectator: "<yellow>Die laufenden Challenges brauchen die MChallenge Mod, daher kannst du nur zuschauen. Download: <input-1>"
+  backpack:
+    global: "Globaler Rucksack"
+    owner: "Rucksack von <input-1>"
+  reset:
+    progress: "Neue Welt wird erstellt..."
+  invsee:
+    self: "<red>Du kannst nicht in dein eigenes Inventar schauen!"
+  menu:
+    title: "Challenges"
+    search: "Suche"
+    favorites: "Favoriten"
+    history: "Verlauf"
+    filter: "Filter"
+    start: "Starten"
+    stop: "Stoppen"
+    pause: "Pausieren"
+    resume: "Fortsetzen"
+    reset: "Zurücksetzen"
+    premium: "Benötigt einen Premium Account"
+    noSettings: "Diese Challenge hat keine Einstellungen"
+    general: "Allgemein"
+    tags: "Tags"
+    premiumShop: "Premium"
+    premiumInfo: "Premium schaltet alle Challenges frei"
+    locked: "Benötigt Premium beim Account des Hosts"
+    hintToggle: "Linksklick: an / aus"
+    hintSettings: "Rechtsklick: Einstellungen"
+    hintShop: "Klick: Shop öffnen"
+    hintJump: "Klick: in der Liste zeigen"
+    stopTitle: "Challenges stoppen?"
+    stopText: "Alle laufenden Challenges enden jetzt. Ihre Einstellungen bleiben"
+    startInfo: "Startet alle Challenges, die an sind"
+    stopInfo: "Beendet alle laufenden Challenges. Ihre Einstellungen bleiben"
+    pauseInfo: "Hält alle Challenges und ihre Timer an, bis du fortsetzt"
+    resumeInfo: "Setzt die pausierten Challenges fort"
+    pauseOff: "Nur möglich, während die Challenges laufen"
+    noResults: "Keine Challenge passt :("
+    settings: "Einstellungen"
+    theme: "Design"
+    themeInfo: "Aussehen dieses Menüs, nur für dich"
+    compact: "Kompakt"
+    compactInfo: "Kleine Karten mit Symbol und Name, um mehr auf einmal zu sehen. Beschreibungen stehen im Tooltip"
+    themes:
+      vanilla: "Vanilla"
+      dark: "Dunkel"
+    category:
+      CHUNKY: "Chunks"
+      RANDOMIZER: "Randomizer"
+      WORLD: "Welt"
+      HUNTS: "Jagden & Ziele"
+      HEALTH: "Leben & Schaden"
+      MOVEMENT: "Bewegung"
+      RULES: "Regeln"
+      MULTIPLAYER: "Mehrspieler"
+  limitedSkills:
+    title: "Wähle deine Rolle"
+    hint: "Es startet, wenn alle Spieler gewählt haben"
+    waiting: "Warte auf die anderen Spieler..."
+  lowVision:
+    title: "Wähle <input-1> Blöcke, die du noch sehen kannst"
+    hint: "Alle anderen Blöcke werden unsichtbar. Das lässt sich später nicht ändern"
+    confirm: "Bestätigen"
+    paused: "Die Challenge ist pausiert"
+  help:
+    title: "Befehle"
+    chat: "<grey>Alle Befehle, die du nutzen kannst. Fahre darüber für Details, klicke, um einen in den Chat zu schreiben:"
+    hintMore: "Linksklick: Details zeigen"
+    hintLess: "Linksklick: Details verbergen"
+    hintSuggest: "Rechtsklick: in den Chat schreiben"
+    group:
+      CHALLENGE: "Challenges"
+      TEAM: "Teams"
+      UTILITY: "Werkzeuge"
+      MODS: "Befehle von Challenges"
+    cmd:
+      menu:
+        n: "Öffnet das Challenge Menü"
+      status:
+        n: "Startet, stoppt, pausiert oder setzt alle Challenges fort"
+        l: "start: startet alle aktivierten Challenges<br>stop: beendet alle laufenden Challenges, ihre Einstellungen bleiben<br>pause: friert alle Challenges und ihre Timer ein<br>resume: setzt die pausierten Challenges fort"
+      list:
+        n: "Listet alle Challenges auf, aktivierte in Grün"
+      toggle:
+        n: "Schaltet eine Challenge an oder aus"
+      set:
+        n: "Ändert eine Einstellung einer Challenge"
+        l: "challenge: Name der Challenge, wie ITEM_HUNT<br>setting: Name der Einstellung, die Vorschläge zeigen alle<br>value: der neue Wert, der Vorschlag zeigt den aktuellen"
+      reset:
+        n: "Setzt alle Einstellungen einer Challenge zurück"
+      login:
+        n: "Verbindet oder trennt deinen MUtils Account für Premium"
+        l: "login: meldet dich mit deinem Minecraft Account an, braucht die Mod im Client<br>logout: entfernt die Anmeldung von diesem Server"
+      settings:
+        n: "Einstellungen der Mod selbst, wie ihre Sprache"
+      teamList:
+        n: "Listet alle Teams und ihre Mitglieder auf"
+      teamCreate:
+        n: "Erstellt ein neues Team und tritt ihm bei"
+      teamJoin:
+        n: "Tritt einem Team bei"
+      teamLeave:
+        n: "Verlässt dein Team"
+      teamColor:
+        n: "Ändert die Farbe eines Teams"
+        l: "team: ein Team, in dem du bist, Admins können jedes Team ändern<br>color: eine der 16 Chatfarben, wie red oder dark_aqua"
+      teamDelete:
+        n: "Löscht ein Team"
+      teamKick:
+        n: "Entfernt einen Spieler aus seinem Team"
+      heal:
+        n: "Füllt Leben und Hunger auf"
+        l: "players: wer geheilt wird, ohne nur du<br>attributes: true entfernt auch Effekte, Fliegen, Leuchten und geänderte Leben oder Geschwindigkeit"
+      hide:
+        n: "Versteckt Spieler vor allen anderen"
+      show:
+        n: "Macht versteckte Spieler wieder sichtbar"
+      invsee:
+        n: "Öffnet das Inventar eines anderen Spielers"
+      backpack:
+        n: "Öffnet den Rucksack"
+        l: "player: Admins können den Rucksack eines anderen Spielers öffnen<br>Ein Rucksack für alle oder einer pro Spieler, siehe backpack setup"
+      backpackSetup:
+        n: "Einstellungen des Rucksacks"
+        l: "global: true für einen gemeinsamen Rucksack, false für einen pro Spieler<br>size: Reihen des Rucksacks, von 1 bis 5<br>reset: leert alle Rucksäcke"
+      position:
+        n: "Speichert und teilt Positionen"
+        l: "new: speichert deine Position unter einem Namen<br>get: zeigt eine gespeicherte Position<br>remove: löscht eine gespeicherte Position"
+      positionReset:
+        n: "Löscht alle gespeicherten Positionen"
+      rule:
+        n: "Schaltet zusätzliche Regeln an oder aus"
+        l: "hearts_in_tab: Leben aller Spieler in der Spielerliste<br>pvp: Spieler können sich gegenseitig verletzen"
+      worldReset:
+        n: "Erstellt eine neue Welt"
+        l: "Ohne Seed bekommt die neue Welt einen zufälligen<br>seed: eine neue Welt mit diesem Seed<br>recreate: dieselbe Welt noch einmal, mit dem aktuellen Seed<br>Im Einzelspieler sofort, Server stoppen und erstellen sie beim nächsten Start"
+      itemHunt:
+        n: "Steuert die Item Jagd"
+        l: "skip: zählt das aktuelle Item als gefunden<br>reset: startet die Jagd von vorne"
+      mobHunt:
+        n: "Steuert die Mob Jagd"
+        l: "skip: zählt den aktuellen Mob als getötet<br>reset: startet die Jagd von vorne"
+      deathHunt:
+        n: "Steuert Death Hunt"
+        l: "skip: zählt den aktuellen Tod als gefunden<br>reset: startet die Jagd von vorne"
+      rivals:
+        n: "Joker, Punkte und Bestenliste von Rivals Collect"
+        l: "joker: gibt Joker, von 1 bis 64, an die genannten Spieler oder dich<br>score: zeigt deinen Punktestand, Admins können einen Spieler nennen<br>leaderboard: zeigt die Bestenliste aller Spieler"
+      blockAsync:
+        n: "Zeigt allen die versteckten Blöcke von Block Async"

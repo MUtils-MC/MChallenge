@@ -36,10 +36,10 @@ common:
 #-----------------------------------------#
 command:
   challenge:
-    stop: "<grey>Challenges <red><b>stopped</b></red>! (<input-1>)"
-    start: "<grey>Challenges <green><b>started</b></green>! (<input-1>)"
-    pause: "<grey>Challenges temporary <red>paused</red>! (<input-1>)"
-    continue: "<grey>Challenges <green>resumed</green>! (<input-1>)"
+    stop: "<grey>Challenges <red><b>stopped</b></red>! <dark_gray>(<input-1>)"
+    start: "<grey>Challenges <green><b>started</b></green>! <dark_gray>(<input-1>)"
+    pause: "<grey>Challenges temporary <red>paused</red>! <dark_gray>(<input-1>)"
+    continue: "<grey>Challenges <green>resumed</green>! <dark_gray>(<input-1>)"
     failed: "<red>Failed to start Challenges! Check if at least one Challenge is enabled and enough players are online (multiplayer challenges)"
     alreadyOn: "<red>Challenges are already started!"
     alreadyOff: "<red>Challenges are already stopped!"
@@ -111,7 +111,18 @@ event:
     forceHunt: "<red><input-1> failed to complete the goal!"
     noDoubleKill: "<red><input-1> killed the same mob twice in a row!"
     hitOrder: "<red><input-1> was not allowed do damage a mob"
+    timeRunOut: "<red><input-1> stayed too long in one area!"
     crushedAnvils: "<red><input-1> was hit by an anvil!"
+    mirror: "<red><input-1> died through the mirror!"
+    vampire: "<red><input-1> ran out of blood!"
+    inTime: "<red><input-1> ran out of time!"
+    border: "<red><input-1> stayed outside the border!"
+    snake:
+      hit: "<red><input-1> ran into their own snake!"
+      leave: "<red><input-1> left their snake!"
+    collectBattle:
+      noPreset: "<red><input-1> did not register an item in time!"
+      timeout: "<red><input-1> did not find the item in time!"
     mlg: "<red><input-1> failed the MLG!"
     partnerItems:
       wrongItem: "<red><input-1> collected a wrong item!"
@@ -133,10 +144,18 @@ event:
     show: "All players are now <green>visible"
   gravity:
     switch: "<red>⚠ Gravity switch in <b><input-1></b> seconds ⚠</red>"
+    normal: "Normal gravity"
+    high: "High gravity"
+    low: "Low gravity"
+    anti: "Anti gravity"
+    none: "No gravity"
   noSameItem:
     duplicate: "<red><input-2></red> was already collected by <red><input-1></red>!"
+    collectedBy: "<dark_gray>(already collected by <input-1>)"
     deathTitle: "<red>You are dead"
   partnerItems:
+    done: "Done, wait for the others"
+    players: "<red>Partner Items needs at least 2 players!"
     timeLeft: "Time left:"
     newTask: "<blue><input-1></blue> collected <blue><input-2>x <input-3></blue>! Collect the same amount within <blue><input-4>s</blue>"
     finished: "<green>You completed the current item! Wait for the others"
@@ -146,15 +165,20 @@ event:
     item: "Collect Item"
     biome: "Visit Biome"
     waiting: "Waiting for new goal..."
+    noGoals: "<red>Force Collect has no goals enabled! Enable at least one"
   collectBattle:
+    choose: "Register an item (F)"
+    players: "<red>Collect Battle needs at least 2 players!"
     finished: "Finished current task"
     notAllowed: "Only new gathered items are allowed!"
     timeLeft: "Time left:"
     cooldown: "No current task"
     register: "You registered <green><input-1></green> as your item! Now you have to wait for all other players to register their items"
-    startHunt: "<grey>All players gathered their items! Now you have to find <blue><input-1></blue> faster then <blue><input-2></blue> (<input-3>)</grey>"
+    startHunt: "<grey>All players gathered their items! Now you have to find <blue><input-1></blue> faster then <blue><input-2></blue> <dark_gray>(<input-3>)"
     startCooldown: "<green>Round <input-1> finished!</green>"
   rivalCollect:
+    noMode: "<red>Rivals Collect has no mode enabled! Enable at least one"
+    notRunning: "<red>Rivals Collect is not running"
     itemFound: "<grey><input-1> just found <blue><input-2></blue>!"
     newItem: "<grey>Your next task is to find/kill <blue><input-1>"
     jokerGiven: "<grey>Gave <blue><input-1></blue> joker(s) to <blue><input-2></blue> player(s)"
@@ -172,8 +196,21 @@ event:
   enterFilter: "Enter a filter for <color:#6e94ff><input-1></color>" #m v1
   hitOrder:
     nextPlayer: "Current Damager: "
+  hunt:
+    finished: "Finished"
+    notRunning: "<red>This hunt is not running"
+  trafficLight:
+    green: "Go"
+    yellow: "Slow down"
+    red: "Stop!"
+  randomizer:
+    goal: "Goal"
   tickRate:
     gameSpeed: "Game Speed"
+  checkpoints:
+    active: "Checkpoint set"
+  rocket:
+    heat: "Heat"
   vampire:
     bloodPack: "Blood Pack"
   mirror:
@@ -181,6 +218,9 @@ event:
   hpDrain:
     current: "Current Health ⇒ <blue><input-1></blue>"
     next: "Next health draining in <blue><input-1></blue> <dark_gray>(<input-2>%)"
+    minimum: "<#B5AEC6>Minimum health"
+  worldDecay:
+    done: "<#B5AEC6>Nothing left to decay"
   enable-flight: "<red>This Challenge requires to allow flight in your <u>server.properties</u>! Otherwise players will be kicked spontaneously for flying."
   experimental:
     missing: "<red>Missing experimental features <u><input-1></u>! <click:run_command:'/experimental-features enable <input-1>'>Click here to enable it (requires rejoin)</click>"
@@ -189,6 +229,11 @@ event:
     stop: "<red>(Rejoin to remove the border)"
   inTime:
     noTime: "<red>The player <input-1> run out of time!"
+  mlg:
+    waiting: "Waiting for MLG"
+  ghost:
+    become: "Ghost"
+    solid: "Solid"
 
 
 
@@ -493,6 +538,9 @@ items:
       speed:
         n: "Speed"
         l: "Snake movement speed"
+      length:
+        n: "Length"
+        l: "Length of the snake at the start.<br>Every second level adds one block"
     GHOST:
       radius:
         n: "Radius"
@@ -516,6 +564,7 @@ items:
     LIMITED_SKILLS:
       random:
         n: "Random Roles"
+        l: "Enabled: Roles are assigned randomly,<br>Disabled: Every player picks a role"
     RUN_RANDOMIZER:
       goal:
         n: "Block Goal"
@@ -534,6 +583,7 @@ items:
     BOOST_UP:
       radius:
         n: "Effect Radius"
+        l: "Range around you in which<br>mobs get boosted"
       boost:
         n: "Boost Power"
         l: "Mobs will fly higher on<br>higher power"
@@ -566,6 +616,9 @@ items:
       random:
         n: "Full Random"
         l: "Enabled: Each action is random,<br>Disabled: Same block = same item"
+      perPlayer:
+        n: "Per Player"
+        l: "Each player has different random block drops"
     RANDOMIZER_ENTITY:
       random:
         n: "Full Random"
@@ -593,15 +646,24 @@ items:
         n: "Min Hunt Time"
       maxTime:
         n: "Max Hunt Time"
+      cooldown:
+        n: "Cooldown"
+        l: "Random pause between<br>two goals"
+      time:
+        n: "Hunt Time"
+        l: "Random time to find<br>or collect a goal"
       objects:
         n: "Goals"
         l: "All goals that will randomly be<br>prompted to find/collect"
       items:
         n: "Force Item"
+        l: "Goals can be items<br>to collect"
       biomes:
         n: "Force Biome"
+        l: "Goals can be biomes<br>to find"
       height:
         n: "Force Height"
+        l: "Goals can be heights<br>to reach"
     RANDOMIZER_DAMAGE:
       random:
         n: "Full Random"
@@ -683,32 +745,41 @@ items:
         l: "Disable specific block actions"
       break:
         n: "Disable Breaking"
+        l: "Breaking blocks is blocked<br>or deals damage"
       place:
         n: "Disable Placing"
+        l: "Placing blocks is blocked<br>or deals damage"
       interact:
         n: "Interact Category"
         l: "Disable specific interaction actions"
       craft:
         n: "Disable Crafting Table"
+        l: "Using crafting tables is<br>blocked or deals damage"
       trade:
         n: "Disable Trading"
+        l: "Trading with villagers is<br>blocked or deals damage"
       misc:
         n: "Misc Category"
         l: "Disable actions that didn't<br>fit into other categories"
       xp:
         n: "Disable XP Pickup"
+        l: "Picking up XP is blocked<br>or deals damage"
       items:
         n: "Disable Item Pickup"
+        l: "Picking up items is blocked<br>or deals damage"
       damage:
         n: "Damage"
         l: "0 = disable actions,<br>20 = instant kill"
     MIRROR:
       hearts:
         n: "Sync Health"
+        l: "Damage and healing affect<br>all players"
       food:
         n: "Sync Food"
+        l: "Hunger is shared<br>with all players"
       potions:
         n: "Sync Potions"
+        l: "Potion effects are shared<br>with all players"
       hotbar:
         n: "Sync Hotbar"
         l: "This will not sync items,<br>only the selected slot"
@@ -745,15 +816,19 @@ items:
         l: "Base and modifier spawn timings"
       startDelay:
         n: "Base"
+        l: "Ticks between anvil waves<br>at the start"
       amplifierDelay:
         n: "Faster per DMG"
+        l: "Ticks less between waves<br>per heart of damage taken"
       density:
         n: "Anvil Density"
         l: "Base and modifier spawn density"
       startDensity:
         n: "Base"
+        l: "Share of blocks in the radius<br>that drop an anvil at the start"
       amplifierDensity:
         n: "Higher per DMG"
+        l: "Extra density per heart<br>of damage taken"
       radius:
         n: "Anvil Radius"
         l: "Anvil spawn radius"
@@ -839,10 +914,10 @@ items:
     TICK_RATE:
       ticks:
         n: "Tick Speed"
-        l: "The range in with the<br>tick speed can change"
+        l: "Range of the game speed in<br>ticks per second (20 = normal)"
       timings:
-        n: "Shuffel Rate"
-        l: "Timings between each<br>tick shuffling"
+        n: "Shuffle Rate"
+        l: "Seconds between two<br>speed changes"
       min:
         n: "Min Speed"
       max:
@@ -891,7 +966,7 @@ items:
         l: "When should the border grow"
       extra:
         n: "Extra Settings"
-        l: "Effect depending on the mode:<br>- TIMED: Minutes between each step<br>- ACHIEVEMENT: None"
+        l: "Effect depending on the mode:<br>- TIMED: Minutes between each step<br>- ACHIEVEMENT: None<br>- LEVEL: None, the highest level<br>  of all players sets the size"
     PARTNER_ITEMS:
       time:
         n: "Collect Time"
@@ -910,18 +985,202 @@ items:
 
 tags:
   FUN:
+    n: "Fun"
     l: "Easy Challenge with fun in focus"
   MEDIUM:
+    n: "Medium"
     l: "Slightly more difficult than normal Minecraft but still very doable"
   HARD:
+    n: "Hard"
     l: "Good for everyone searching a Challenge!"
   RANDOMIZER:
+    n: "Randomizer"
     l: "Parts of Minecraft are randomized and change each play through"
   FORCE:
+    n: "Force"
     l: "You receive a task and are forced to finish it to proceed"
   MULTIPLAYER:
+    n: "Multiplayer"
     l: "Needs 2 or more players. Perfect for a little party!"
   FREE:
+    n: "Free"
     l: "You can play this Challenge without premium!"
   BETA:
+    n: "Beta"
     l: "Not finished yet. Lacks content and/or contains bugs"
+
+#-----------------------------------------#
+#               Fabric Mod                #
+#-----------------------------------------#
+fabric:
+  command:
+    help: "<grey>Use <blue>/<input-1> manage list</blue>, <blue>enable</blue>, <blue>disable</blue>, <blue>set</blue> and <blue>/<input-1> start</blue>, all commands are in <blue>/<input-1> help</blue>. Install the mod on your client to get a menu"
+    unknown: "<red>The challenge <input-1> does not exist!"
+    invalidValue: "<red><input-1> is not a valid value!"
+    reset: "<grey>Reset the settings of <blue><input-1>"
+  login:
+    required: "<red><input-1> needs a Premium account! Log in with <blue>/challenge login"
+    needMod: "<red>You need the mod on your client to log in with your Minecraft account!"
+    success: "<green>Logged in as <input-1>, Premium is active!"
+    noPremium: "<yellow>Logged in as <input-1>, but this account has no Premium"
+    logout: "<grey>Logged out"
+    confirmTitle: "Log in this server?"
+    confirmText: "The server gets a Premium pass for your account. It never sees your Minecraft login. Only continue if you trust this server. You can undo this with /challenge logout"
+    error:
+      cancelled: "<red>Login cancelled"
+      mojang: "<red>Mojang did not confirm your Minecraft account. Offline accounts can only play free challenges"
+      rejected: "<red>MUtils rejected the login. Please try again"
+      unreachable: "<red>MUtils is not reachable right now. Please try again later"
+  mod:
+    missing: "<red>These players need the mod for the enabled challenges: <input-1>"
+    required: "<red>The running challenges need the MChallenge mod!<br><white>Download: <input-1>"
+    spectator: "<yellow>The running challenges need the MChallenge mod, so you can only watch. Download: <input-1>"
+  backpack:
+    global: "Global Backpack"
+    owner: "<input-1>'s Backpack"
+  reset:
+    progress: "Creating a new world..."
+  invsee:
+    self: "<red>You can not look into your own inventory!"
+  menu:
+    title: "Challenges"
+    search: "Search"
+    favorites: "Favorites"
+    history: "History"
+    filter: "Filter"
+    start: "Start"
+    stop: "Stop"
+    pause: "Pause"
+    resume: "Resume"
+    reset: "Reset"
+    premium: "Needs a Premium account"
+    noSettings: "This challenge has no settings :("
+    general: "General"
+    tags: "Tags"
+    premiumShop: "Premium"
+    premiumInfo: "Premium unlocks all challenges"
+    locked: "Needs Premium on the host's account"
+    hintToggle: "Left click: on / off"
+    hintSettings: "Right click: settings"
+    hintShop: "Click: open the shop"
+    hintJump: "Click: show in the list"
+    stopTitle: "Stop the challenges?"
+    stopText: "All running challenges end now. Their settings stay"
+    startInfo: "Starts all challenges that are on"
+    stopInfo: "Ends all running challenges. Their settings stay"
+    pauseInfo: "Freezes all challenges and their timers until you resume"
+    resumeInfo: "Continues the paused challenges"
+    pauseOff: "Only possible while the challenges run"
+    noResults: "No challenge matches :("
+    settings: "Settings"
+    theme: "Theme"
+    themeInfo: "Look of this menu, only for you"
+    compact: "Compact"
+    compactInfo: "Small cards with icon and name, to see more at once. Descriptions move into the tooltip"
+    themes:
+      vanilla: "Vanilla"
+      dark: "Dark"
+    category:
+      CHUNKY: "Chunky"
+      RANDOMIZER: "Randomizer"
+      WORLD: "World"
+      HUNTS: "Hunts & Goals"
+      HEALTH: "Health & Damage"
+      MOVEMENT: "Movement"
+      RULES: "Rules"
+      MULTIPLAYER: "Multiplayer"
+  limitedSkills:
+    title: "Choose your role"
+    hint: "It starts when all players have chosen"
+    waiting: "Waiting for the other players..."
+  lowVision:
+    title: "Choose <input-1> blocks you can still see"
+    hint: "All other blocks become invisible. You can not change this later"
+    confirm: "Confirm"
+    paused: "The challenge is paused"
+  help:
+    title: "Commands"
+    chat: "<grey>All commands you can use. Hover for details, click to write one into the chat:"
+    hintMore: "Left click: show details"
+    hintLess: "Left click: hide details"
+    hintSuggest: "Right click: write into the chat"
+    group:
+      CHALLENGE: "Challenges"
+      TEAM: "Teams"
+      UTILITY: "Utility"
+      MODS: "Commands of challenges"
+    cmd:
+      menu:
+        n: "Opens the challenge menu"
+      status:
+        n: "Starts, stops, pauses or resumes all challenges"
+        l: "start: starts all challenges that are on<br>stop: ends all running challenges, their settings stay<br>pause: freezes all challenges and their timers<br>resume: continues the paused challenges"
+      list:
+        n: "Lists all challenges, the ones that are on in green"
+      toggle:
+        n: "Turns a challenge on or off"
+      set:
+        n: "Changes one setting of a challenge"
+        l: "challenge: name of the challenge, like ITEM_HUNT<br>setting: name of the setting, the suggestions show all of them<br>value: the new value, the suggestion shows the current one"
+      reset:
+        n: "Sets all settings of a challenge back to default"
+      login:
+        n: "Connects or disconnects your MUtils account for Premium"
+        l: "login: logs in with your Minecraft account, needs the mod on your client<br>logout: removes the login from this server"
+      settings:
+        n: "Settings of the mod itself, like its language"
+      teamList:
+        n: "Lists all teams and their members"
+      teamCreate:
+        n: "Creates a new team and joins it"
+      teamJoin:
+        n: "Joins a team"
+      teamLeave:
+        n: "Leaves your team"
+      teamColor:
+        n: "Changes the color of a team"
+        l: "team: a team you are in, admins can change every team<br>color: one of the 16 chat colors, like red or dark_aqua"
+      teamDelete:
+        n: "Deletes a team"
+      teamKick:
+        n: "Removes a player from their team"
+      heal:
+        n: "Fills health and hunger"
+        l: "players: who gets healed, without it only you<br>attributes: true also removes effects, flying, glowing and changed health or speed"
+      hide:
+        n: "Hides players from all others"
+      show:
+        n: "Makes hidden players visible again"
+      invsee:
+        n: "Opens the inventory of another player"
+      backpack:
+        n: "Opens the backpack"
+        l: "player: admins can open the backpack of another player<br>One backpack for everyone or one per player, see backpack setup"
+      backpackSetup:
+        n: "Settings of the backpack"
+        l: "global: true for one shared backpack, false for one per player<br>size: rows of the backpack, from 1 to 5<br>reset: empties all backpacks"
+      position:
+        n: "Saves and shares positions"
+        l: "new: saves your position under a name<br>get: shows a saved position<br>remove: deletes a saved position"
+      positionReset:
+        n: "Deletes all saved positions"
+      rule:
+        n: "Turns extra rules on or off"
+        l: "hearts_in_tab: health of all players in the player list<br>pvp: players can hurt each other"
+      worldReset:
+        n: "Creates a new world"
+        l: "Without a seed the new world gets a random one<br>seed: a new world with this seed<br>recreate: the same world again, with the current seed<br>Singleplayer creates it right away, servers stop and create it on the next start"
+      itemHunt:
+        n: "Controls the item hunt"
+        l: "skip: counts the current item as found<br>reset: starts the hunt from the beginning"
+      mobHunt:
+        n: "Controls the mob hunt"
+        l: "skip: counts the current mob as killed<br>reset: starts the hunt from the beginning"
+      deathHunt:
+        n: "Controls the death hunt"
+        l: "skip: counts the current death as found<br>reset: starts the hunt from the beginning"
+      rivals:
+        n: "Jokers, score and leaderboard of Rivals Collect"
+        l: "joker: gives jokers, from 1 to 64, to the named players or you<br>score: shows your score, admins can name a player<br>leaderboard: shows the leaderboard of all players"
+      blockAsync:
+        n: "Shows all hidden blocks of Block Async to everyone"
