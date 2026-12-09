@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import kotlin.math.roundToInt
 
 /** Settings of one challenge. Back returns to the list, Esc closes the menu and opens this screen again next time */
@@ -57,14 +58,52 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         grid.empty = tr("fabric.menu.noSettings")
         addRenderableWidget(grid)
         grid.show(settings.entries.filter { it.value !is ChallengeSectionSetting<*> }.groupBy { it.key.substringBefore('.', "") }.map { (section, entries) ->
-            val cards = entries.mapNotNull { (path, setting) ->
+            val partners = entries.mapNotNull { partnerOf(it.key) }.toSet()
+            val cards = entries.filter { it.key !in partners }.mapNotNull { (path, setting) ->
+                partnerOf(path)?.let { return@mapNotNull rangeCard(path, it) }
                 val key = "items.chS.${challenge.name}.${path.substringAfterLast('.')}"
                 control(path, setting)?.let { SettingCard(tr("$key.n"), itemOf(setting.materialKey), trLines("$key.l").string, it) }
             }
-            if (section.isEmpty()) CardGrid.Group("", null, ItemStack.EMPTY, cards)
+            if (section.isEmpty()) CardGrid.Group("", tr("fabric.menu.general"), ItemStack(Items.BOOK), cards)
             else CardGrid.Group(section, tr("items.chS.${challenge.name}.$section.n"), itemOf(defaults[section]?.materialKey), cards)
-        }.filter { it.cards.isNotEmpty() })
+        }.filter { it.cards.isNotEmpty() }.sortedBy { it.id.isEmpty() })
         grid.setScrollAmount(scroll)
+    }
+
+    /** Path of `maxX` next to [path] `minX` of the same type, both are shown as one range */
+    private fun partnerOf(path: String): String? {
+        val key = path.substringAfterLast('.')
+        val rest = key.removePrefix("min")
+        if (rest == key || rest.firstOrNull()?.isLowerCase() == true) return null
+        val partner = path.dropLast(key.length) + "max" + rest
+        return partner.takeIf { settings[it]?.javaClass == settings[path]?.javaClass }
+    }
+
+    // A pair named `min`/`max` takes name and icon of its section, `minDelay`/`maxDelay` the ones of `delay`
+    private fun rangeCard(minPath: String, maxPath: String): SettingCard? {
+        val section = minPath.substringBeforeLast('.', "")
+        val name = minPath.substringAfterLast('.').removePrefix("min").replaceFirstChar { it.lowercase() }.ifEmpty { section.substringAfterLast('.') }
+        val key = "items.chS.${challenge.name}.$name"
+        val icon = (if (name == section.substringAfterLast('.')) defaults[section] else null) ?: settings[minPath]
+        val control = when (val min = settings[minPath]) {
+            is ChallengeIntSetting -> {
+                val max = settings[maxPath] as ChallengeIntSetting
+                MenuRangeSlider(SettingCard.CONTROL, min.getUnit(), min.getValue().toDouble(), max.getValue().toDouble(), min.min.toDouble()..min.max.toDouble(),
+                    max.min.toDouble()..max.max.toDouble(), min.step.toDouble()) { low, high ->
+                    send(minPath, low.roundToInt().toString())
+                    send(maxPath, high.roundToInt().toString())
+                }
+            }
+            is ChallengeDoubleSetting -> {
+                val max = settings[maxPath] as ChallengeDoubleSetting
+                MenuRangeSlider(SettingCard.CONTROL, min.getUnit(), min.getValue(), max.getValue(), min.min..min.max, max.min..max.max, min.step, 2) { low, high ->
+                    send(minPath, low.toString())
+                    send(maxPath, high.toString())
+                }
+            }
+            else -> return null
+        }
+        return SettingCard(tr("$key.n"), itemOf(icon?.materialKey), trLines("$key.l").string, control)
     }
 
     private fun control(path: String, setting: ChallengeSetting<*>): AbstractWidget? = when (setting) {

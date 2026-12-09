@@ -641,6 +641,12 @@ items:
         n: "Min Hunt Time"
       maxTime:
         n: "Max Hunt Time"
+      cooldown:
+        n: "Cooldown"
+        l: "Random pause between<br>two goals"
+      time:
+        n: "Hunt Time"
+        l: "Random time to find<br>or collect a goal"
       objects:
         n: "Goals"
         l: "All goals that will randomly be<br>prompted to find/collect"
@@ -1028,6 +1034,7 @@ fabric:
     reset: "Reset"
     premium: "Needs a Premium account"
     noSettings: "This challenge has no settings :("
+    general: "General"
     tags: "Tags"
     premiumShop: "Premium"
     premiumInfo: "Premium unlocks all challenges"

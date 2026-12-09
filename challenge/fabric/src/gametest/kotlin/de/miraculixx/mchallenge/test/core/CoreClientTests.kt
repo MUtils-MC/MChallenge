@@ -119,6 +119,46 @@ class CoreClientTests(private val messages: MutableList<String>) {
         }
     }
 
+    /** Min and max share one card. The middle moves both ends, a handle only its own end, which never passes the other one */
+    private fun rangeSettings(context: ClientGameTestContext, server: TestServerContext) {
+        context.runOnClient<Exception> { it.gui.setScreen(SettingsScreen(it.gui.screen() as ChallengeScreen, Challenges.MLG)) }
+        context.waitForScreen(SettingsScreen::class.java)
+        context.waitTicks(3)
+        fun controls() = context.computeOnClient<List<AbstractWidget>, Exception> { mc ->
+            mc.gui.screen()!!.children().flatMap { (it as? CardGrid)?.children().orEmpty() }.filterIsInstance<AbstractWidget>().filter { it is MenuRangeSlider || it is MenuSlider }
+        }
+        checkEquals(listOf(true, true), controls().map { it is MenuRangeSlider }, "one range slider per min and max")
+        context.takeScreenshot("settings-range")
+        fun drag(fromX: Int, toX: Int) = context.runOnClient<Exception> { mc ->
+            val slider = controls().first()
+            val screen = mc.gui.screen()!!
+            val y = slider.y + 10.0
+            val left = MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)
+            screen.mouseClicked(MouseButtonEvent(slider.x + fromX.toDouble(), y, left), false)
+            screen.mouseDragged(MouseButtonEvent(slider.x + toX.toDouble(), y, left), (toX - fromX).toDouble(), 0.0)
+            screen.mouseReleased(MouseButtonEvent(slider.x + toX.toDouble(), y, left))
+        }
+        fun values() = ClientMenu.get(Challenges.MLG)?.values.orEmpty().let { it["delay.minDelay"] to it["delay.maxDelay"] }
+        // 30 to 600 seconds on 82 pixels: the handles of 120 and 240 start at 12 and 30, 20 pixels are 140 seconds
+        drag(25, 45)
+        context.waitFor { values() == ("260" to "380") }
+        val high = (380 - 30) * 82 / 570 + 4
+        drag(high, 0)
+        context.waitFor { values() == ("260" to "260") }
+        context.waitTicks(3)
+        context.takeScreenshot("settings-range-moved")
+        context.runOnClient<Exception> {
+            MenuThemes.select(MenuThemes.DARK)
+            it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
+        }
+        context.waitTicks(3)
+        context.takeScreenshot("settings-range-dark")
+        context.runOnClient<Exception> { MenuThemes.select(MenuThemes.VANILLA) }
+        server.runOnServer<Exception> { ChallengeSession.of(it)!!.reset(Challenges.MLG) }
+        context.clickScreenButton("gui.back")
+        context.waitForScreen(ChallengeScreen::class.java)
+    }
+
     /** The settings button under History switches the theme, which is saved and changes every menu screen */
     private fun themes(context: ClientGameTestContext) {
         context.clickScreenButton("Settings")
@@ -308,6 +348,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.takeScreenshot("settings")
             context.clickScreenButton("gui.back")
             context.waitForScreen(ChallengeScreen::class.java)
+            rangeSettings(context, world.server)
             menuMemory(context)
             themes(context)
             compactMode(context)

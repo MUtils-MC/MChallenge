@@ -608,6 +608,12 @@ items:
         n: "Min Force Zeit"
       maxTime:
         n: "Max Force Zeit"
+      cooldown:
+        n: "Abklingzeit"
+        l: "Zufällige Pause zwischen<br>zwei Zielen"
+      time:
+        n: "Force Zeit"
+        l: "Zufällige Zeit, um ein Ziel<br>zu finden oder zu sammeln"
       objects:
         n: "Ziele"
         l: "All goals that will randomly be<br>prompted to find/collect"
@@ -938,6 +944,7 @@ fabric:
     reset: "Zurücksetzen"
     premium: "Benötigt einen Premium Account"
     noSettings: "Diese Challenge hat keine Einstellungen"
+    general: "Allgemein"
     tags: "Tags"
     premiumShop: "Premium"
     premiumInfo: "Premium schaltet alle Challenges frei"
