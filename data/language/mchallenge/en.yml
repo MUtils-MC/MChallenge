@@ -564,6 +564,7 @@ items:
     LIMITED_SKILLS:
       random:
         n: "Random Roles"
+        l: "Enabled: Roles are assigned randomly,<br>Disabled: Every player picks a role"
     RUN_RANDOMIZER:
       goal:
         n: "Block Goal"
@@ -582,6 +583,7 @@ items:
     BOOST_UP:
       radius:
         n: "Effect Radius"
+        l: "Range around you in which<br>mobs get boosted"
       boost:
         n: "Boost Power"
         l: "Mobs will fly higher on<br>higher power"
@@ -614,6 +616,9 @@ items:
       random:
         n: "Full Random"
         l: "Enabled: Each action is random,<br>Disabled: Same block = same item"
+      perPlayer:
+        n: "Per Player"
+        l: "Each player has different random block drops"
     RANDOMIZER_ENTITY:
       random:
         n: "Full Random"
@@ -652,10 +657,13 @@ items:
         l: "All goals that will randomly be<br>prompted to find/collect"
       items:
         n: "Force Item"
+        l: "Goals can be items<br>to collect"
       biomes:
         n: "Force Biome"
+        l: "Goals can be biomes<br>to find"
       height:
         n: "Force Height"
+        l: "Goals can be heights<br>to reach"
     RANDOMIZER_DAMAGE:
       random:
         n: "Full Random"
@@ -737,32 +745,41 @@ items:
         l: "Disable specific block actions"
       break:
         n: "Disable Breaking"
+        l: "Breaking blocks is blocked<br>or deals damage"
       place:
         n: "Disable Placing"
+        l: "Placing blocks is blocked<br>or deals damage"
       interact:
         n: "Interact Category"
         l: "Disable specific interaction actions"
       craft:
         n: "Disable Crafting Table"
+        l: "Using crafting tables is<br>blocked or deals damage"
       trade:
         n: "Disable Trading"
+        l: "Trading with villagers is<br>blocked or deals damage"
       misc:
         n: "Misc Category"
         l: "Disable actions that didn't<br>fit into other categories"
       xp:
         n: "Disable XP Pickup"
+        l: "Picking up XP is blocked<br>or deals damage"
       items:
         n: "Disable Item Pickup"
+        l: "Picking up items is blocked<br>or deals damage"
       damage:
         n: "Damage"
         l: "0 = disable actions,<br>20 = instant kill"
     MIRROR:
       hearts:
         n: "Sync Health"
+        l: "Damage and healing affect<br>all players"
       food:
         n: "Sync Food"
+        l: "Hunger is shared<br>with all players"
       potions:
         n: "Sync Potions"
+        l: "Potion effects are shared<br>with all players"
       hotbar:
         n: "Sync Hotbar"
         l: "This will not sync items,<br>only the selected slot"
@@ -799,15 +816,19 @@ items:
         l: "Base and modifier spawn timings"
       startDelay:
         n: "Base"
+        l: "Ticks between anvil waves<br>at the start"
       amplifierDelay:
         n: "Faster per DMG"
+        l: "Ticks less between waves<br>per heart of damage taken"
       density:
         n: "Anvil Density"
         l: "Base and modifier spawn density"
       startDensity:
         n: "Base"
+        l: "Share of blocks in the radius<br>that drop an anvil at the start"
       amplifierDensity:
         n: "Higher per DMG"
+        l: "Extra density per heart<br>of damage taken"
       radius:
         n: "Anvil Radius"
         l: "Anvil spawn radius"

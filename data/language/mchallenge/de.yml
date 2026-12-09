@@ -534,6 +534,7 @@ items:
     LIMITED_SKILLS:
       random:
         n: "Zufällige Rollen"
+        l: "Aktiviert: Rollen werden zufällig verteilt,<br>Deaktiviert: Jeder Spieler wählt eine Rolle"
     RUN_RANDOMIZER:
       goal:
         n: "Blockziel"
@@ -552,6 +553,7 @@ items:
     BOOST_UP:
       radius:
         n: "Effekt Radius"
+        l: "Bereich um dich, in dem<br>Mobs geboostet werden"
       boost:
         n: "Boost Kraft"
         l: "Mobs will fly higher on<br>higher power"
@@ -584,10 +586,16 @@ items:
       random:
         n: "Komplett zufällig"
         l: "Enabled: Each action is random,<br>Disabled: Same block = same item"
+      perPlayer:
+        n: "Pro Spieler"
+        l: "Jeder Spieler hat verschiedene zufällige Block-Drops"
     RANDOMIZER_ENTITY:
       random:
         n: "Komplett zufällig"
         l: "Enabled: Each action is random,<br>Disabled: Same mob = same drop"
+      itemMode:
+        n: "Item Modus"
+        l: "Aktivieren, um alle Items statt<br>nur Mob-Drops zu mischen"
     RANDOMIZER_BIOMES:
       random:
         n: "Komplett zufällig"
@@ -619,10 +627,13 @@ items:
         l: "All goals that will randomly be<br>prompted to find/collect"
       items:
         n: "Force Item"
+        l: "Ziele können Items<br>zum Sammeln sein"
       biomes:
         n: "Force Biom"
+        l: "Ziele können Biome<br>zum Finden sein"
       height:
         n: "Force Höhe"
+        l: "Ziele können Höhen<br>zum Erreichen sein"
     RANDOMIZER_DAMAGE:
       random:
         n: "Komplett zufällig"
@@ -647,10 +658,13 @@ items:
         l: "All tasks that will randomly be<br>prompted to find/collect"
       items:
         n: "Items"
+        l: "Alle Items einbeziehen"
       biomes:
         n: "Biome"
+        l: "Alle Biome einbeziehen"
       mobs:
         n: "Mobs"
+        l: "Alle Mobs einbeziehen"
       joker:
         n: "Joker"
         l: "Amount of joker to skip a task"
@@ -701,32 +715,41 @@ items:
         l: "Disable specific block actions"
       break:
         n: "Abbauen deaktivieren"
+        l: "Blöcke abbauen wird blockiert<br>oder verursacht Schaden"
       place:
         n: "Platzieren deaktivieren"
+        l: "Blöcke platzieren wird blockiert<br>oder verursacht Schaden"
       interact:
         n: "Interaktionskategorie"
         l: "Disable specific interaction actions"
       craft:
         n: "Werkbank deaktivieren"
+        l: "Werkbänke nutzen wird blockiert<br>oder verursacht Schaden"
       trade:
         n: "Handel deaktivieren"
+        l: "Handeln mit Dorfbewohnern wird<br>blockiert oder verursacht Schaden"
       misc:
         n: "Sonstige Kategorie"
         l: "Disable actions that didn't<br>fit into other categories"
       xp:
         n: "XP Einsammeln deaktivieren"
+        l: "XP einsammeln wird blockiert<br>oder verursacht Schaden"
       items:
         n: "Item Einsammeln deaktivieren"
+        l: "Items einsammeln wird blockiert<br>oder verursacht Schaden"
       damage:
         n: "Schaden"
         l: "0 = disable actions,<br>20 = instant kill"
     MIRROR:
       hearts:
         n: "Synchronisiere Gesundheit"
+        l: "Schaden und Heilung gelten<br>für alle Spieler"
       food:
         n: "Synchronisiere Nahrung"
+        l: "Hunger wird mit allen<br>Spielern geteilt"
       potions:
         n: "Synchronisiere Tränke"
+        l: "Trankeffekte werden mit<br>allen Spielern geteilt"
       hotbar:
         n: "Synchronisiere Hotbar"
         l: "This will not sync items,<br>only the selected slot"
@@ -763,15 +786,19 @@ items:
         l: "Base and modifier spawn timings"
       startDelay:
         n: "Basis"
+        l: "Ticks zwischen Amboss Wellen<br>zu Beginn"
       amplifierDelay:
         n: "Schneller pro DMG"
+        l: "Ticks weniger zwischen Wellen<br>pro Herz erlittenem Schaden"
       density:
         n: "Amboss Dichte"
         l: "Base and modifier spawn density"
       startDensity:
         n: "Basis"
+        l: "Anteil der Blöcke im Radius,<br>auf die zu Beginn ein Amboss fällt"
       amplifierDensity:
         n: "Höher pro DMG"
+        l: "Mehr Dichte pro Herz<br>erlittenem Schaden"
       radius:
         n: "Amboss Radius"
         l: "Anvil spawn radius"
@@ -872,6 +899,50 @@ items:
       interval:
         n: "Intervall"
         l: "Timing for each health draining"
+    BORDER:
+      radius:
+        n: "Grenzen Radius"
+        l: "Radius Einstellungen der Grenze"
+      start:
+        n: "Start Radius"
+        l: "Radius, mit dem die Grenze startet"
+      step:
+        n: "Blöcke pro Schritt"
+        l: "Anzahl Blöcke, um die die Grenze<br>pro Schritt wächst"
+      mode:
+        n: "Grenzen Modus"
+        l: "Wann die Grenze wächst"
+      extra:
+        n: "Extra Einstellungen"
+        l: "Wirkung je nach Modus:<br>- TIMED: Minuten zwischen den Schritten<br>- ACHIEVEMENT: Keine<br>- LEVEL: Keine, das höchste Level<br>  aller Spieler bestimmt die Größe"
+    CHUNK_RANDOMIZER:
+      onlyNew:
+        n: "Nur neue Chunks"
+        l: "Aktiviert: Nur Chunks, die noch niemand<br>betreten hat, lösen eine Aktion aus,<br>Deaktiviert: Jeder Chunkwechsel löst aus"
+      mode:
+        n: "Aktions Modus"
+        l: "Was beim Betreten eines Chunks passiert:<br>- MOB: Ein leuchtender Mob erscheint und eine<br>Grenze sperrt dich ein, bis er tot ist<br>- EFFECT: Ein zufälliger Effekt im Chunk<br>- BLOCK: Der ganze Chunk wird zu einem Block<br>- MIXED: Eins der drei, zufällig gewählt"
+    MLG:
+      delay:
+        n: "Verzögerung"
+        l: "Minimale und maximale Zeit<br>zwischen MLGs"
+      height:
+        n: "Höhe"
+        l: "Minimale und maximale Höhe<br>in Blöcken für den MLG"
+      hardMLGs:
+        n: "Schwere MLGs"
+        l: "Aktivieren für die schwersten<br>MLGs. Nur für geübte Spieler!"
+    PARTNER_ITEMS:
+      time:
+        n: "Sammelzeit"
+        l: "Zeit, die alle anderen Spieler haben,<br>um das gleiche Item und die Menge zu sammeln"
+      prevent:
+        n: "Falsche Items blockieren"
+        l: "Aktiviert: Aufheben eines falschen Items<br>wird verhindert,<br>Deaktiviert: Der Spieler stirbt stattdessen"
+    STACK_LIMIT:
+      limit:
+        n: "Stack Limit"
+        l: "Anzahl Items, die in<br>einem Slot sein können"
 tags:
   FUN:
     n: "Spaß"
