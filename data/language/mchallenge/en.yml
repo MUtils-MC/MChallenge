@@ -1081,6 +1081,8 @@ fabric:
       vanilla: "Vanilla"
       dark: "Dark"
     category:
+      FEATURED: "Featured"
+      LOCKED: "Locked"
       CHUNKY: "Chunky"
       RANDOMIZER: "Randomizer"
       WORLD: "World"

@@ -19,8 +19,10 @@ import de.miraculixx.mchallenge.fabric.client.display.ClientDisplays
 import de.miraculixx.mchallenge.fabric.client.display.StatusTitleHud
 import de.miraculixx.mchallenge.fabric.display.StatusTitle
 import de.miraculixx.mchallenge.fabric.client.login.ClientLogin
+import de.miraculixx.mchallenge.fabric.client.tr
 import de.miraculixx.mchallenge.fabric.client.menu.ChallengeScreen
 import de.miraculixx.mchallenge.fabric.client.menu.ClientMenu
+import de.miraculixx.mchallenge.fabric.client.menu.FeaturedChallenges
 import de.miraculixx.mchallenge.fabric.client.menu.HelpScreen
 import de.miraculixx.mchallenge.fabric.client.menu.SettingsScreen
 import de.miraculixx.mchallenge.fabric.login.ServerLogin
@@ -60,6 +62,9 @@ class CoreClientTests(private val messages: MutableList<String>) {
     fun run(context: ClientGameTestContext) {
         // The dev module skips the login, these tests need the real one
         ServerLogin.devPremium = false
+        checkEquals(setOf(Challenges.PARTNER_ITEMS), FeaturedChallenges.parse("""[{"key":"PARTNER_ITEMS","version":1,"new":true},{"key":"FLY"},{"key":"FUTURE","new":true}]"""),
+            "parsed featured challenges")
+        FeaturedChallenges.current = setOf(Challenges.PARTNER_ITEMS, Challenges.HP_DRAIN)
         val api = FakeApi(context.computeOnClient<UUID, Exception> { it.user.profileId })
         System.setProperty("mutils.api", api.url)
         ClientLogin.confirmAccount = { _, serverId -> confirmed += serverId }
@@ -69,6 +74,23 @@ class CoreClientTests(private val messages: MutableList<String>) {
             dedicated(context, api)
         } finally {
             api.stop()
+        }
+    }
+
+    /** Featured challenges stand at the top, locked ones at the bottom and only there. With premium nothing is locked */
+    private fun categories(context: ClientGameTestContext, premium: Boolean) {
+        val ids = context.computeOnClient<List<String>, Exception> { mc ->
+            mc.gui.screen()!!.children().filterIsInstance<CardGrid>().first().children().map { (it as AbstractWidget).message.string }
+        }
+        fun name(challenge: Challenges) = context.computeOnClient<String, Exception> { tr("items.ch.${challenge.name}.n").string }
+        val locked = ids.indexOf("Locked")
+        checkEquals("Featured", ids.first(), "first category")
+        checkEquals(setOf(name(Challenges.PARTNER_ITEMS), name(Challenges.HP_DRAIN)), ids.subList(1, 3).toSet(), "featured challenges")
+        checkEquals(1, ids.count { it == name(Challenges.PARTNER_ITEMS) }, "cards of a featured challenge")
+        checkEquals(!premium, locked >= 0, "locked category")
+        if (!premium) {
+            val expected = Challenges.entries.filter { ClientMenu.get(it) != null && ChallengeTags.FREE !in it.filter && it != Challenges.PARTNER_ITEMS }.map { name(it) }
+            checkEquals(expected.sorted(), ids.drop(locked + 1).sorted(), "locked challenges")
         }
     }
 
@@ -115,6 +137,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
         context.runOnClient<Exception> {
             ClientMenu.memory.tag = null
             ClientMenu.memory.collapsed.clear()
+            ClientMenu.memory.scroll = 0.0
             it.gui.screen()!!.init(it.window.guiScaledWidth, it.window.guiScaledHeight)
         }
     }
@@ -312,6 +335,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
             context.runOnClient<Exception> { it.player!!.connection.sendCommand("challenge") }
             context.waitForScreen(ChallengeScreen::class.java)
             context.waitTicks(5)
+            categories(context, true)
             // 1080p: the default GUI scale 4 is the smallest size the menu is made for
             val size = context.computeOnClient<Pair<Int, Int>, Exception> { it.window.width to it.window.height }
             for ((window, scale) in listOf(1080 to 4, 1080 to 3, 1080 to 2, 1440 to 6, 2160 to 9)) {
@@ -584,12 +608,26 @@ class CoreClientTests(private val messages: MutableList<String>) {
                 val size = context.computeOnClient<Pair<Int, Int>, Exception> { it.window.width to it.window.height }
                 context.input.resizeWindow(1920, 1080)
                 guiScale(context, 4)
-                context.runOnClient<Exception> { ClientMenu.memory.collapsed += "CHUNKY" }
                 send("challenge")
                 context.waitForScreen(ChallengeScreen::class.java)
-                context.input.setCursorPos(1452.0, 396.0)
-                context.waitTicks(5)
-                context.takeScreenshot("menu-locked")
+                categories(context, false)
+                fun hover(challenge: Challenges, group: String, screenshot: String) {
+                    val card = context.computeOnClient<AbstractWidget, Exception> { mc ->
+                        val grid = mc.gui.screen()!!.children().filterIsInstance<CardGrid>().first()
+                        grid.children().filterIsInstance<AbstractWidget>().first { it.message.string == tr("items.ch.${challenge.name}.n").string }
+                            .also { grid.scrollTo(it, group) }
+                    }
+                    // Cards move with the next frame
+                    context.waitTicks(2)
+                    val (x, y) = context.computeOnClient<Pair<Double, Double>, Exception> { mc ->
+                        (card.x + 20.0) * mc.window.guiScale to (card.y + 10.0) * mc.window.guiScale
+                    }
+                    context.input.setCursorPos(x, y)
+                    context.waitTicks(5)
+                    context.takeScreenshot(screenshot)
+                }
+                hover(Challenges.PARTNER_ITEMS, ChallengeScreen.FEATURED, "menu-featured-locked")
+                hover(Challenges.SNAKE, ChallengeScreen.LOCKED, "menu-locked")
                 context.runOnClient<Exception> { it.gui.setScreen(null) }
                 guiScale(context, 0)
                 context.input.resizeWindow(size.first, size.second)

@@ -422,8 +422,8 @@ Chosen from mockups: cards (A) in the look of the game's screens. A compact list
 | Layout | Top: search, Start/Stop, Pause/Resume, icons of the active challenges (click jumps to them). Left: Favorites, History, Premium (only without premium, opens the shop), tags. Right: categories with cards, scrollbar |
 | Look | The game's sprites, see "Menus and screens" in `STYLE.md`. Drawn through a theme, so another look only swaps sprites |
 | Card | Icon in a slot, name, tags and description in half size text. Left click turns on and off, right click opens the settings. On: white outline and a check |
-| Locked (premium) | Gold overlay, padlock in the middle, chains from all four corners up to it (sprites in `sprites/menu/`). Tooltip says why, click opens the shop |
-| Categories | New field in `Challenges`, collapsible. Chunky, Randomizer, World, Hunts & Goals, Health & Damage, Movement, Rules, Multiplayer |
+| Locked (premium) | Gold overlay, padlock in the middle, chains from all four corners up to it (sprites in `sprites/menu/`). Tooltip says why, click opens the shop. Moved from its category to "Locked" at the bottom |
+| Categories | New field in `Challenges`, collapsible. Chunky, Randomizer, World, Hunts & Goals, Health & Damage, Movement, Rules, Multiplayer. "Featured" at the top holds everything marked as `new` in `data/challenges.json` on GitHub, also locked ones |
 | Filters | Favorites and History combine with the tags. Tags are single choice, with "All" |
 | Start / Stop | Start becomes Stop while running, Stop asks first. Pause becomes Resume, grey while stopped |
 | Saved state | Search, filters, collapsed categories, scroll position and the open settings screen, in memory, one per world or server |

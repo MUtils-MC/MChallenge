@@ -49,6 +49,7 @@ object ClientMenu {
         }
 
     internal fun register() {
+        FeaturedChallenges.load()
         ClientNetwork.receive(ChallengeChannels.MENU) {
             state = it
             val mc = Minecraft.getInstance()

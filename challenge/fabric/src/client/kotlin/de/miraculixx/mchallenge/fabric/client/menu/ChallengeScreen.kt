@@ -4,6 +4,7 @@ import de.miraculixx.mutils.fabric.client.ui.*
 import com.mojang.blaze3d.platform.InputConstants
 import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
 import de.miraculixx.challenge.api.modules.challenges.ChallengeTags
+import de.miraculixx.challenge.api.utils.Icon
 import de.miraculixx.mchallenge.fabric.client.iconOf
 import de.miraculixx.mchallenge.fabric.client.tr
 import de.miraculixx.mchallenge.fabric.client.trLines
@@ -129,12 +130,20 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
     }
 
     private fun fill() {
-        val shown = visible().groupBy { it.category }
-        grid?.show(ChallengeCategory.entries.mapNotNull { category ->
-            val challenges = shown[category] ?: return@mapNotNull null
-            CardGrid.Group(category.name, tr("fabric.menu.category.${category.name}"), iconOf(category.icon),
+        val shown = visible().groupBy { group(it) }
+        val groups = listOf(FEATURED to Icon("NETHER_STAR")) + ChallengeCategory.entries.map { it.name to it.icon } + (LOCKED to Icon("TRIAL_KEY"))
+        grid?.show(groups.mapNotNull { (id, icon) ->
+            val challenges = shown[id] ?: return@mapNotNull null
+            CardGrid.Group(id, tr("fabric.menu.category.$id"), iconOf(icon),
                 challenges.sortedBy { name(it).string }.map { cards.getOrPut(it) { ChallengeCard(it) } })
         })
+    }
+
+    /** Every challenge is shown once. New ones stay at the top, even when they are locked */
+    private fun group(challenge: Challenges) = when {
+        challenge in FeaturedChallenges.current -> FEATURED
+        locked(challenge) -> LOCKED
+        else -> challenge.category.name
     }
 
     private fun filtersChanged() {
@@ -151,7 +160,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             filtersChanged()
         }
         val card = cards[challenge] ?: return
-        grid?.scrollTo(card, challenge.category.name)
+        grid?.scrollTo(card, group(challenge))
         card.flashAt = System.currentTimeMillis()
     }
 
@@ -198,7 +207,9 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
             val flash = System.currentTimeMillis() - flashAt < 1000 && (System.currentTimeMillis() - flashAt) / 200 % 2 == 0L
             val small = compact
             val slot = if (small) 2 else 4
-            graphics.sprite(if ((isHovered && !locked) || flash) t.cardHover else t.card, x, y, width, height)
+            val bright = (isHovered && !locked) || flash
+            graphics.sprite(if (challenge in FeaturedChallenges.current) { if (bright) t.cardFeaturedHover else t.cardFeatured } else if (bright) t.cardHover else t.card,
+                x, y, width, height)
             graphics.sprite(t.slot, x + slot, y + slot)
             graphics.item(icon, x + slot + 1, y + slot + 1)
 
@@ -324,6 +335,8 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
         const val MARGIN = MenuSettingsScreen.MARGIN
         const val CARD_WIDTH = 160
         const val COMPACT_WIDTH = 128
+        const val FEATURED = "FEATURED"
+        const val LOCKED = "LOCKED"
         const val SHOP = "https://mutils.net/premium"
         val FILTERS = listOf(ChallengeTags.FUN, ChallengeTags.MEDIUM, ChallengeTags.HARD, ChallengeTags.RANDOMIZER, ChallengeTags.FORCE,
             ChallengeTags.MULTIPLAYER, ChallengeTags.FREE)

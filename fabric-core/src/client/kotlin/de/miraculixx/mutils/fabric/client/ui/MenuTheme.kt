@@ -36,7 +36,8 @@ class MenuIcons(val star: Sprite, val starEmpty: Sprite, val play: Sprite, val p
 /** Every sprite and color of the menus. Widgets only use these, so another theme swaps the look without code changes */
 class MenuTheme(
     val id: String,
-    val panel: Sprite, val inset: Sprite, val card: Sprite, val cardHover: Sprite, val cardOn: Sprite, val check: Sprite, val slot: Sprite,
+    val panel: Sprite, val inset: Sprite, val card: Sprite, val cardHover: Sprite,
+    val cardFeatured: Sprite, val cardFeaturedHover: Sprite, val cardOn: Sprite, val check: Sprite, val slot: Sprite,
     val radio: Sprite, val radioHover: Sprite, val radioOn: Sprite, val divider: Sprite, val tag: Sprite,
     val button: Sprite, val buttonHover: Sprite, val buttonOff: Sprite, val field: Sprite, val fieldFocus: Sprite,
     val slider: Sprite, val sliderFocus: Sprite, val handle: Sprite, val handleHover: Sprite,
@@ -61,7 +62,8 @@ object MenuThemes {
 
     val VANILLA = MenuTheme(
         id = "vanilla",
-        panel = own("panel"), inset = own("inset"), card = own("card"), cardHover = own("card_highlighted"), cardOn = own("card_on"),
+        panel = own("panel"), inset = own("inset"), card = own("card"), cardHover = own("card_highlighted"),
+        cardFeatured = own("card_featured"), cardFeaturedHover = own("card_featured_highlighted"), cardOn = own("card_on"),
         check = own("check", 9, 9), slot = game("container/slot", 18, 18),
         radio = own("radio", 9, 9), radioHover = own("radio_highlighted", 9, 9), radioOn = own("radio_on", 9, 9), divider = own("divider"), tag = own("tag"),
         button = game("widget/button"), buttonHover = game("widget/button_highlighted"), buttonOff = game("widget/button_disabled"),
@@ -89,7 +91,8 @@ object MenuThemes {
     /** The plates and colors of the HUD (STYLE.md) */
     val DARK = MenuTheme(
         id = "dark",
-        panel = Sprite(uiId("plate/normal")), inset = dark("inset"), card = dark("card"), cardHover = dark("card_highlighted"), cardOn = dark("card_on"),
+        panel = Sprite(uiId("plate/normal")), inset = dark("inset"), card = dark("card"), cardHover = dark("card_highlighted"),
+        cardFeatured = dark("card_featured"), cardFeaturedHover = dark("card_featured_highlighted"), cardOn = dark("card_on"),
         check = dark("check", 9, 9), slot = dark("slot", 18, 18),
         radio = dark("radio", 9, 9), radioHover = dark("radio_highlighted", 9, 9), radioOn = dark("radio_on", 9, 9), divider = dark("divider"), tag = own("tag"),
         button = dark("button"), buttonHover = dark("button_highlighted"), buttonOff = dark("button_disabled"),
