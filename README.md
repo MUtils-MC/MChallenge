@@ -9,16 +9,15 @@ Challenges can make the game **harder**, more **interesting**, or just plain **s
 Or everything at once!
 
 
-
-▪ Part from [**MUtils**](https://mutils.net)<br>
 ▪ Works perfectly with [**MTimer**](https://modrinth.com/project/timer) to count your time & death punishments!
 
-This project started in 2021 and quickly evolved into us finding the limits of plugins with the curiosity how you can modify Minecraft to don't lose fun beating it. 
+
+This project started in 2021 and quickly evolved into us finding the limits of plugins (and now fabric mods aswell!) with the curiosity how you can modify Minecraft to don't lose fun beating it. 
 We hope you will have the same fun while playing like us!
 
 ### ⇒ **Latest Update Trailer**
 <!-- modrinth_exclude.start -->
-[![Latest Update Trailer](.github/assets/thumbnail.png)](https://www.youtube.com/watch?v=dQpM0Lkeh5c)
+[![Latest Update Trailer](.github/assets/thumbnail.png)](https://youtu.be/NGGUjCn8rfc)
 <!-- modrinth_exclude.end -->
 
 
@@ -790,7 +789,7 @@ You are hunted by a wall! Watch out your steps, breaking the wall is impossible
 <br>
 <br>
 
-## 💎 Utilities & Commands
+## Utilities & Commands
 To fully enjoy all new content, we also added some neat extras that can be disabled if unwanted.
 
 ▪ First column indicates if the command is usable without OP.<br>
@@ -811,7 +810,7 @@ To fully enjoy all new content, we also added some neat extras that can be disab
 <br>
 <br>
 
-## 🔌 API & Challenge Addons
+## API & Challenge Addons
 MChallenge provides a feature rich environment for Challenges with GUI's, settings menus and saving and more.
 You can add your own Challenges to the Addon Category in a few seconds!
 
