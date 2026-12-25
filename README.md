@@ -33,7 +33,7 @@ All challenges can be combined and played in multiplayer or singleplayer (some r
 You have an idea for a new Challenge?
 We would be happy to hear it in our [discord](https://dc.mutils.net)!
 
-**▪ Current Challenge count** ⇒ ``72``
+**▪ Current Challenge count** ⇒ ``73``
 
 <!-- modrinth_exclude.start -->
 > **Important**<br>
@@ -152,9 +152,9 @@ Mirror certain things from you to all other players (sync)
 ---
 
 ⚙️ **Settings**
-- `Sync Health`
-- `Sync Food`
-- `Sync Potions`
+- `Sync Health` - Damage and healing affect all players
+- `Sync Food` - Hunger is shared with all players
+- `Sync Potions` - Potion effects are shared with all players
 - `Sync Hotbar` - This will not sync items, only the selected slot
 
 🏷️ **Tags**
@@ -259,6 +259,18 @@ Higher or lower all damage against players. Includes potion debuffs and fire
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+</details><details><summary><b>Minute Battle</b> ▪ <img src='https://mutils.net/images/mc/grab/items/golden_helmet.png' width='18'></summary>
+Everyone gets the same random task. Do as much of it as you can until the time is up, then the next one starts
+
+---
+
+⚙️ **Settings**
+- `Time per Prompt` - Minutes until the score counts and the next prompt starts
+- `Prompts` - Number of prompts before the scores are revealed
+
+🏷️ **Tags**
+- `Fun` - Easy Challenge with fun in focus
+- `Multiplayer` - Needs 2 or more players. Perfect for a little party!
 </details><details><summary><b>F.L.Y. Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/items/elytra.png' width='18'></summary>
 Fly with a new power through the sky like a hero! Sneak in midair to activate
 
@@ -291,7 +303,7 @@ If one player picks up an item, all others must collect the same item and amount
 - `Block Wrong Items` - Enabled: Picking up a wrong item is cancelled, Disabled: The player dies instead
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!
+- `Medium` - Slightly more difficult than normal Minecraft but still very doable
 - `Force` - You receive a task and are forced to finish it to proceed
 - `Multiplayer` - Needs 2 or more players. Perfect for a little party!<br>*Currently requires full access*
 </details><details><summary><b>Chunk Enter Randomizer</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/sculk_sensor.png' width='18'></summary>
@@ -360,8 +372,8 @@ The game will constantly change the speed which effects every action. Can you ke
 ---
 
 ⚙️ **Settings**
-- `Tick Speed` - The range in with the tick speed can change
-- `Shuffel Rate` - Timings between each tick shuffling
+- `Tick Speed` - Range of the game speed in ticks per second (20 = normal)
+- `Shuffle Rate` - Seconds between two speed changes
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
@@ -478,6 +490,7 @@ You can only move on your personal snake, which permanently move in your viewing
 
 ⚙️ **Settings**
 - `Speed` - Snake movement speed
+- `Length` - Length of the snake at the start. Every second level adds one block
 
 🏷️ **Tags**
 - `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
@@ -533,7 +546,7 @@ Only one player can see mobs but can't damage them. The other can't see mobs but
 ---
 
 ⚙️ **Settings**
-- `Random Roles`
+- `Random Roles` - Enabled: Roles are assigned randomly, Disabled: Every player picks a role
 
 🏷️ **Tags**
 - `Hard` - Good for everyone searching a Challenge!
@@ -576,7 +589,7 @@ Every entity/mob in your range will be boosted in the sky
 ---
 
 ⚙️ **Settings**
-- `Effect Radius`
+- `Effect Radius` - Range around you in which mobs get boosted
 - `Boost Power` - Mobs will fly higher on higher power
 - `Only Mobs` - Does not affect entities like items, boats, ...
 
@@ -722,6 +735,7 @@ Collect/find/kill the prompted goal to get the next. Player with the most points
 ⚙️ **Settings**
 - `Search Type` - All tasks that will randomly be prompted to find/collect
 - `Joker` - Amount of joker to skip a task
+- `Announcements` - Notify all players in chat when someone finds a goal
 
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus

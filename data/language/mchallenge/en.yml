@@ -478,7 +478,7 @@ items:
       l: "Compete against all other players<br>in this round based game!<br>First, you gather an item as fast as possible.<br>In the second phase, a random other<br>player needs to gather the same item faster!<br>You can still beat the game?"
     MINUTE_BATTLE:
       n: "Minute Battle"
-      l: "Everyone gets the same random task.<br>Do as much of it as you can until the<br>time is up, then the next one starts.<br>All scores stay secret until the big<br>reveal at the end! Teams count together"
+      l: "Everyone gets the same random task.<br>Do as much of it as you can until the<br>time is up, then the next one starts"
     RANDOMIZER_CHESTS:
       n: "Loot Randomizer"
       l: "Randomize all items in chest containers!"

@@ -466,7 +466,7 @@ items:
       l: "Spiele gegen alle anderen Spieler<br>in diesem Runden basierten Modus!<br>Zuerst sammelst du ein Item so schnell wie möglich.<br>In der zweiten Phase muss ein anderer<br>zufälliger Spieler dieses Item schneller sammeln!<br>Kannst du trotzdem MC durchspielen?"
     MINUTE_BATTLE:
       n: "Minutenduell"
-      l: "Alle bekommen die gleiche zufällige<br>Aufgabe. Schaffe so viel wie möglich, bis<br>die Zeit um ist, dann folgt die nächste.<br>Alle Ergebnisse bleiben bis zur großen<br>Auflösung geheim! Teams zählen zusammen"
+      l: "Alle bekommen die gleiche zufällige<br>Aufgabe. Schaffe so viel wie möglich, bis<br>die Zeit um ist, dann folgt die nächste"
     RANDOMIZER_CHESTS:
       n: "Loot Randomizer"
       l: "Alle Items in Inventarblöcken sind zufällig!"
