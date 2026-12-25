@@ -11,8 +11,7 @@
     "settings": [
       "time",
       "prevent"
-    ],
-    "new": true
+    ]
   },
   {
     "key": "CHUNK_RANDOMIZER",
@@ -20,6 +19,7 @@
     "block": "sculk_sensor",
     "tags": [
       "HARD",
+      "FREE",
       "RANDOMIZER"
     ],
     "settings": [
@@ -656,7 +656,8 @@
     ],
     "settings": [
       "random"
-    ]
+    ],
+    "new": true
   },
   {
     "key": "RANDOMIZER_MOBS",

@@ -48,6 +48,7 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
     HP_DRAIN(setOf(ChallengeTags.MEDIUM, ChallengeTags.FREE), Icon("SWEET_BERRIES"), true),
     STACK_LIMIT(setOf(ChallengeTags.HARD, ChallengeTags.FREE), Icon("BUNDLE"), true),
     MINUTE_BATTLE(setOf(ChallengeTags.FUN, ChallengeTags.FREE, ChallengeTags.MULTIPLAYER), Icon("GOLDEN_HELMET"), true),
+    CHUNK_RANDOMIZER(setOf(ChallengeTags.HARD, ChallengeTags.FREE, ChallengeTags.RANDOMIZER), Icon("SCULK_SENSOR"), true),
 
     COLLECT_BATTLE(setOf(ChallengeTags.FUN, ChallengeTags.FORCE), Icon("HEART_OF_THE_SEA")),
     IN_TIME(setOf(ChallengeTags.MEDIUM), Icon("CLOCK")),
@@ -90,7 +91,6 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
     DEATH_HUNT(setOf(ChallengeTags.FUN, ChallengeTags.FORCE), Icon("TOTEM_OF_UNDYING")),
     MLG(setOf(ChallengeTags.HARD), Icon("WATER_BUCKET")),
     BORDER(setOf(ChallengeTags.MEDIUM, ChallengeTags.FORCE), Icon("IRON_BARS")),
-    CHUNK_RANDOMIZER(setOf(ChallengeTags.HARD, ChallengeTags.RANDOMIZER), Icon("SCULK_SENSOR")),
     PARTNER_ITEMS(setOf(ChallengeTags.HARD, ChallengeTags.FORCE, ChallengeTags.MULTIPLAYER), Icon("BARREL"))
     ;
 
