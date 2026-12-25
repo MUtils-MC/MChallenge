@@ -46,6 +46,8 @@ dependencies {
     localRuntime(project(":challenge-fabric"))
     localRuntime(project(":challenge-dev"))
     "gametestCompileOnly"(project(":challenge-fabric"))
+    "gametestCompileOnly"(project(":challenge-common"))
+    "gametestCompileOnly"(project(":challenge-api"))
     if (providers.gradleProperty("sodium").isPresent) localRuntime("maven.modrinth:sodium:${property("sodiumVersion")}")
 }
 

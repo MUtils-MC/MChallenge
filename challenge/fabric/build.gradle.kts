@@ -14,7 +14,14 @@ loom {
         sourceSet(sourceSets["client"])
     }
     runs.register("fabricServer") { server() }
-    runs.register("fabricClient") { client() }
+    runs.register("fabricClient") {
+        client()
+        programArgs("--username", "Player")
+    }
+    runs.register("fabricClient2") {
+        client()
+        programArgs("--username", "Player2")
+    }
 }
 
 // "runGameTest" without a window, "runClientGameTest" opens the game
@@ -73,13 +80,13 @@ dependencies {
     if (providers.gradleProperty("sodium").isPresent) localRuntime("maven.modrinth:sodium:${property("sodiumVersion")}")
 }
 
-// "runFabricClient" also loads MTimer, to try both mods together. Game tests stay without it
+// "runFabricClient" and "runFabricClient2" also load MTimer, to try both mods together. Game tests stay without it
 val timerRuntime: Configuration by configurations.creating {
     isCanBeConsumed = false
     isTransitive = false
 }
 dependencies { timerRuntime(project(":timer-fabric")) }
-tasks.matching { it.name == "runFabricClient" }.configureEach { (this as JavaExec).classpath(timerRuntime) }
+tasks.matching { it.name == "runFabricClient" || it.name == "runFabricClient2" }.configureEach { (this as JavaExec).classpath(timerRuntime) }
 
 modrinth {
     projectId.set(properties["modrinthProjectId"] as String)

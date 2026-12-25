@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.level.portal.TeleportTransition
 import net.minecraft.world.phys.Vec3
+import kotlin.time.Duration
 
 abstract class CancellableEvent : GameEvent, Cancellable {
     override var cancelled = false
@@ -127,7 +128,12 @@ class ItemMergeEvent(val entity: ItemEntity, val other: ItemEntity) : Cancellabl
 class ChunkLoadEvent(val level: ServerLevel, val chunk: LevelChunk) : GameEvent
 
 // Between MUtils mods. Only called by the mods, never by the game. Lets MChallenge and MTimer start and stop each other when both are installed
-/** @param running false for paused and stopped */
-class ChallengeStatusEvent(val running: Boolean) : GameEvent
+/** @param running false for paused and stopped. @param deathsCount false when players just respawn, the timer ignores its death rules then */
+class ChallengeStatusEvent(val running: Boolean, val deathsCount: Boolean = true) : GameEvent
 /** Only the global timer, never personal ones */
 class TimerStatusEvent(val running: Boolean) : GameEvent
+/**
+ * A challenge makes the global timer its countdown, called every second. The end of it belongs to the challenge, the timer does nothing at 0.
+ * @param time zero hides the timer while there is nothing to count, null gives it back with its old time
+ */
+class TimerSyncEvent(val time: Duration?) : GameEvent

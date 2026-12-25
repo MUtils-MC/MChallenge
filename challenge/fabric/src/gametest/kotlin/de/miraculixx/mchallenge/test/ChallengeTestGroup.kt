@@ -23,6 +23,7 @@ import de.miraculixx.mchallenge.test.challenge.simple.LimitTests
 import de.miraculixx.mchallenge.test.challenge.worldChanging.SyncTests
 import de.miraculixx.mchallenge.test.challenge.misc.FallingTests
 import de.miraculixx.mchallenge.test.challenge.misc.TimerTests
+import de.miraculixx.mchallenge.test.challenge.multiplayer.MinuteBattleTests
 import de.miraculixx.mchallenge.test.challenge.multiplayer.MultiplayerTests
 import de.miraculixx.mchallenge.test.challenge.randomizer.RandomizerTests
 import de.miraculixx.mchallenge.test.challenge.simple.DamageRuleTests
@@ -48,7 +49,7 @@ object ChallengeTestGroups {
     val all = listOf(
         HPDrainTests, DamageRuleTests, NearbyTests, TickRateTests, MultiplayerTests, RandomizerTests,
         HuntTests, TimerTests, FallingTests, ChunkTests, WorldChangingTests, LimitTests, ItemDecayTests, LifeTests, TrailTests, MovementTests,
-        CollectTests, SharedTests, DropTests, SyncTests, NewWorldTests, MLGTests, DimSwapTests, ChunkRandomizerTests, GravityTests, GhostTests, BlockAsyncTests
+        CollectTests, SharedTests, DropTests, SyncTests, NewWorldTests, MLGTests, DimSwapTests, ChunkRandomizerTests, GravityTests, GhostTests, BlockAsyncTests, MinuteBattleTests
     )
     val selected get() = all.filter { it.selected }
 }

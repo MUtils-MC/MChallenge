@@ -5,6 +5,7 @@ import de.miraculixx.mutils.fabric.event.ChallengeStatusEvent
 import de.miraculixx.mutils.fabric.event.PlayerJoinEvent
 import de.miraculixx.mutils.fabric.event.PlayerQuitEvent
 import de.miraculixx.mutils.fabric.event.TimerStatusEvent
+import de.miraculixx.mutils.fabric.event.TimerSyncEvent
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -19,6 +20,11 @@ class TimerSession private constructor(val scope: ServerScope) {
     val personal: Map<UUID, FabricTimer> get() = saved.personal
     val rules = TimerRules(this)
     val display = TimerDisplay(this)
+    /** A challenge uses the global timer, but has nothing to count right now */
+    private var idle = false
+    /** False while a battle runs where players respawn and play on */
+    var deathsCount = true
+        private set
 
     /** Creates the personal timer of [uuid]. It starts hidden, with the look of the global timer, like on Paper */
     fun personal(uuid: UUID): FabricTimer = saved.personal.getOrPut(uuid) {
@@ -32,9 +38,9 @@ class TimerSession private constructor(val scope: ServerScope) {
     fun shown(player: ServerPlayer): FabricTimer? {
         val own = saved.personal[player.uuid]?.takeIf { it.visible }
         return when {
-            global.visible && global.running -> global
+            global.visible && global.running && !idle -> global
             own != null -> own
-            global.visible -> global
+            global.visible && !idle -> global
             else -> null
         }
     }
@@ -55,8 +61,19 @@ class TimerSession private constructor(val scope: ServerScope) {
 
     fun reset(timer: FabricTimer) {
         pause(timer)
-        timer.time = Duration.ZERO
+        if (timer.synced) timer.own = Duration.ZERO to timer.own!!.second else timer.time = Duration.ZERO
         changed(timer)
+    }
+
+    private fun sync(time: Duration?) {
+        val own = global.own ?: if (time == null) return else global.time to global.countUp
+        idle = time == Duration.ZERO
+        change(global) {
+            this.own = own.takeIf { time != null }
+            this.time = time ?: own.first
+            // A countdown without time could not be started again after a pause
+            countUp = if (time == null) own.second else idle
+        }
     }
 
     inline fun change(timer: FabricTimer, edit: FabricTimer.() -> Unit) {
@@ -71,7 +88,7 @@ class TimerSession private constructor(val scope: ServerScope) {
     }
 
     private fun tick() {
-        if (global.tick()) timeUp(global)
+        if (global.tick() && !global.synced) timeUp(global)
         if (global.running) TimerApi.tick(global.time)
         saved.personal.values.forEach { timer ->
             if (server.playerList.getPlayer(timer.owner!!) == null) return@forEach
@@ -98,9 +115,11 @@ class TimerSession private constructor(val scope: ServerScope) {
             TimerNetwork.forget(event.player)
         }
         scope.events.listen<ChallengeStatusEvent> { event ->
+            deathsCount = event.deathsCount
             if (event.running && start(global)) server.broadcast("command.resume", "MChallenge")
             if (!event.running && pause(global)) server.broadcast("command.pause", "MChallenge")
         }
+        scope.events.listen<TimerSyncEvent> { sync(it.time) }
         scope.tasks.run(period = 1) { tick() }
     }
 

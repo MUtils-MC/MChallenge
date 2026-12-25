@@ -28,6 +28,11 @@ class FabricTimer(val owner: UUID?) {
     var animator = 0f
         private set
 
+    /** Time and direction to go back to, while a challenge uses the timer as its countdown */
+    var own: Pair<Duration, Boolean>? = null
+        internal set
+    val synced get() = own != null
+
     val design get() = TimerConfig.designOrDefault(designId)
     val part get() = (if (running) design.running else design.idle) ?: TimerPresets.error.running!!
     val personal get() = owner != null
@@ -47,7 +52,7 @@ class FabricTimer(val owner: UUID?) {
         return time == Duration.ZERO
     }
 
-    fun toData() = TimerData(designId, time, visible, countUp, owner)
+    fun toData() = TimerData(designId, own?.first ?: time, visible, own?.second ?: countUp, owner)
 
     companion object {
         val STEP = 50.milliseconds

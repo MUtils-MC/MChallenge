@@ -28,6 +28,7 @@ import de.miraculixx.mchallenge.modules.mods.multiplayer.collectBattle.CollectBa
 import de.miraculixx.mchallenge.modules.mods.multiplayer.damageDuel.DamageDuell
 import de.miraculixx.mchallenge.modules.mods.multiplayer.hitOrder.HitOrder
 import de.miraculixx.mchallenge.modules.mods.multiplayer.limitedSkills.LimitedSkills
+import de.miraculixx.mchallenge.modules.mods.multiplayer.minuteBattle.MinuteBattle
 import de.miraculixx.mchallenge.modules.mods.multiplayer.mirror.Mirror
 import de.miraculixx.mchallenge.modules.mods.multiplayer.noSameItems.NoSameItem
 import de.miraculixx.mchallenge.modules.mods.multiplayer.partnerItems.PartnerItems
@@ -114,6 +115,7 @@ class StatusChanger {
             Challenges.ITEM_DECAY -> ItemDecay()
             Challenges.AREA_TIMER -> AreaTimer()
             Challenges.COLLECT_BATTLE -> CollectBattle()
+            Challenges.MINUTE_BATTLE -> MinuteBattle()
             Challenges.BLOCK_WORLD -> BlockWorld()
             Challenges.MINEFIELD_WORLD -> MineFieldWorld()
             Challenges.BLOCK_WALL -> BlockWall()

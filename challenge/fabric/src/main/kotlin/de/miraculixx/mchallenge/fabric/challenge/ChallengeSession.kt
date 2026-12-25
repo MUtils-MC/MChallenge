@@ -51,7 +51,8 @@ class ChallengeSession private constructor(val scope: ServerScope) {
         private set(value) {
             val wasRunning = field == ChallengeStatus.RUNNING
             field = value
-            if (wasRunning != (value == ChallengeStatus.RUNNING)) scope.events.call(ChallengeStatusEvent(value == ChallengeStatus.RUNNING))
+            val run = value == ChallengeStatus.RUNNING
+            if (wasRunning != run) scope.events.call(ChallengeStatusEvent(run, !run || active.all { it.challenge.deathsCount }))
         }
     var startErrors = emptyList<String>()
     val running get() = active.map { it.ctx.challenge }

@@ -42,6 +42,8 @@ import java.util.*
  * Every team gets its own next item, biome or mob. Who finds more wins. Jokers skip one and can not be dropped
  */
 class RivalsCollect(ctx: ChallengeContext) : FabricChallenge(ctx) {
+    override val deathsCount get() = false
+
     enum class Mode(val color: TextColor) { ITEMS(TextColor.color(0xFFFF80)), BIOMES(TextColor.color(0x80FF80)), MOBS(TextColor.color(0x80C0FF)) }
     private class Target(val mode: Mode, val key: String, val name: String, val icon: String?)
 

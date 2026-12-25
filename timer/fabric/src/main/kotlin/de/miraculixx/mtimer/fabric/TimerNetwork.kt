@@ -11,11 +11,11 @@ import net.minecraft.server.level.ServerPlayer
 import java.util.*
 import kotlin.time.Duration.Companion.milliseconds
 
-/** What the HUD of a player with the mod shows. [time] in ms, the client counts on by itself while [running] */
+/** What the HUD of a player with the mod shows. [time] in ms, the client counts on by itself while [running]. With [synced] the challenge plays the ticks */
 @Serializable
 data class TimerHudState(
     val visible: Boolean, val running: Boolean = false, val countUp: Boolean = true, val time: Long = 0, val design: TimerDesign? = null,
-    val personal: Boolean = false, val animator: Float = 0f
+    val personal: Boolean = false, val animator: Float = 0f, val synced: Boolean = false
 )
 
 @Serializable

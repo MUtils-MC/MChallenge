@@ -59,6 +59,7 @@ object FabricChallenges {
         register(Challenges.NO_SAME_ITEM, ClientSupport.OPTIONAL, ::NoSameItem)
         register(Challenges.RIVALS_COLLECT, ClientSupport.OPTIONAL, ::RivalsCollect)
         register(Challenges.COLLECT_BATTLE, ClientSupport.OPTIONAL, ::CollectBattle)
+        register(Challenges.MINUTE_BATTLE, ClientSupport.OPTIONAL, ::MinuteBattle)
         register(Challenges.TRON, ClientSupport.OPTIONAL, ::Tron)
         register(Challenges.SNAKE, ClientSupport.OPTIONAL, ::Snake)
         register(Challenges.BORDER, ClientSupport.OPTIONAL, ::Border)

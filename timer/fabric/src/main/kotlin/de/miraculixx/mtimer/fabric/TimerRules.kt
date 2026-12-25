@@ -127,6 +127,7 @@ class TimerRules(private val session: TimerSession) {
     }
 
     private fun playerDied(player: ServerPlayer) {
+        if (!session.deathsCount) return
         val pos = GlobalPos(player.level().dimension(), player.blockPosition())
         if (rules.specOnDeath) deaths[player.uuid] = pos
         if (goals.playerDeath) {

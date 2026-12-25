@@ -148,7 +148,7 @@ object TimerHud {
         animator = TimerFormat.animate(animator, part(design, state.running).animationSpeed)
         if (!state.running) return
         time = (time + if (state.countUp) 50 else -50).coerceAtLeast(0)
-        plate.countdown(time, true, state.countUp, state.visible)
+        plate.countdown(time, true, state.countUp, !state.synced)
     }
 
     private fun part(design: TimerDesign, running: Boolean) = (if (running) design.running else design.idle) ?: TimerPresets.error.running!!

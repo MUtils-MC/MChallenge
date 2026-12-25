@@ -47,6 +47,7 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
     GRAVITY(setOf(ChallengeTags.MEDIUM, ChallengeTags.FREE), Icon("SAND"), true),
     HP_DRAIN(setOf(ChallengeTags.MEDIUM, ChallengeTags.FREE), Icon("SWEET_BERRIES"), true),
     STACK_LIMIT(setOf(ChallengeTags.HARD, ChallengeTags.FREE), Icon("BUNDLE"), true),
+    MINUTE_BATTLE(setOf(ChallengeTags.FUN, ChallengeTags.FREE, ChallengeTags.MULTIPLAYER), Icon("GOLDEN_HELMET"), true),
 
     COLLECT_BATTLE(setOf(ChallengeTags.FUN, ChallengeTags.FORCE), Icon("HEART_OF_THE_SEA")),
     IN_TIME(setOf(ChallengeTags.MEDIUM), Icon("CLOCK")),
@@ -105,7 +106,7 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
             HP_DRAIN, DAMAGE_MULTIPLIER, DAMAGER, VAMPIRE, ANVIL_CRUSHER, STAY_AWAY, NO_DOUBLE_KILL, IN_TIME, MLG -> ChallengeCategory.HEALTH
             FLY, GRAVITY, BOOST_UP, ROCKET, TRAFFIC_LIGHT, SNAKE, GHOST, CHECKPOINTS -> ChallengeCategory.MOVEMENT
             DISABLED, RIGHT_TOOL, STACK_LIMIT, ITEM_DECAY, AREA_TIMER, TICK_RATE, RHYTHM_CRAFT -> ChallengeCategory.RULES
-            BLOCK_ASYNC, COLLECT_BATTLE, DAMAGE_DUELL, HIT_ORDER, LIMITED_SKILLS, MIRROR, NO_SAME_ITEM, PARTNER_ITEMS, RIVALS_COLLECT,
+            BLOCK_ASYNC, COLLECT_BATTLE, DAMAGE_DUELL, HIT_ORDER, LIMITED_SKILLS, MINUTE_BATTLE, MIRROR, NO_SAME_ITEM, PARTNER_ITEMS, RIVALS_COLLECT,
             TRON -> ChallengeCategory.MULTIPLAYER
         }
 
@@ -312,6 +313,11 @@ enum class Challenges(val filter: Set<ChallengeTags>, val icon: Icon, val status
                 "maxSetTime" to ChallengeIntSetting("CLOCK", 600, "s", max = 1200, min = 60, step = 10),
                 "cooldown" to ChallengeIntSetting("HOPPER", 180, "s", max = 600, min = 30, step = 10),
                 "bufferTime" to ChallengeIntSetting("NETHER_STAR", 10, "s", max = 120, min = 0, step = 5)
+            )
+
+            MINUTE_BATTLE -> mapOf(
+                "time" to ChallengeIntSetting("CLOCK", 20, "min", max = 60, min = 1),
+                "prompts" to ChallengeIntSetting("PAPER", 4, max = 10, min = 1)
             )
 
             BLOCK_WORLD -> mapOf()

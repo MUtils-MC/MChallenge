@@ -158,6 +158,29 @@ event:
     register: "Du hast <green><input-1></green> als Gegenstand registriert! Jetzt musst du warten, bis alle anderen Spieler ihre Items registrieren"
     startHunt: "<grey>Alle Spieler haben ihre Gegenstände gesammelt! Jetzt musst du <blue><input-1></blue> schneller finden als <blue><input-2></blue> <dark_gray>(<input-3>)"
     startCooldown: "<green>Runde <input-1> beendet!</green>"
+  minuteBattle:
+    players: "<red>Minutenduell braucht mindestens 2 Spieler oder Teams!"
+    next: "<grey>Aufgabe <input-1> von <input-2>: "
+    done: "Die Zeit ist um"
+    final: "Endstand"
+    prompt:
+      MOBS: "Töte Mobs"
+      MOB: "Töte: <input-1>"
+      MOB_KINDS: "Töte verschiedene Mobs"
+      ORES: "Baue Erze ab"
+      ORE: "Baue ab: <input-1>"
+      BLOCKS: "Baue Blöcke ab"
+      BLOCK_KINDS: "Baue verschiedene Blöcke ab"
+      ITEM: "Am Ende im Inventar: <input-1>"
+      ITEM_KINDS: "Am Ende verschiedene Items im Inventar"
+      FOOD: "Iss Nahrung"
+      FOOD_KINDS: "Iss verschiedene Nahrung"
+      CRAFT_KINDS: "Stelle verschiedene Items her"
+      DISTANCE: "Lege Strecke zu Fuß zurück"
+      JUMPS: "Springe"
+      DAMAGE: "Verursache Schaden"
+      BREED: "Züchte Tiere"
+      FISH: "Fange Fische"
   rivalCollect:
     noMode: "<red>Rivals Collect hat keinen Modus aktiviert! Aktiviere mindestens einen"
     notRunning: "<red>Rivals Collect läuft nicht"
@@ -441,6 +464,9 @@ items:
     COLLECT_BATTLE:
       n: "Sammelkampf"
       l: "Spiele gegen alle anderen Spieler<br>in diesem Runden basierten Modus!<br>Zuerst sammelst du ein Item so schnell wie möglich.<br>In der zweiten Phase muss ein anderer<br>zufälliger Spieler dieses Item schneller sammeln!<br>Kannst du trotzdem MC durchspielen?"
+    MINUTE_BATTLE:
+      n: "Minutenduell"
+      l: "Alle bekommen die gleiche zufällige<br>Aufgabe. Schaffe so viel wie möglich, bis<br>die Zeit um ist, dann folgt die nächste.<br>Alle Ergebnisse bleiben bis zur großen<br>Auflösung geheim! Teams zählen zusammen"
     RANDOMIZER_CHESTS:
       n: "Loot Randomizer"
       l: "Alle Items in Inventarblöcken sind zufällig!"
@@ -837,6 +863,13 @@ items:
       bufferTime:
         n: "Zusätzliche Zeit"
         l: "Time that will be added<br>to each registration time to<br>prevent instant locking"
+    MINUTE_BATTLE:
+      time:
+        n: "Zeit pro Aufgabe"
+        l: "Minuten, bis das Ergebnis zählt<br>und die nächste Aufgabe startet"
+      prompts:
+        n: "Aufgaben"
+        l: "Anzahl der Aufgaben, bevor<br>die Ergebnisse gezeigt werden"
     RANDOMIZER_CHESTS:
       enchanting:
         n: "Zufällige Verzauberungen"

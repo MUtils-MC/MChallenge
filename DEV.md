@@ -4,6 +4,7 @@ Contains some shortcuts that i often need for development, like gradle tasks.
 
 ## Run Clients
 - `./gradlew :challenge-fabric:runFabricClient` - MChallenge client run
+- `./gradlew :challenge-fabric:runFabricClient2` - Second MChallenge client (`Player2`, same run folder)
 - `./gradlew :challenge-dev:runVanillaClient`   - Vanilla client for testing
 
 ## Run Servers

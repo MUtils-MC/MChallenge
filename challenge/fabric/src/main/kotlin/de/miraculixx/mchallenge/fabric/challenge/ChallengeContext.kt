@@ -10,10 +10,12 @@ import de.miraculixx.mutils.fabric.event.GameEvent
 import de.miraculixx.mutils.fabric.event.Listener
 import de.miraculixx.mutils.fabric.event.PlayerJoinEvent
 import de.miraculixx.mutils.fabric.event.PlayerRespawnEvent
+import de.miraculixx.mutils.fabric.event.TimerSyncEvent
 import de.miraculixx.mutils.fabric.task.Task
 import kotlinx.serialization.KSerializer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.LivingEntity
+import kotlin.time.Duration.Companion.seconds
 
 /** Everything one running challenge owns */
 class ChallengeContext(val session: ChallengeSession, val challenge: Challenges, run: Int) {
@@ -21,6 +23,7 @@ class ChallengeContext(val session: ChallengeSession, val challenge: Challenges,
     internal val listeners = ArrayList<Pair<Listener<*>, Boolean>>()
     private val tasks = ArrayList<Task>()
     private val displays = ArrayList<Display>()
+    private var timerSynced = false
     internal val network = ChallengeNetwork(this, run)
     private val settings = session.data(challenge).settings.flatten()
 
@@ -69,6 +72,12 @@ class ChallengeContext(val session: ChallengeSession, val challenge: Challenges,
     /** @param look name of a drawing the client part registered in `ClientDisplays.look`, the title plate without */
     fun display(id: String, icon: String? = null, look: String? = null) = session.displays.create("${challenge.name}.$id", icon, look).also { displays.add(it) }
 
+    /** With MTimer installed, the global timer shows this countdown until the challenge stops. Call it every second, 0 hides the timer */
+    fun syncTimer(seconds: Int) {
+        timerSynced = true
+        events.call(TimerSyncEvent(seconds.seconds))
+    }
+
     /** A [Displays.BADGE] at the top left. Players without the mod get nothing */
     fun badge(id: String, icon: String? = null) = session.displays.create("${challenge.name}.$id", icon, Displays.BADGE, false).also { displays.add(it) }
 
@@ -101,5 +110,6 @@ class ChallengeContext(val session: ChallengeSession, val challenge: Challenges,
         network.close()
         listeners.forEach { it.first.unregister() }
         tasks.forEach { it.cancel() }
+        if (timerSynced) events.call(TimerSyncEvent(null))
     }
 }

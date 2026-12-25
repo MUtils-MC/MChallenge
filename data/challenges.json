@@ -365,6 +365,21 @@
     ]
   },
   {
+    "key": "MINUTE_BATTLE",
+    "version": 141,
+    "item": "golden_helmet",
+    "tags": [
+      "FUN",
+      "FREE",
+      "MULTIPLAYER"
+    ],
+    "settings": [
+      "time",
+      "prompts"
+    ],
+    "new": true
+  },
+  {
     "key": "COLLECT_BATTLE",
     "version": 105,
     "item": "heart_of_the_sea",

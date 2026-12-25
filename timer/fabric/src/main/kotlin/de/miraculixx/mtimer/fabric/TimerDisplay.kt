@@ -54,7 +54,7 @@ class TimerDisplay(private val session: TimerSession) {
     private fun sendHud(player: ServerPlayer) {
         val timer = session.shown(player)
         val state = if (timer == null) TimerHudState(false)
-        else TimerHudState(true, timer.running, timer.countUp, timer.time.inWholeMilliseconds, timer.design, timer.personal, timer.animator)
+        else TimerHudState(true, timer.running, timer.countUp, timer.time.inWholeMilliseconds, timer.design, timer.personal, timer.animator, timer.synced)
         CoreNetwork.send(player, TimerChannels.HUD, state)
     }
 

@@ -176,6 +176,29 @@ event:
     register: "You registered <green><input-1></green> as your item! Now you have to wait for all other players to register their items"
     startHunt: "<grey>All players gathered their items! Now you have to find <blue><input-1></blue> faster then <blue><input-2></blue> <dark_gray>(<input-3>)"
     startCooldown: "<green>Round <input-1> finished!</green>"
+  minuteBattle:
+    players: "<red>Minute Battle needs at least 2 players or teams!"
+    next: "<grey>Prompt <input-1> of <input-2>: "
+    done: "Time is up"
+    final: "Final Ranking"
+    prompt:
+      MOBS: "Kill Mobs"
+      MOB: "Kill: <input-1>"
+      MOB_KINDS: "Kill Different Mobs"
+      ORES: "Mine Ores"
+      ORE: "Mine: <input-1>"
+      BLOCKS: "Mine Blocks"
+      BLOCK_KINDS: "Mine Different Blocks"
+      ITEM: "Hold at the End: <input-1>"
+      ITEM_KINDS: "Hold Different Items at the End"
+      FOOD: "Eat Food"
+      FOOD_KINDS: "Eat Different Food"
+      CRAFT_KINDS: "Craft Different Items"
+      DISTANCE: "Travel on Foot"
+      JUMPS: "Jump"
+      DAMAGE: "Deal Damage"
+      BREED: "Breed Animals"
+      FISH: "Catch Fish"
   rivalCollect:
     noMode: "<red>Rivals Collect has no mode enabled! Enable at least one"
     notRunning: "<red>Rivals Collect is not running"
@@ -453,6 +476,9 @@ items:
     COLLECT_BATTLE:
       n: "Collect Battle"
       l: "Compete against all other players<br>in this round based game!<br>First, you gather an item as fast as possible.<br>In the second phase, a random other<br>player needs to gather the same item faster!<br>You can still beat the game?"
+    MINUTE_BATTLE:
+      n: "Minute Battle"
+      l: "Everyone gets the same random task.<br>Do as much of it as you can until the<br>time is up, then the next one starts.<br>All scores stay secret until the big<br>reveal at the end! Teams count together"
     RANDOMIZER_CHESTS:
       n: "Loot Randomizer"
       l: "Randomize all items in chest containers!"
@@ -867,6 +893,13 @@ items:
       bufferTime:
         n: "Extra Time"
         l: "Time that will be added<br>to each registration time to<br>prevent instant locking"
+    MINUTE_BATTLE:
+      time:
+        n: "Time per Prompt"
+        l: "Minutes until the score counts<br>and the next prompt starts"
+      prompts:
+        n: "Prompts"
+        l: "Number of prompts before<br>the scores are revealed"
     RANDOMIZER_CHESTS:
       enchanting:
         n: "Random Enchants"

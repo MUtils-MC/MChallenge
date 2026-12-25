@@ -1,6 +1,11 @@
 package de.miraculixx.mtimer.test
 
 import com.mojang.serialization.JsonOps
+import de.miraculixx.challenge.api.modules.challenges.ChallengeStatus
+import de.miraculixx.mchallenge.fabric.challenge.ChallengeSession
+import de.miraculixx.mchallenge.fabric.mods.multiplayer.MinuteBattle
+import de.miraculixx.mchallenge.modules.challenges.Challenges
+import de.miraculixx.mchallenge.modules.challenges.setText
 import de.miraculixx.mtimer.data.TimerPresets
 import de.miraculixx.mtimer.fabric.*
 import de.miraculixx.mutils.fabric.ServerScope
@@ -65,6 +70,8 @@ class TimerTests {
         val player = helper.player()
         lateinit var other: net.minecraft.server.level.ServerPlayer
         lateinit var own: FabricTimer
+        val challenges = ChallengeSession.of(server)!!
+        lateinit var battle: MinuteBattle
         helper.run("timer reset")
         helper.run("timer direction up")
         helper.run("timer rule freezeWorld false")
@@ -141,6 +148,62 @@ class TimerTests {
                 scope.events.call(ChallengeStatusEvent(false))
                 checkEquals(false, global.running, "challenges paused the timer")
                 checkEquals(listOf(true, false), statuses, "one event each")
+            }
+            .thenExecute {
+                // Minute Battle uses the timer as its countdown, 0 only ends the prompt
+                statuses.clear()
+                other = helper.player()
+                helper.player("rival")
+                helper.run("timer time set 1h")
+                challenges.data(Challenges.MINUTE_BATTLE).apply {
+                    active = true
+                    settings["time"]!!.setText("1")
+                    settings["prompts"]!!.setText("2")
+                }
+                check(challenges.start(), "battle started")
+                battle = challenges.instance(Challenges.MINUTE_BATTLE) as MinuteBattle
+                checkEquals(1.minutes to false, global.time to global.countUp, "countdown of the prompt")
+                checkEquals(1.hours to true, global.toData().let { it.time to it.countingUp }, "saved with the old time")
+                battle.timeLeft = 3
+            }
+            .thenExecuteAfter(25) {
+                check(global.time in 1.seconds..2.seconds, "follows the prompt: ${global.time}")
+                helper.run("timer pause")
+                checkEquals(ChallengeStatus.PAUSED, challenges.status, "battle paused with the timer")
+                helper.run("timer start")
+                checkEquals(ChallengeStatus.RUNNING, challenges.status, "battle resumed with the timer")
+                statuses.clear()
+            }
+            .thenExecuteAfter(60) {
+                check(global.time > 55.seconds, "next prompt after 0: ${global.time}")
+                checkEquals(global, session.shown(other), "shown during a prompt")
+                // Players respawn and play on, although the death rules are on
+                helper.run("timer goal playerDeath true")
+                helper.run("timer rule punishment KICK")
+                other.kill(helper.level)
+                checkEquals(true to ChallengeStatus.RUNNING, global.running to challenges.status, "death in a battle")
+                other = server.playerList.respawn(other, false, net.minecraft.world.entity.Entity.RemovalReason.KILLED)
+                checkEquals(GameType.SURVIVAL, other.gameMode(), "no spectator after a death in a battle")
+                battle.timeLeft = 1
+            }
+            .thenExecuteAfter(40) {
+                check(server.playerList.getPlayer(other.uuid) != null, "not kicked for the death")
+                checkEquals(null, session.shown(other), "hidden during the reveal")
+                checkEquals(emptyList(), statuses, "0 neither pauses nor ends anything")
+                checkEquals(true to ChallengeStatus.RUNNING, global.running to challenges.status, "both still running")
+                helper.run("timer pause")
+                helper.run("timer start")
+                checkEquals(ChallengeStatus.RUNNING, challenges.status, "resumed during the reveal")
+                challenges.stop()
+                checkEquals(false, global.running, "stopped with the battle")
+                checkEquals(true, session.deathsCount, "deaths count again")
+                helper.run("timer goal playerDeath false")
+                helper.run("timer rule punishment OFF")
+                checkEquals(1.hours to true, global.time to global.countUp, "old time is back")
+                challenges.data(Challenges.MINUTE_BATTLE).active = false
+                challenges.reset(Challenges.MINUTE_BATTLE)
+                helper.remove(other)
+                helper.remove(server.playerList.getPlayer("rival")!!)
             }
             .thenExecute {
                 listener.unregister()
