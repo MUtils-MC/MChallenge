@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mtimer_test",
+  "version": "1",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [{ "adapter": "kotlin", "value": "de.miraculixx.mtimer.test.TimerTests" }],
+    "fabric-client-gametest": [{ "adapter": "kotlin", "value": "de.miraculixx.mtimer.test.TimerClientTests" }]
+  },
+  "depends": { "mtimer": "*" }
+}

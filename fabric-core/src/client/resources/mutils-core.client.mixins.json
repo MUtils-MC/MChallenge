@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "de.miraculixx.mutils.fabric.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "EntityRenderDispatcherMixin",
+    "EntityRendererMixin",
+    "GuiGraphicsExtractorMixin",
+    "LevelExtractorMixin",
+    "MinecraftMixin",
+    "RenderSectionRegionMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

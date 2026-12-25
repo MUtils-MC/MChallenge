@@ -16,9 +16,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'corretto'
-          java-version: '21'
+          java-version: '25'
 
       - name: Sync README
         run: |
           ./gradlew craftReadme -PmodrinthToken=${{ env.MODRINTH_TOKEN }}
-          ./gradlew modrinthSyncBody -PmodrinthToken=${{ env.MODRINTH_TOKEN }}
+          ./gradlew :challenge-paper:modrinthSyncBody -PmodrinthToken=${{ env.MODRINTH_TOKEN }}

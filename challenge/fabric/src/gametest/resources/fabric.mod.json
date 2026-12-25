@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mchallenge_test",
+  "version": "1",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      { "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.core.EventTests" },
+      { "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.core.SessionTests" },
+      { "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.core.UtilityTests" }
+    ],
+    "fabric-client-gametest": [{ "adapter": "kotlin", "value": "de.miraculixx.mchallenge.test.ClientTestRunner" }]
+  },
+  "depends": { "mchallenge": "*" }
+}
