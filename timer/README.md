@@ -17,7 +17,7 @@ All commands (except config commands) can be used with `/timer` for globale time
 | /timer **language** | `mutils.command.timer-config` | Switch between languages |
 | /timer **config** | `mutils.command.timer-config` | Reload/ Reset/ Save your configuration |
 
-![GUI](https://cdn.modrinth.com/data/kTmEpjUi/images/d5841d206994834ce297824cdde799875e6e0c3e.gif)
+![GUI](https://cdn.modrinth.com/data/kTmEpjUi/images/5777c2e9659a02134587145384d4ebac222b1bfd.webp)
 
 ## Create & Share Designs
 The timer provides a complete design creator inside an easy to use GUI. Custom designs support:
@@ -27,13 +27,16 @@ The timer provides a complete design creator inside an easy to use GUI. Custom d
 - Custom animations like gradients
 
 [Adventure MiniMessage](https://webui.adventure.kyroi.net) styling is supported! All designs are saved in a separate json file.<br>
-You can share your best designs in our global designs library for everyone to use or browse for designs you like to use yourself (Does not work in BETA!).
+
+![Editor GUI](https://cdn.modrinth.com/data/kTmEpjUi/images/9e86846ad61a66c18baf15a9452ae2230a51a6eb.webp)
 
 
-
-> ![timer1](https://cdn-raw.modrinth.com/data/kTmEpjUi/images/4811eff64f2b513797faa3e52607688b466f4b22.webp)
-> ![timer2](https://cdn-raw.modrinth.com/data/kTmEpjUi/images/a579978b2e8f191376ef6a98a51fa6eacb687b23.webp) 
-> ![timer3](https://cdn-raw.modrinth.com/data/kTmEpjUi/images/8c2b9473f8294acbb678759e3f3f76faffba1c9c.webp)
+## Rules & Goals
+This timer mod is not just a simple display, you can configure it to a smart assistent for your desire!
+- Freeze World & Players on pause
+- Spectator rules for death or late joins
+- Auto-completion on boss kills or failure on death w/ announcement
+- Empty server handling
 
 
 ## Support & FAQ
@@ -64,10 +67,3 @@ timerAPI.onStartLogic { // Add your own logic to the timer
     print("Timer Started")
 }
 ```
-
-## Privacy
-M-Timer communicates with the [MUtils.de](https://mutils.de) servers for:
-- version checking (normaly only on startup) (disabled in BETA)
-- public design library access (only on manual access) (disabled in BETA)
-
-While communicating the server IP is shared but not saved on our servers. Uploading/ downloading from the public design library requires account authentication

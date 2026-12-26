@@ -11,7 +11,8 @@
     "settings": [
       "time",
       "prevent"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/PARTNER_ITEMS.webp"
   },
   {
     "key": "CHUNK_RANDOMIZER",
@@ -26,7 +27,8 @@
       "onlyNew",
       "mode"
     ],
-    "new": true
+    "new": true,
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/CHUNK_RANDOMIZER.webp"
   },
   {
     "key": "BORDER",
@@ -39,7 +41,8 @@
     "settings": [
       "radius",
       "mode"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BORDER.webp"
   },
   {
     "key": "STACK_LIMIT",
@@ -75,7 +78,8 @@
     "tags": [
       "FUN",
       "FORCE"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DEATH_HUNT.webp"
   },
   {
     "key": "RHYTHM_CRAFT",
@@ -97,7 +101,8 @@
     "settings": [
       "ticks",
       "timings"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/TICK_RATE.webp"
   },
   {
     "key": "HIT_ORDER",
@@ -110,7 +115,8 @@
       "wrongDamage",
       "randomOrder",
       "visual"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/HIT_ORDER.webp"
   },
   {
     "key": "WORLD_DECAY",
@@ -122,7 +128,8 @@
     "settings": [
       "delay",
       "steps"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/WORLD_DECAY.webp"
   },
   {
     "key": "CHUNK_SYNC",
@@ -133,7 +140,8 @@
     ],
     "settings": [
       "env"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/CHUNK_SYNC.webp"
   },
   {
     "key": "LOW_VISION",
@@ -144,7 +152,8 @@
     ],
     "settings": [
       "amount"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/LOW_VISION.webp"
   },
   {
     "key": "HP_DRAIN",
@@ -157,7 +166,8 @@
     "settings": [
       "percentage",
       "interval"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/HP_DRAIN.webp"
   },
   {
     "key": "VAMPIRE",
@@ -173,7 +183,7 @@
       "healthToBlood",
       "bloodLoose"
     ],
-    "preview": "https://cdn.modrinth.com/data/5fu9B7as/images/0121ca13ee7dd2c7e01dd094993dfb40076f1445.png"
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/VAMPIRE.webp"
   },
   {
     "key": "TRAFFIC_LIGHT",
@@ -189,7 +199,7 @@
       "red",
       "damage"
     ],
-    "preview": "https://cdn.modrinth.com/data/5fu9B7as/images/a66a37db5e36f6c404276270036ab64b04ef9581.png"
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/TRAFFIC_LIGHT.webp"
   },
   {
     "key": "TRON",
@@ -217,7 +227,8 @@
       "interact",
       "misc",
       "damage"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DISABLED.webp"
   },
   {
     "key": "MOB_HUNT",
@@ -227,7 +238,8 @@
       "FUN",
       "FREE",
       "FORCE"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/MOB_HUNT.webp"
   },
   {
     "key": "ITEM_HUNT",
@@ -237,7 +249,8 @@
       "FUN",
       "FREE",
       "FORCE"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ITEM_HUNT.webp"
   },
   {
     "key": "MIRROR",
@@ -307,7 +320,8 @@
     ],
     "settings": [
       "breakAll"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/CHUNK_CLEARER.webp"
   },
   {
     "key": "ANVIL_CRUSHER",
@@ -323,7 +337,7 @@
       "radius",
       "height"
     ],
-    "preview": "https://cdn.modrinth.com/data/5fu9B7as/images/b5cffbdd45163c00ccd9c6285838441b85c4aa11.gif"
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ANVIL_CRUSHER.webp"
   },
   {
     "key": "ITEM_DECAY",
@@ -336,7 +350,7 @@
     "settings": [
       "time"
     ],
-    "preview": "https://cdn.modrinth.com/data/5fu9B7as/images/302724789135d5374cb8eff5ecd5281a5e6a2376.gif"
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ITEM_DECAY.webp"
   },
   {
     "key": "AREA_TIMER",
@@ -350,7 +364,8 @@
       "time",
       "global",
       "mode"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/AREA_TIMER.webp"
   },
   {
     "key": "DAMAGE_MULTIPLIER",
@@ -362,7 +377,8 @@
     ],
     "settings": [
       "multiplier"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DAMAGE_MULTIPLIER.webp"
   },
   {
     "key": "MINUTE_BATTLE",
@@ -377,7 +393,8 @@
       "time",
       "prompts"
     ],
-    "new": true
+    "new": true,
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/MINUTE_BATTLE.webp"
   },
   {
     "key": "COLLECT_BATTLE",
@@ -392,7 +409,7 @@
       "cooldown",
       "bufferTime"
     ],
-    "preview": "https://cdn.modrinth.com/data/5fu9B7as/images/30ae375024f29f65e1279534d4c7c93f4ef83257.png"
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/COLLECT_BATTLE.webp"
   },
   {
     "key": "FLY",
@@ -419,7 +436,7 @@
       "eTime",
       "hpTime"
     ],
-    "preview": "https://cdn.modrinth.com/data/5fu9B7as/images/5f51770bd5fb89c82c625db82f4633007f402f59.gif"
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/IN_TIME.webp"
   },
   {
     "key": "MOB_BLOCKS",
@@ -466,7 +483,8 @@
     "settings": [
       "speed",
       "length"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/SNAKE.webp"
   },
   {
     "key": "REALISTIC",
@@ -487,7 +505,8 @@
       "radius",
       "adventure",
       "glide"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/GHOST.webp"
   },
   {
     "key": "BLOCK_ASYNC",
@@ -513,7 +532,8 @@
       "lives",
       "sync",
       "info"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/NO_SAME_ITEM.webp"
   },
   {
     "key": "LIMITED_SKILLS",
@@ -537,7 +557,8 @@
     ],
     "settings": [
       "goal"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RUN_RANDOMIZER.webp"
   },
   {
     "key": "DAMAGE_DUELL",
@@ -560,7 +581,8 @@
     ],
     "settings": [
       "delay"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ONE_BIOME.webp"
   },
   {
     "key": "BOOST_UP",
@@ -573,7 +595,8 @@
       "radius",
       "boost",
       "mode"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BOOST_UP.webp"
   },
   {
     "key": "RIGHT_TOOL",
@@ -608,7 +631,8 @@
     ],
     "settings": [
       "delay"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/GRAVITY.webp"
   },
   {
     "key": "STAY_AWAY",
@@ -619,7 +643,8 @@
     ],
     "settings": [
       "distance"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/STAY_AWAY.webp"
   },
   {
     "key": "RANDOMIZER_BLOCK",
@@ -631,7 +656,8 @@
     ],
     "settings": [
       "random"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RANDOMIZER_BLOCK.webp"
   },
   {
     "key": "RANDOMIZER_ENTITY",
@@ -644,7 +670,8 @@
     "settings": [
       "random",
       "itemMode"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RANDOMIZER_ENTITY.webp"
   },
   {
     "key": "RANDOMIZER_BIOMES",
@@ -706,7 +733,8 @@
     "settings": [
       "times",
       "objects"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/FORCE_COLLECT.webp"
   },
   {
     "key": "NO_DOUBLE_KILL",
@@ -730,7 +758,8 @@
       "mode",
       "damage",
       "interval"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DAMAGER.webp"
   },
   {
     "key": "RIVALS_COLLECT",
@@ -745,7 +774,8 @@
       "mode",
       "joker",
       "announce"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RIVALS_COLLECT.webp"
   },
   {
     "key": "ROCKET",
@@ -756,7 +786,8 @@
     ],
     "settings": [
       "capacity"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ROCKET.webp"
   },
   {
     "key": "BLOCK_WORLD",
@@ -764,7 +795,8 @@
     "block": "diamond_block",
     "tags": [
       "FUN"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BLOCK_WORLD.webp"
   },
   {
     "key": "MINEFIELD_WORLD",
@@ -775,7 +807,8 @@
     ],
     "settings": [
       "density"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/MINEFIELD_WORLD.webp"
   },
   {
     "key": "BLOCK_WALL",
@@ -787,6 +820,7 @@
     "settings": [
       "material",
       "delay"
-    ]
+    ],
+    "preview": "https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BLOCK_WALL.webp"
   }
 ]

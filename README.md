@@ -57,6 +57,8 @@ Every chunk you enter triggers a random action! Fight a locked in mob, suffer a 
 🏷️ **Tags**
 - `Hard` - Good for everyone searching a Challenge!
 - `Randomizer` - Parts of Minecraft are randomized and change each play through
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/CHUNK_RANDOMIZER.webp)
 </details><details><summary><b>Onestack (Stack limit)</b> ▪ <img src='https://mutils.net/images/mc/grab/items/bundle.png' width='18'></summary>
 You can only hold one item on each slot in your inventory! Can be modified up to 99 items
 
@@ -80,6 +82,8 @@ Every few minutes your max health will be reduced by a given percentage. Better 
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/HP_DRAIN.webp)
 </details><details><summary><b>Vampire Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/items/ghast_tear.png' width='18'></summary>
 Welcome to the world of darkness! Light will drain your blood. Kill mobs to gain their blood and sneak on killing to gather a blood pack (heal)
 
@@ -94,7 +98,7 @@ Welcome to the world of darkness! Light will drain your blood. Kill mobs to gain
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
 
-![Challenge Preview](https://cdn.modrinth.com/data/5fu9B7as/images/0121ca13ee7dd2c7e01dd094993dfb40076f1445.png)
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/VAMPIRE.webp)
 </details><details><summary><b>Traffic Lights</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/redstone_lamp.png' width='18'></summary>
 You are trapped on the road. You are only allowed to move on green lights. If you move on red, you get punished
 
@@ -109,7 +113,7 @@ You are trapped on the road. You are only allowed to move on green lights. If yo
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
 
-![Challenge Preview](https://cdn.modrinth.com/data/5fu9B7as/images/a66a37db5e36f6c404276270036ab64b04ef9581.png)
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/TRAFFIC_LIGHT.webp)
 </details><details><summary><b>Snake Path</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/light_blue_concrete.png' width='18'></summary>
 Every player creates a path on walking. But be carefully! You are not allowed to touch it ever again...
 
@@ -135,6 +139,8 @@ Disable certain key features to challenge your self. Additionally a damage punis
 
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DISABLED.webp)
 </details><details><summary><b>Mob Hunt</b> ▪ <img src='https://mutils.net/images/mc/grab/items/phantom_spawn_egg.png' width='18'></summary>
 Kill all Mobs in a given order to finish! Use /mobhunt to modify
 
@@ -146,6 +152,8 @@ Kill all Mobs in a given order to finish! Use /mobhunt to modify
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
 - `Force` - You receive a task and are forced to finish it to proceed
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/MOB_HUNT.webp)
 </details><details><summary><b>Item Hunt</b> ▪ <img src='https://mc-heads.net/head/a6cc486c2be1cb9dfcb2e53dd9a3e9a883bfadb27cb956f1896d602b4067' width='18'></summary>
 Collect all Items in a given order to finish! Use /itemhunt to modify
 
@@ -157,6 +165,8 @@ Collect all Items in a given order to finish! Use /itemhunt to modify
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
 - `Force` - You receive a task and are forced to finish it to proceed
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ITEM_HUNT.webp)
 </details><details><summary><b>Mirror Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/glass.png' width='18'></summary>
 Mirror certain things from you to all other players (sync)
 
@@ -221,6 +231,8 @@ If you enter a chunk or touch a new block the whole chunk will be cleared
 
 🏷️ **Tags**
 - `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/CHUNK_CLEARER.webp)
 </details><details><summary><b>Anvil Crusher</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/anvil.png' width='18'></summary>
 It's raining... Anvils? Watch out your steps, the sky tries to kill you
 
@@ -235,7 +247,7 @@ It's raining... Anvils? Watch out your steps, the sky tries to kill you
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
 
-![Challenge Preview](https://cdn.modrinth.com/data/5fu9B7as/images/b5cffbdd45163c00ccd9c6285838441b85c4aa11.gif)
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ANVIL_CRUSHER.webp)
 </details><details><summary><b>Item Decay</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/comparator.png' width='18'></summary>
 Act fast! All your items have a limited lifespan till they disappear
 
@@ -247,7 +259,7 @@ Act fast! All your items have a limited lifespan till they disappear
 🏷️ **Tags**
 - `Hard` - Good for everyone searching a Challenge!
 
-![Challenge Preview](https://cdn.modrinth.com/data/5fu9B7as/images/302724789135d5374cb8eff5ecd5281a5e6a2376.gif)
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ITEM_DECAY.webp)
 </details><details><summary><b>Area Timer</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/grass_block.png' width='18'></summary>
 Chosen areas like biomes, chunks, worlds or even heights can only be visited a limited time. Play fast!
 
@@ -260,6 +272,8 @@ Chosen areas like biomes, chunks, worlds or even heights can only be visited a l
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/AREA_TIMER.webp)
 </details><details><summary><b>Damage Multiplier</b> ▪ <img src='https://mutils.net/images/mc/grab/items/beetroot.png' width='18'></summary>
 Higher or lower all damage against players. Includes potion debuffs and fire
 
@@ -270,6 +284,8 @@ Higher or lower all damage against players. Includes potion debuffs and fire
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DAMAGE_MULTIPLIER.webp)
 </details><details><summary><b>Minute Battle</b> ▪ <img src='https://mutils.net/images/mc/grab/items/golden_helmet.png' width='18'></summary>
 Everyone gets the same random task. Do as much of it as you can until the time is up, then the next one starts
 
@@ -282,6 +298,8 @@ Everyone gets the same random task. Do as much of it as you can until the time i
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
 - `Multiplayer` - Needs 2 or more players. Perfect for a little party!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/MINUTE_BATTLE.webp)
 </details><details><summary><b>F.L.Y. Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/items/elytra.png' width='18'></summary>
 Fly with a new power through the sky like a hero! Sneak in midair to activate
 
@@ -304,6 +322,8 @@ The world gone crazy and every few seconds the gravity switches between 4 new gr
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/GRAVITY.webp)
 </details><details><summary><b>Partner Items</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/barrel.png' width='18'></summary>
 If one player picks up an item, all others must collect the same item and amount in time. Nobody is allowed to collect anything else until all are done
 
@@ -316,7 +336,9 @@ If one player picks up an item, all others must collect the same item and amount
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
 - `Force` - You receive a task and are forced to finish it to proceed
-- `Multiplayer` - Needs 2 or more players. Perfect for a little party!<br>*Currently requires full access*
+- `Multiplayer` - Needs 2 or more players. Perfect for a little party!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/PARTNER_ITEMS.webp)<br>*Currently requires full access*
 </details><details><summary><b>Border</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/iron_bars.png' width='18'></summary>
 A border will be created around you which will grow with depending on your mode. Can you handle the limited space?
 
@@ -328,7 +350,9 @@ A border will be created around you which will grow with depending on your mode.
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
-- `Force` - You receive a task and are forced to finish it to proceed<br>*Currently requires full access*
+- `Force` - You receive a task and are forced to finish it to proceed
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BORDER.webp)<br>*Currently requires full access*
 </details><details><summary><b>MLG Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/items/water_bucket.png' width='18'></summary>
 Once a while you are forced to perform a random MLG! Can you survive the fall?
 
@@ -353,7 +377,9 @@ Die to all given deaths in a specific order to finish! Use /deathhunt to modify
 
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
-- `Force` - You receive a task and are forced to finish it to proceed<br>*Currently requires full access*
+- `Force` - You receive a task and are forced to finish it to proceed
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DEATH_HUNT.webp)<br>*Currently requires full access*
 </details><details><summary><b>Rhythm Craft</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/note_block.png' width='18'></summary>
 Turn Minecraft into a full Rhythmgame! Every action needs to be done on the beat to follow the world rhythm.
 
@@ -376,7 +402,9 @@ The game will constantly change the speed which effects every action. Can you ke
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
-- `Beta` - Not finished yet. Lacks content and/or contains bugs<br>*Currently requires full access*
+- `Beta` - Not finished yet. Lacks content and/or contains bugs
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/TICK_RATE.webp)<br>*Currently requires full access*
 </details><details><summary><b>Damage Order</b> ▪ <img src='https://mutils.net/images/mc/grab/items/diamond_axe.png' width='18'></summary>
 Only one player at a time is allowed to damage mobs. But this player changes on every hit!
 
@@ -388,7 +416,9 @@ Only one player at a time is allowed to damage mobs. But this player changes on 
 - `Info Bar` - Display the player in current order
 
 🏷️ **Tags**
-- `Medium` - Slightly more difficult than normal Minecraft but still very doable<br>*Currently requires full access*
+- `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/HIT_ORDER.webp)<br>*Currently requires full access*
 </details><details><summary><b>World Decay</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/white_stained_glass.png' width='18'></summary>
 The world around you disappear step by step! Remember your surrounding to keep alive (only visual - needs MWeb)
 
@@ -399,7 +429,9 @@ The world around you disappear step by step! Remember your surrounding to keep a
 - `Steps To 100%` - Amount of reductions until the full world is invisible
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
+- `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/WORLD_DECAY.webp)<br>*Currently requires full access*
 </details><details><summary><b>Chunk Mirror</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/magenta_shulker_box.png' width='18'></summary>
 Every interaction like building is mirrored in all other chunks! What can you create?
 
@@ -409,7 +441,9 @@ Every interaction like building is mirrored in all other chunks! What can you cr
 - `Environment Mirror` - Also mirror block updates not triggered by players
 
 🏷️ **Tags**
-- `Fun` - Easy Challenge with fun in focus<br>*Currently requires full access*
+- `Fun` - Easy Challenge with fun in focus
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/CHUNK_SYNC.webp)<br>*Currently requires full access*
 </details><details><summary><b>Low Vision</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/tinted_glass.png' width='18'></summary>
 The whole world is invisible except the blocks you choose! Every player can choose their own blocks
 
@@ -419,7 +453,9 @@ The whole world is invisible except the blocks you choose! Every player can choo
 - `Block Amount` - Amount of visible blocks players can choose on start
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
+- `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/LOW_VISION.webp)<br>*Currently requires full access*
 </details><details><summary><b>Collect Battle</b> ▪ <img src='https://mutils.net/images/mc/grab/items/heart_of_the_sea.png' width='18'></summary>
 Compete against all other players in this round based game! First, you gather an item as fast as possible. In the second phase, a random other player needs to gather the same item faster! You can still beat the game?
 
@@ -434,7 +470,7 @@ Compete against all other players in this round based game! First, you gather an
 - `Fun` - Easy Challenge with fun in focus
 - `Force` - You receive a task and are forced to finish it to proceed
 
-![Challenge Preview](https://cdn.modrinth.com/data/5fu9B7as/images/30ae375024f29f65e1279534d4c7c93f4ef83257.png)<br>*Currently requires full access*
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/COLLECT_BATTLE.webp)<br>*Currently requires full access*
 </details><details><summary><b>InTime Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/items/clock.png' width='18'></summary>
 Every Entity has a limited time to live. You too! Kill mobs to steal their time
 
@@ -448,7 +484,7 @@ Every Entity has a limited time to live. You too! Kill mobs to steal their time
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
 
-![Challenge Preview](https://cdn.modrinth.com/data/5fu9B7as/images/5f51770bd5fb89c82c625db82f4633007f402f59.gif)<br>*Currently requires full access*
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/IN_TIME.webp)<br>*Currently requires full access*
 </details><details><summary><b>Mob Blocks Randomizer</b> ▪ <img src='https://mc-heads.net/head/64528b3229660f3dfab42414f59ee8fd01e80081dd3df30869536ba9b414e089' width='18'></summary>
 Every block contains a random mob. Break the block to release it and only after killing it, the item drops
 
@@ -492,7 +528,9 @@ You can only move on your personal snake, which permanently move in your viewing
 - `Length` - Length of the snake at the start. Every second level adds one block
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
+- `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/SNAKE.webp)<br>*Currently requires full access*
 </details><details><summary><b>Realistic Minecraft</b> ▪ <img src='https://mutils.net/images/mc/grab/items/oak_sapling.png' width='18'></summary>
 Is MC to unrealistic? This Challenge will change everything to discover a full new Minecraft
 
@@ -514,7 +552,9 @@ Discover the depths with your new ability to travel through blocks! But be aware
 - `Ghost Glide` - Glide through ghost blocks instead of only falling
 
 🏷️ **Tags**
-- `Fun` - Easy Challenge with fun in focus<br>*Currently requires full access*
+- `Fun` - Easy Challenge with fun in focus
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/GHOST.webp)<br>*Currently requires full access*
 </details><details><summary><b>Block Async Challenge</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/red_stained_glass.png' width='18'></summary>
 Every player sees his own world! But should a player interact with a block modified by a different player he dies. Communication is key
 
@@ -538,7 +578,9 @@ If you collect a item, wich was already collected, you loose one heart
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
-- `Multiplayer` - Needs 2 or more players. Perfect for a little party!<br>*Currently requires full access*
+- `Multiplayer` - Needs 2 or more players. Perfect for a little party!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/NO_SAME_ITEM.webp)<br>*Currently requires full access*
 </details><details><summary><b>Limited Skills</b> ▪ <img src='https://mutils.net/images/mc/grab/items/turtle_helmet.png' width='18'></summary>
 Only one player can see mobs but can't damage them. The other can't see mobs but can deal damage
 
@@ -560,7 +602,9 @@ The only way to gather items is running! Every X-Blocks you get a random stack o
 
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
-- `Randomizer` - Parts of Minecraft are randomized and change each play through<br>*Currently requires full access*
+- `Randomizer` - Parts of Minecraft are randomized and change each play through
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RUN_RANDOMIZER.webp)<br>*Currently requires full access*
 </details><details><summary><b>Damage Duell</b> ▪ <img src='https://mutils.net/images/mc/grab/items/iron_sword.png' width='18'></summary>
 If you deal damage, all other players also get damaged by a percentage
 
@@ -581,7 +625,9 @@ The whole world contains only one biome. The biome switches every X seconds
 - `Delay` - The time between each world swap
 
 🏷️ **Tags**
-- `Medium` - Slightly more difficult than normal Minecraft but still very doable<br>*Currently requires full access*
+- `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ONE_BIOME.webp)<br>*Currently requires full access*
 </details><details><summary><b>Boost'em UP</b> ▪ <img src='https://mutils.net/images/mc/grab/items/shulker_shell.png' width='18'></summary>
 Every entity/mob in your range will be boosted in the sky
 
@@ -593,7 +639,9 @@ Every entity/mob in your range will be boosted in the sky
 - `Only Mobs` - Does not affect entities like items, boats, ...
 
 🏷️ **Tags**
-- `Medium` - Slightly more difficult than normal Minecraft but still very doable<br>*Currently requires full access*
+- `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BOOST_UP.webp)<br>*Currently requires full access*
 </details><details><summary><b>Only Right Tools</b> ▪ <img src='https://mutils.net/images/mc/grab/items/wooden_axe.png' width='18'></summary>
 You can only break blocks with the correct tool
 
@@ -624,7 +672,9 @@ Getting to close to other mobs or players causes damage. Time for some social di
 - `Damage Distance` - Radius of blocks that you need to stay away
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
+- `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/STAY_AWAY.webp)<br>*Currently requires full access*
 </details><details><summary><b>Block Randomizer</b> ▪ <img src='https://mc-heads.net/head/1c3cec68769fe9c971291edb7ef96a4e3b60462cfd5fb5baa1cbb3a71513e7b' width='18'></summary>
 Block drops are shuffled (or random)
 
@@ -635,7 +685,9 @@ Block drops are shuffled (or random)
 
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
-- `Randomizer` - Parts of Minecraft are randomized and change each play through<br>*Currently requires full access*
+- `Randomizer` - Parts of Minecraft are randomized and change each play through
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RANDOMIZER_BLOCK.webp)<br>*Currently requires full access*
 </details><details><summary><b>Mob Drop Randomizer</b> ▪ <img src='https://mc-heads.net/head/6b40e5db21cedac4c972b7b22ebb64cf4add61b3b54b131435eedd307598b7' width='18'></summary>
 Mob drops are shuffled (or random)
 
@@ -647,7 +699,9 @@ Mob drops are shuffled (or random)
 
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
-- `Randomizer` - Parts of Minecraft are randomized and change each play through<br>*Currently requires full access*
+- `Randomizer` - Parts of Minecraft are randomized and change each play through
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RANDOMIZER_ENTITY.webp)<br>*Currently requires full access*
 </details><details><summary><b>Biome Randomizer</b> ▪ <img src='https://mc-heads.net/head/76bdf52222b4f092e1122831b388164c462fa41df1d49428d448a8794339b34b' width='18'></summary>
 World biomes are shuffled (or random)
 
@@ -703,7 +757,9 @@ You are forced to collect the prompted item to survive
 
 🏷️ **Tags**
 - `Medium` - Slightly more difficult than normal Minecraft but still very doable
-- `Force` - You receive a task and are forced to finish it to proceed<br>*Currently requires full access*
+- `Force` - You receive a task and are forced to finish it to proceed
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/FORCE_COLLECT.webp)<br>*Currently requires full access*
 </details><details><summary><b>No Double Kills</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/repeater.png' width='18'></summary>
 You are not allowed to kill the same mob twice in a row
 
@@ -725,7 +781,9 @@ You will be confronted with constantly damage from the chosen event. Can you sur
 - `Interval` - Time between each damage tick (Only affecting type INTERVAL)
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
+- `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/DAMAGER.webp)<br>*Currently requires full access*
 </details><details><summary><b>Collection Rivals</b> ▪ <img src='https://mutils.net/images/mc/grab/items/chest_minecart.png' width='18'></summary>
 Collect/find/kill the prompted goal to get the next. Player with the most points win
 
@@ -739,7 +797,9 @@ Collect/find/kill the prompted goal to get the next. Player with the most points
 🏷️ **Tags**
 - `Fun` - Easy Challenge with fun in focus
 - `Force` - You receive a task and are forced to finish it to proceed
-- `Multiplayer` - Needs 2 or more players. Perfect for a little party!<br>*Currently requires full access*
+- `Multiplayer` - Needs 2 or more players. Perfect for a little party!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/RIVALS_COLLECT.webp)<br>*Currently requires full access*
 </details><details><summary><b>Rocket Mode</b> ▪ <img src='https://mutils.net/images/mc/grab/items/firework_rocket.png' width='18'></summary>
 Sneak to fly up. But be aware! Flying with a rocket is hard... And hold an eye on your heat
 
@@ -749,7 +809,9 @@ Sneak to fly up. But be aware! Flying with a rocket is hard... And hold an eye o
 - `Fuel Capacity` - Amount of fuel before exploding
 
 🏷️ **Tags**
-- `Medium` - Slightly more difficult than normal Minecraft but still very doable<br>*Currently requires full access*
+- `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/ROCKET.webp)<br>*Currently requires full access*
 </details><details><summary><b>Block World</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/diamond_block.png' width='18'></summary>
 All chunks are built from one block type! Step through a new cursed world
 
@@ -759,7 +821,9 @@ All chunks are built from one block type! Step through a new cursed world
 - `No settings`
 
 🏷️ **Tags**
-- `Fun` - Easy Challenge with fun in focus<br>*Currently requires full access*
+- `Fun` - Easy Challenge with fun in focus
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BLOCK_WORLD.webp)<br>*Currently requires full access*
 </details><details><summary><b>Minefield World</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/light_weighted_pressure_plate.png' width='18'></summary>
 The whole world is covered with dangerous mines. Don't step on them!
 
@@ -769,7 +833,9 @@ The whole world is covered with dangerous mines. Don't step on them!
 - `Density` - Amount of generated mines
 
 🏷️ **Tags**
-- `Hard` - Good for everyone searching a Challenge!<br>*Currently requires full access*
+- `Hard` - Good for everyone searching a Challenge!
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/MINEFIELD_WORLD.webp)<br>*Currently requires full access*
 </details><details><summary><b>Block Wall</b> ▪ <img src='https://mutils.net/images/mc/grab/rendered/bedrock.png' width='18'></summary>
 You are hunted by a wall! Watch out your steps, breaking the wall is impossible
 
@@ -780,7 +846,9 @@ You are hunted by a wall! Watch out your steps, breaking the wall is impossible
 - `Spawn Delay` - Time until the wall catch up
 
 🏷️ **Tags**
-- `Medium` - Slightly more difficult than normal Minecraft but still very doable<br>*Currently requires full access*
+- `Medium` - Slightly more difficult than normal Minecraft but still very doable
+
+![Challenge Preview](https://raw.githubusercontent.com/MUtils-MC/MChallenge/master/.github/assets/previews/BLOCK_WALL.webp)<br>*Currently requires full access*
 </details>
 
 </details>
