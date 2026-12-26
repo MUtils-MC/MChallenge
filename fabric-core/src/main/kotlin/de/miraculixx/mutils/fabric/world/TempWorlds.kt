@@ -16,7 +16,6 @@ import net.minecraft.server.level.PlayerSpawnFinder
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.WorldGenLevel
-import net.minecraft.world.level.biome.BiomeManager
 import net.minecraft.world.level.biome.BiomeSource
 import net.minecraft.world.level.chunk.ChunkAccess
 import net.minecraft.world.level.chunk.ChunkGenerator
@@ -28,7 +27,6 @@ import net.minecraft.world.level.dimension.LevelStem
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings
 import net.minecraft.world.level.levelgen.material.condition.BiomeCondition
-import net.minecraft.world.level.levelgen.material.rule.BlockRule
 import net.minecraft.world.level.levelgen.material.rule.ConditionRule
 import net.minecraft.world.level.levelgen.material.rule.SequenceRule
 import net.minecraft.world.level.levelgen.presets.WorldPresets
@@ -85,7 +83,7 @@ class TempWorlds internal constructor(private val scope: ServerScope) {
     }
 
     /**
-     * Biomes of the other dimensions get their material rule and their stone in the whole column, so ores and features find their blocks.
+     * Biomes of the other dimensions get their material rule in the whole column (ends with their stone), so ores and features find their blocks.
      * Conditions of biomes the world can not have cost nothing
      */
     private fun allMaterials(kind: Kind, own: NoiseGeneratorSettings): NoiseGeneratorSettings {
@@ -93,11 +91,11 @@ class TempWorlds internal constructor(private val scope: ServerScope) {
             val generator = stem(other).generator() as? NoiseBasedChunkGenerator ?: return@mapNotNull null
             val settings = generator.generatorSettings().value()
             val biomes = HolderSet.direct(generator.biomeSource.possibleBiomes().toList())
-            ConditionRule(BiomeCondition(biomes), SequenceRule(listOf(settings.materialRule().value(), BlockRule(settings.defaultBlock()))))
+            ConditionRule(BiomeCondition(biomes), settings.materialRule().value())
         }
         val rule = SequenceRule(foreign + own.materialRule().value())
         return NoiseGeneratorSettings(
-            own.noiseSettings(), own.defaultBlock(), own.defaultFluid(), own.noiseRouter(), Holder.direct(rule), own.spawnTarget(), own.seaLevel(),
+            own.noiseSettings(), own.defaultFluid(), own.noiseRouter(), Holder.direct(rule), own.spawnTarget(), own.seaLevel(),
             @Suppress("DEPRECATION") own.disableMobGeneration(), own.aquifers(), own.useLegacyRandomSource(), own.debugFunctions()
         )
     }
@@ -120,7 +118,7 @@ class TempWorlds internal constructor(private val scope: ServerScope) {
         val data = TempLevelData(server, key)
         val level = ServerLevel(
             server, access.`mutils$executor`(), access.`mutils$storage`(), data, key, LevelStem(type, generator),
-            false, BiomeManager.obfuscateSeed(seed), ImmutableList.of(), false
+            ImmutableList.of(), false
         )
         level.worldBorder.absoluteMaxSize = server.absoluteMaxWorldSize
         server.playerList.addWorldborderListener(level)

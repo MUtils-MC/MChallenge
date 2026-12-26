@@ -190,7 +190,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
         context.takeScreenshot("menu-settings")
         context.runOnClient<Exception> {
             it.gui.screen()!!.children().flatMap { child -> (child as? CardGrid)?.children().orEmpty() }
-                .filterIsInstance<Button>().first { button -> button.message.string == "Vanilla" }.onPress(KeyEvent(0, 0, 0))
+                .filterIsInstance<Button>().first { button -> button.message.string == "Vanilla" }.onPress(KeyEvent(0, 0, 0, false))
         }
         checkEquals(MenuThemes.DARK, context.computeOnClient<Any, Exception> { MenuThemes.current }, "theme after clicking")
         context.runOnClient<Exception> { MenuThemes.load() }
@@ -219,7 +219,7 @@ class CoreClientTests(private val messages: MutableList<String>) {
         context.waitForScreen(MenuSettingsScreen::class.java)
         context.runOnClient<Exception> {
             it.gui.screen()!!.children().flatMap { child -> (child as? CardGrid)?.children().orEmpty() }
-                .filterIsInstance<Button>().first { button -> button.message.string == CommonComponents.OPTION_OFF.string }.onPress(KeyEvent(0, 0, 0))
+                .filterIsInstance<Button>().first { button -> button.message.string == CommonComponents.OPTION_OFF.string }.onPress(KeyEvent(0, 0, 0, false))
         }
         checkEquals(true, context.computeOnClient<Boolean, Exception> { MenuThemes.compact }, "compact after clicking")
         context.runOnClient<Exception> { MenuThemes.load() }

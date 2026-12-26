@@ -39,17 +39,17 @@ object ClientDisplays {
         ClientNetwork.receive(ChallengeChannels.CUE) { cue(it) }
         ClientNetwork.receive(ChallengeChannels.STATUS_TITLE) { StatusTitleHud.show(it) }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> clear() }
-        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, hudId("border")) { graphics, _ -> ScreenBorder.render(graphics) }
-        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, hudId("status_title")) { graphics, _ -> StatusTitleHud.render(graphics) }
+        HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, hudId("border")) { graphics -> ScreenBorder.render(graphics) }
+        HudElementRegistry.attachElementAfter(VanillaHudElements.TITLE_AND_SUBTITLE, hudId("status_title")) { graphics -> StatusTitleHud.render(graphics) }
         HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR) { bossBar ->
-            HudElement { graphics, delta ->
+            HudElement { graphics ->
                 graphics.pose().pushMatrix()
                 graphics.pose().translate(0f, height.toFloat())
-                bossBar.extractRenderState(graphics, delta)
+                bossBar.extractRenderState(graphics)
                 graphics.pose().popMatrix()
             }
         }
-        HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, hudId("displays")) { graphics, _ -> render(graphics) }
+        HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, hudId("displays")) { graphics -> render(graphics) }
     }
 
     private fun show(data: DisplayData) {

@@ -5,6 +5,7 @@ import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mtimer.fabric.*
 import de.miraculixx.mutils.fabric.client.ClientNetwork
 import de.miraculixx.mutils.fabric.client.ui.MenuTexts
+import de.miraculixx.mutils.fabric.root
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
@@ -75,7 +76,7 @@ object TimerMenu {
     /** Runs the command, so the server checks permissions and servers with the plugin open their menu too. The global timer is only sent to admins */
     private fun openMenu(mc: Minecraft) {
         val player = mc.player ?: return
-        val command = listOf("timer", "ptimer").firstOrNull { player.connection.commands.root.getChild(it) != null }
+        val command = listOf("timer", "ptimer").firstOrNull { player.connection.commandSuggestions().root.getChild(it) != null }
         if (command != null) player.connection.sendCommand(command)
         else player.sendOverlayMessage(Component.translatable("mtimer.menu.missing"))
     }

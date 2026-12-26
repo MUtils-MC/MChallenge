@@ -5,6 +5,7 @@ import de.miraculixx.mchallenge.fabric.mods.worldChanging.BlockChoices
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.*
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout
 import net.minecraft.client.gui.layouts.LinearLayout
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.PauseScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.Item
@@ -83,10 +83,10 @@ class LowVisionScreen(private val challenge: LowVisionClient) : Screen(tr("fabri
     }
 
     private class Row(private val cells: List<Cell>) : ContainerObjectSelectionList.Entry<Row>() {
-        override fun extractContent(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, hovered: Boolean, a: Float) {
+        override fun extractContent(graphics: GuiGraphicsExtractor, hovered: Boolean) {
             cells.forEachIndexed { i, cell ->
                 cell.setPosition(contentX + i * CELL, contentY)
-                cell.extractRenderState(graphics, mouseX, mouseY, a)
+                cell.extractRenderState(graphics)
             }
         }
 
@@ -99,9 +99,9 @@ class LowVisionScreen(private val challenge: LowVisionClient) : Screen(tr("fabri
             setTooltip(Tooltip.create(stack.hoverName))
         }
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val selected = stack.item in challenge.selected
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x + 1, y + 1, 18, 18)
+            graphics.blitSprite(GuiPipeline.TEXTURED, SLOT, x + 1, y + 1, 18, 18)
             if (selected) graphics.fill(x + 2, y + 2, x + 18, y + 18, SELECTED_FILL)
             graphics.item(stack, x + 2, y + 2)
             if (isHovered) graphics.fill(x + 2, y + 2, x + 18, y + 18, HOVER)

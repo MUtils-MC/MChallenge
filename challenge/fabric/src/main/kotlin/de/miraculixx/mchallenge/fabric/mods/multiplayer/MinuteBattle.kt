@@ -293,7 +293,7 @@ class MinuteBattle(ctx: ChallengeContext) : FabricChallenge(ctx) {
         ctx.players.forEach { it.sendVanilla(line(row)) }
         if (shown < current.rows.size) return sound(SoundEvents.NOTE_BLOCK_BELL, 0.6f)
 
-        sound(Holder.direct(if (final) SoundEvents.UI_TOAST_CHALLENGE_COMPLETE else SoundEvents.PLAYER_LEVELUP))
+        sound(if (final) SoundEvents.UI_TOAST_CHALLENGE_COMPLETE else Holder.direct(SoundEvents.PLAYER_LEVELUP))
         if (row.score != 0) current.rows.filter { it.second.rank == 1 }.forEach { (winner, first) -> celebrate(winner, first, final) }
     }
 

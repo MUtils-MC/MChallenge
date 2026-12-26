@@ -6,7 +6,7 @@ import de.miraculixx.mchallenge.modules.teams.ChallengeTeam
 import de.miraculixx.mcommons.text.*
 import net.kyori.adventure.text.format.NamedTextColor
 
-private fun teamArg() = text("team") { ctx -> ChallengeSession.of(ctx.source.server)?.teams?.getTeams()?.map { it.name } ?: emptyList() }
+private fun teamArg() = text("team") { ctx -> ctx.source.server()?.let { ChallengeSession.of(it) }?.teams?.getTeams()?.map { it.name } ?: emptyList() }
 
 internal fun teamCommand() = literal("team") {
     then(literal("list") {
@@ -66,7 +66,7 @@ internal fun teamCommand() = literal("team") {
     })
     then(literal("kick", true) {
         then(text("player") { ctx ->
-            ChallengeSession.of(ctx.source.server)?.teams?.let { t -> t.getTeams().flatMap { it.members }.mapNotNull { t.playerName(it) } } ?: emptyList()
+            ctx.source.server()?.let { ChallengeSession.of(it) }?.teams?.let { t -> t.getTeams().flatMap { it.members }.mapNotNull { t.playerName(it) } } ?: emptyList()
         }.run { session ->
             if (isLocked(session)) return@run
             val name = arg("player")

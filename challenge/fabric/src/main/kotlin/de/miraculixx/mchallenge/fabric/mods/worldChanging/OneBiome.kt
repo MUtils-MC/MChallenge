@@ -12,11 +12,11 @@ import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.level.biome.Biome
-import net.minecraft.world.level.biome.BiomeResolver
 import net.minecraft.world.level.biome.BiomeSource
 import net.minecraft.world.level.biome.Biomes
 import net.minecraft.world.level.biome.Climate
 import net.kyori.adventure.text.Component as Text
+import net.minecraft.world.level.biome.NoiseBiomeResolver
 import java.util.stream.Stream
 
 /** New worlds with only one biome. Every few seconds everyone moves to new worlds with the next biome, at the same spot */
@@ -76,7 +76,7 @@ class OneBiome(ctx: ChallengeContext) : FabricChallenge(ctx), WorldRule {
     private class Single(private val biome: Holder<Biome>) : BiomeSource() {
         override fun codec(): MapCodec<out BiomeSource> = MapCodec.unit(this)
         override fun collectPossibleBiomes(): Stream<Holder<Biome>> = Stream.of(biome)
-        override fun createResolver(sampler: Climate.Sampler) = BiomeResolver { _, _, _ -> biome }
+        override fun createResolver(sampler: Climate.Sampler) = NoiseBiomeResolver { _, _, _ -> biome }
     }
 
     private companion object {

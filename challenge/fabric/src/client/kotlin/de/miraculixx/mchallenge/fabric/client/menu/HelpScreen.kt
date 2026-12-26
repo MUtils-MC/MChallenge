@@ -11,6 +11,7 @@ import de.miraculixx.mchallenge.fabric.command.HelpEntry
 import de.miraculixx.mchallenge.fabric.command.HelpGroup
 import de.miraculixx.mchallenge.fabric.network.ChallengeChannels
 import de.miraculixx.mutils.fabric.client.ClientNetwork
+import de.miraculixx.mutils.fabric.root
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.ChatScreen
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.network.chat.Component
@@ -28,7 +28,7 @@ import net.minecraft.world.item.Items
 import kotlin.math.ceil
 
 /** All commands the player can use, every group starts closed. Left click opens the details of a card, right click writes the command into the chat */
-class HelpScreen(private val admin: Boolean) : Screen(tr("fabric.help.title")) {
+class HelpScreen(private val admin: Boolean) : MenuScreen(tr("fabric.help.title")) {
     private val expanded = mutableSetOf<String>()
     private val collapsed = HelpGroup.entries.mapTo(mutableSetOf()) { it.name }
     private var grid: CardGrid? = null
@@ -40,14 +40,14 @@ class HelpScreen(private val admin: Boolean) : Screen(tr("fabric.help.title")) {
         val top = margin + 7
         val right = width - margin - 7
         val icon = ItemStack(Items.KNOWLEDGE_BOOK)
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.sprite(t.panel, margin, margin, width - 2 * margin, height - 2 * margin)
             graphics.sprite(t.slot, left, top + 1)
             graphics.item(icon, left + 1, top + 2)
             graphics.text(font, title, left + 22, top + 6, t.colors.label, t.colors.labelShadow)
         })
 
-        val root = minecraft.connection?.commands?.root
+        val root = minecraft.connection?.commandSuggestions()?.root
         val shown = CommandHelp.entries.filter { (!it.admin || admin) && root != null && it.availableIn(root, null) }.groupBy { it.group }
         val scroll = grid?.scrollAmount() ?: 0.0
         val grid = CardGrid(left, top + 26, right - left, height - margin - 7 - top - 26, right - left, baseHeight(), collapsed) {}
@@ -89,7 +89,7 @@ class HelpScreen(private val admin: Boolean) : Screen(tr("fabric.help.title")) {
             return if (open) closed + 3 + wrappedDetails.size * Small.lineHeight + 4 else closed
         }
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             wrap(width)
             val small = compact
@@ -117,7 +117,7 @@ class HelpScreen(private val admin: Boolean) : Screen(tr("fabric.help.title")) {
                 graphics.sprite(t.divider, x + 5, y + closed, width - 10, 1)
                 wrappedDetails.forEachIndexed { i, (line, first) -> detail(graphics, line, first, y + closed + 4 + i * Small.lineHeight) }
             }
-            if (isHovered) tooltip(graphics, mouseX, mouseY)
+            if (isHovered) tooltip(graphics, graphics.mouseX(), graphics.mouseY())
         }
 
         /** The argument before ": " in the color of arguments */
@@ -132,7 +132,7 @@ class HelpScreen(private val admin: Boolean) : Screen(tr("fabric.help.title")) {
 
         private fun tooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
             val lines = mutableListOf(message)
-            lines += font.splitter.splitLines(description, 200, Style.EMPTY).map { Component.literal(it.string).withStyle(ChatFormatting.GRAY) }
+            lines += font.splitter.splitLines(description, 200, Style.EMPTY).map { Component.literal(it.getString(Int.MAX_VALUE)).withStyle(ChatFormatting.GRAY) }
             if (entry.details) lines += hint(if (open) "fabric.help.hintLess" else "fabric.help.hintMore")
             lines += hint("fabric.help.hintSuggest")
             val style = theme.tooltip

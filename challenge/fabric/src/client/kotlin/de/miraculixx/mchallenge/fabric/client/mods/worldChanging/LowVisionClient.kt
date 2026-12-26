@@ -9,6 +9,7 @@ import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
 import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.core.Holder
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.item.Item
 
@@ -34,7 +35,7 @@ class LowVisionClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
     override fun tick() {
         val mc = Minecraft.getInstance()
         if (done || mc.gui.screen() != null || mc.player == null) return
-        if (!opened) mc.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.ENDER_CHEST_OPEN, 1f, 0.6f))
+        if (!opened) mc.soundManager.play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.ENDER_CHEST_OPEN), 1f, 0.6f))
         opened = true
         mc.gui.setScreen(LowVisionScreen(this))
     }
@@ -45,7 +46,7 @@ class LowVisionClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
         HiddenBlocks.set(ctx.id, BlockChoices.hiddenFor(items.orEmpty()))
         if (items == null) return
         closeScreen()
-        Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1f, 0.6f))
+        Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.PLAYER_LEVELUP), 1f, 0.6f))
     }
 
     private fun closeScreen() {

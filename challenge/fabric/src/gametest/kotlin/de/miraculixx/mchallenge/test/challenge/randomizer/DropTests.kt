@@ -2,6 +2,7 @@
 
 package de.miraculixx.mchallenge.test.challenge.randomizer
 
+import de.miraculixx.mchallenge.fabric.utils.ItemPools
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mchallenge.test.ChallengeTestContext
 import de.miraculixx.mchallenge.test.ChallengeTestGroup
@@ -60,6 +61,7 @@ object DropTests : ChallengeTestGroup(Challenges.RANDOMIZER_BLOCK, Challenges.RA
         test.start(Challenges.RANDOMIZER_MOBS)
         val types = test.player { player ->
             val level = player.level()
+            checkEquals(emptyList(), ItemPools.mobs.filter { it.create(level, EntitySpawnReason.LOAD) !is Mob }, "pool entries that are no mobs")
             (0 until 2).map {
                 EntityTypes.ZOMBIE.spawn(level, arena.at(-3, 0, it * 2), EntitySpawnReason.NATURAL)
                 level.getEntitiesOfClass(Mob::class.java, AABB(arena.center).inflate(10.0)) { mob -> mob.isAlive }.onEach { mob -> mob.discard() }.map { mob -> mob.type }

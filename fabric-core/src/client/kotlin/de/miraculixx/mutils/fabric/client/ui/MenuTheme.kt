@@ -6,7 +6,7 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.network.chat.Style
 import net.minecraft.resources.Identifier
 import kotlin.math.abs
@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 fun uiId(path: String): Identifier = Identifier.fromNamespaceAndPath("mutils", path)
 
 fun GuiGraphicsExtractor.uiSprite(path: String, x: Int, y: Int, width: Int, height: Int, color: Int = -1) =
-    blitSprite(RenderPipelines.GUI_TEXTURED, uiId(path), x, y, width, height, color)
+    blitSprite(GuiPipeline.TEXTURED, uiId(path), x, y, width, height, color)
 
 class Sprite(val id: Identifier, val width: Int = 0, val height: Int = 0)
 
@@ -162,7 +162,7 @@ val theme get() = MenuThemes.current
 val compact get() = MenuThemes.compact
 
 fun GuiGraphicsExtractor.sprite(sprite: Sprite, x: Int, y: Int, width: Int = sprite.width, height: Int = sprite.height, color: Int = -1) =
-    blitSprite(RenderPipelines.GUI_TEXTURED, sprite.id, x, y, width, height, color)
+    blitSprite(GuiPipeline.TEXTURED, sprite.id, x, y, width, height, color)
 
 /** Half size, rounded to whole screen pixels per font pixel, but at least 2 of them (normal size at GUI scale 2 and below) */
 object Small {
@@ -204,7 +204,7 @@ object Small {
     /** Wraps [text] into at most [lines] lines that fit into [width] GUI pixels, the last one ends with "..." when cut */
     fun wrap(font: Font, text: String, width: Int, lines: Int): List<String> {
         val raw = (width / scale).toInt()
-        val all = font.splitter.splitLines(text, raw, Style.EMPTY).map { it.string.trim() }
+        val all = font.splitter.splitLines(text, raw, Style.EMPTY).map { it.getString(Int.MAX_VALUE).trim() }
         if (all.size <= lines) return all
         return all.take(lines - 1) + cut(font, all[lines - 1] + " " + all[lines], raw, true)
     }

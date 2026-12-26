@@ -12,9 +12,9 @@ import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.ConfirmScreen
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.core.Holder
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -29,7 +29,7 @@ private fun TimerDesignPart.deep() = copy(days = days.copy(), hours = hours.copy
  * Both save the same format, so old designs keep working. A change in the advanced mode makes the design hand-written
  */
 class DesignScreen(private val parent: TimerScreen, private val id: String, start: TimerDesign, private val existing: Boolean) :
-    Screen(tr("fabric.editor.title")), TimerView {
+    MenuScreen(tr("fabric.editor.title")), TimerView {
     private var name = start.name
     private var barColor = start.barColor
     private var sound = start.stopSound.copy()
@@ -53,7 +53,7 @@ class DesignScreen(private val parent: TimerScreen, private val id: String, star
         val left = margin + 7
         val top = margin + 7
         val right = width - margin - 7
-        addRenderableOnly(Renderable { graphics, _, _, _ -> graphics.sprite(t.panel, margin, margin, width - 2 * margin, height - 2 * margin) })
+        addRenderableOnly(Renderable { graphics -> graphics.sprite(t.panel, margin, margin, width - 2 * margin, height - 2 * margin) })
         addRenderableWidget(MenuButton(20, CommonComponents.GUI_BACK, t.icons.back, label = false) { onClose() }).setPosition(left, top)
         val nameField = MenuField(font, 120, tr("fabric.editor.name"), name, 30) { name = it }
         addRenderableWidget(nameField).setPosition(left + 24, top)
@@ -86,7 +86,7 @@ class DesignScreen(private val parent: TimerScreen, private val id: String, star
         }
 
         val previewTop = top + 24
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.sprite(t.inset, left, previewTop, right - left, PREVIEW)
             val text = plate.text(shownPart(), TimerScreen.SAMPLE, animator)
             plate.render(graphics, font, text, if (idleTab) "paused" else "normal", (left + right) / 2, previewTop + (PREVIEW - TimerPlate.HEIGHT) / 2)
@@ -181,7 +181,7 @@ class DesignScreen(private val parent: TimerScreen, private val id: String, star
 
     private fun playSound() {
         val id = Identifier.tryParse(sound.key)?.takeIf { sound.key.isNotBlank() } ?: return
-        minecraft.soundManager.play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), sound.pitch, 0.6f))
+        minecraft.soundManager.play(SimpleSoundInstance.forUI(Holder.direct(SoundEvent.createVariableRangeEvent(id)), sound.pitch, 0.6f))
     }
 
     private fun advancedGroups(): List<CardGrid.Group> {
@@ -286,18 +286,18 @@ class DesignScreen(private val parent: TimerScreen, private val id: String, star
             return ((mouseX - x - 5) / (CHIP + GAP)).toInt().takeIf { it < ps.colors.size }
         }
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             graphics.sprite(t.card, x, y, width, height)
             graphics.text(font, message, x + 6, y + 5, t.colors.name, t.colors.cardShadow)
-            val hoverSwatch = if (isHovered) swatchAt(mouseX.toDouble(), mouseY.toDouble()) else null
+            val hoverSwatch = if (isHovered) swatchAt(graphics.mouseX().toDouble(), graphics.mouseY().toDouble()) else null
             PALETTE.forEachIndexed { i, color ->
                 val sx = x + 5 + i % perRow(width) * (SWATCH + GAP)
                 val sy = y + 17 + i / perRow(width) * (SWATCH + GAP)
                 graphics.fill(sx, sy, sx + SWATCH, sy + SWATCH, if (hoverSwatch == i) -1 else 0xFF000000.toInt())
                 graphics.fill(sx + 1, sy + 1, sx + SWATCH - 1, sy + SWATCH - 1, 0xFF000000.toInt() or color)
             }
-            val hoverChip = if (isHovered) chipAt(mouseX.toDouble(), mouseY.toDouble()) else null
+            val hoverChip = if (isHovered) chipAt(graphics.mouseX().toDouble(), graphics.mouseY().toDouble()) else null
             val top = chipsTop()
             ps.colors.forEachIndexed { i, hex ->
                 val cx = x + 5 + i * (CHIP + GAP)
@@ -308,8 +308,8 @@ class DesignScreen(private val parent: TimerScreen, private val id: String, star
             val hintX = x + 5 + ps.colors.size * (CHIP + GAP) + 3
             Small.text(graphics, font, cut(font, trPlain(if (ps.colors.size > 1) "fabric.editor.colorsHint" else "fabric.editor.colorsHintAdd"), right - 4 - hintX), hintX, top + 2, t.colors.desc, t.colors.cardShadow)
             if (hoverSwatch != null) graphics.themeTooltip(font, listOf(Component.literal(hex(PALETTE[hoverSwatch])).withColor(PALETTE[hoverSwatch]),
-                hint("fabric.editor.hintPick"), hint("fabric.editor.hintAdd")), mouseX, mouseY)
-            else if (hoverChip != null && ps.colors.size > 1) graphics.themeTooltip(font, listOf(hint("fabric.editor.hintRemove")), mouseX, mouseY)
+                hint("fabric.editor.hintPick"), hint("fabric.editor.hintAdd")), graphics.mouseX(), graphics.mouseY())
+            else if (hoverChip != null && ps.colors.size > 1) graphics.themeTooltip(font, listOf(hint("fabric.editor.hintRemove")), graphics.mouseX(), graphics.mouseY())
         }
 
         override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) {

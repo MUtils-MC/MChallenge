@@ -94,7 +94,7 @@ class Border(ctx: ChallengeContext) : FabricChallenge(ctx) {
         ctx.players.forEach { player ->
             send(player, change)
             if (change > 0) badge.cue(player, Cue.GAIN, "+%.1f".format(change), SoundEvents.AMETHYST_BLOCK_RESONATE)
-            else badge.cue(player, Cue.LOSS, "%.1f".format(change), SoundEvents.AMETHYST_BLOCK_BREAK)
+            else badge.cue(player, Cue.LOSS, "%.1f".format(change), SoundEvents.AMETHYST_BLOCK.breakSound().get())
         }
         radius = target
         ctx.players.forEach { badge.show(it) }

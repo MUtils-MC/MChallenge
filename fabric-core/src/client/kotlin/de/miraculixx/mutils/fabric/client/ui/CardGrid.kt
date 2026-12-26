@@ -98,23 +98,23 @@ class CardGrid(
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean) = isMouseOver(event.x(), event.y()) && super.mouseClicked(event, doubleClick)
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val t = theme
         graphics.sprite(t.inset, x, y, width, height)
         place()
         graphics.enableScissor(x + 1, y + 1, right - scrollbarWidth(), bottom - 1)
         for (p in placed) {
-            if (p.widget.bottom >= y && p.widget.y <= bottom) p.widget.extractRenderState(graphics, mouseX, mouseY, a)
+            if (p.widget.bottom >= y && p.widget.y <= bottom) p.widget.extractRenderState(graphics)
         }
         if (placed.isEmpty()) {
             val font = Minecraft.getInstance().font
             graphics.text(font, empty, x + (width - scrollbarWidth() - font.width(empty)) / 2, y + 20, t.colors.label, t.colors.labelShadow)
         }
         graphics.disableScissor()
-        extractScrollbar(graphics, mouseX, mouseY)
+        extractScrollbar(graphics)
     }
 
-    override fun extractScrollbar(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+    override fun extractScrollbar(graphics: GuiGraphicsExtractor) {
         val t = theme
         val left = right - scrollbarWidth()
         graphics.fill(left, y + 1, left + 1, bottom - 1, t.colors.separator)
@@ -126,7 +126,7 @@ class CardGrid(
     override fun updateWidgetNarration(output: NarrationElementOutput) {}
 
     private inner class Header(private val group: Group) : AbstractWidget(0, 0, 0, header, group.name ?: Component.empty()) {
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             val font = Minecraft.getInstance().font
             val open = group.id !in collapsed

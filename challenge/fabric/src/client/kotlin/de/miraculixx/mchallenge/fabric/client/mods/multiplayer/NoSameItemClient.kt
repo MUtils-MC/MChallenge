@@ -99,7 +99,7 @@ class NoSameItemClient(ctx: ClientChallengeContext) : ItemMarkClient(ctx) {
         private const val BLINK = 1000L
         private var active: NoSameItemClient? = null
 
-        fun register() = HudElementRegistry.attachElementAfter(VanillaHudElements.ARMOR_BAR, hudId("no_same_item_lives")) { graphics, _ ->
+        fun register() = HudElementRegistry.attachElementAfter(VanillaHudElements.ARMOR_BAR, hudId("no_same_item_lives")) { graphics ->
             active?.render(graphics)
         }
 

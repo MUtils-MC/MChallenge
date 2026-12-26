@@ -12,10 +12,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.components.PlayerFaceExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.client.resources.DefaultPlayerSkin
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.core.Holder
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.data.AtlasIds
 import net.minecraft.network.chat.ClickEvent
@@ -49,7 +50,7 @@ object TimerResults {
         ClientNetwork.receive(TimerChannels.RESULT) { receive(it) }
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> result = null }
         ClientTickEvents.END_CLIENT_TICK.register { tick(it) }
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, uiId("mtimer_result")) { graphics, _ -> render(graphics) }
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, uiId("mtimer_result")) { graphics -> render(graphics) }
     }
 
     private fun receive(new: TimerResult) {
@@ -65,13 +66,13 @@ object TimerResults {
             shownAt = Util.getMillis()
             if (result.success) play(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.7f)
             else {
-                play(SoundEvents.BEACON_DEACTIVATE, 0.8f, 1f)
-                play(SoundEvents.NOTE_BLOCK_BASS.value(), 0.5f, 0.8f)
+                play(Holder.direct(SoundEvents.BEACON_DEACTIVATE), 0.8f, 1f)
+                play(SoundEvents.NOTE_BLOCK_BASS, 0.5f, 0.8f)
             }
         } else if (Util.getMillis() - shownAt > SHOW) this.result = null
     }
 
-    private fun play(sound: SoundEvent, pitch: Float, volume: Float) =
+    private fun play(sound: Holder<SoundEvent>, pitch: Float, volume: Float) =
         Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(sound, pitch, volume))
 
     private fun chat(result: TimerResult): Component {
@@ -147,11 +148,11 @@ object TimerResults {
         val dividerY = y + PAD + SOCKET + 2
         val tiles = (width - 2 * PAD) / 8
         val dividerX = x + (width - tiles * 8) / 2
-        repeat(tiles) { graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id(if (it == 0 || it == tiles - 1) "cap" else "divider"), dividerX + it * 8, dividerY, 8, 8) }
+        repeat(tiles) { graphics.blitSprite(GuiPipeline.TEXTURED, id(if (it == 0 || it == tiles - 1) "cap" else "divider"), dividerX + it * 8, dividerY, 8, 8) }
 
         lines.forEachIndexed { i, (icon, label, value) ->
             val lineY = dividerY + 9 + i * LINE
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, id(icon), x + PAD, lineY, 8, 8)
+            graphics.blitSprite(GuiPipeline.TEXTURED, id(icon), x + PAD, lineY, 8, 8)
             graphics.text(font, Component.literal(label), x + PAD + 11, lineY, LABEL, true)
             graphics.text(font, Component.literal(value), x + width - PAD - font.width(value), lineY, TEXT, true)
         }

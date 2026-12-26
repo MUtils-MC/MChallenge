@@ -33,7 +33,7 @@ fun GameTestHelper.remove(player: ServerPlayer) {
     level.server.playerList.remove(player)
 }
 
-fun GameTestHelper.run(command: String) = level.server.commands.performPrefixedCommand(level.server.createCommandSourceStack(), command)
+fun GameTestHelper.run(command: String) = level.server.commands.performPrefixedCommand(level.server.createCommandSourceStack(level), command)
 
 fun check(condition: Boolean, message: String) {
     if (!condition) throw GameTestAssertException(Component.literal(message), 0)

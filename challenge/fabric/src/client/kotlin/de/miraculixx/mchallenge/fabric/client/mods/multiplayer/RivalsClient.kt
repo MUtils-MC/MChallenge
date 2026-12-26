@@ -13,7 +13,7 @@ import net.minecraft.client.AttackIndicatorStatus
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.HumanoidArm
 import net.minecraft.world.level.GameType
@@ -49,7 +49,7 @@ class RivalsClient(ctx: ClientChallengeContext) : TargetItemClient(ctx) {
         val center = graphics.guiWidth() / 2
         val right = player.mainArm == HumanoidArm.RIGHT
         val x = if (right) center + 91 + shift else center - 91 - 29 - shift
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, if (right) SLOT_RIGHT else SLOT_LEFT, x, graphics.guiHeight() - 23, 29, 24)
+        graphics.blitSprite(GuiPipeline.TEXTURED, if (right) SLOT_RIGHT else SLOT_LEFT, x, graphics.guiHeight() - 23, 29, 24)
         val itemX = if (right) x + 10 else x + 3
         graphics.item(stack, itemX, graphics.guiHeight() - 19)
         graphics.itemDecorations(mc.font, stack, itemX, graphics.guiHeight() - 19)
@@ -64,7 +64,7 @@ class RivalsClient(ctx: ClientChallengeContext) : TargetItemClient(ctx) {
 
         fun register() {
             key = KeyMappingHelper.registerKeyMapping(KeyMapping("key.mchallenge.joker", InputConstants.KEY_J, ClientMenu.keyCategory))
-            HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, hudId("rivals_joker")) { graphics, _ -> active?.render(graphics) }
+            HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, hudId("rivals_joker")) { graphics -> active?.render(graphics) }
         }
     }
 }

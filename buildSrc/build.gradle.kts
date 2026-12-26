@@ -17,11 +17,11 @@ dependencies {
     implementation(pluginDep("org.jetbrains.kotlin.plugin.serialization", kotlinVersion))
 
     // Fabric
-    implementation("net.fabricmc:fabric-loom:1.17.21")
+    implementation("net.fabricmc:fabric-loom:1.19.7")
 
     // Paper
-    implementation(pluginDep("io.papermc.paperweight.userdev", "2.0.0-beta.21"))
-    implementation(pluginDep("xyz.jpenilla.run-paper", "2.3.0"))
+    implementation(pluginDep("io.papermc.paperweight.userdev", "2.0.0-beta.24"))
+    implementation(pluginDep("xyz.jpenilla.run-paper", "3.2.0"))
     implementation(pluginDep("net.minecrell.plugin-yml.paper", "0.6.0"))
     implementation(pluginDep("com.gradleup.shadow", "9.2.2"))
 

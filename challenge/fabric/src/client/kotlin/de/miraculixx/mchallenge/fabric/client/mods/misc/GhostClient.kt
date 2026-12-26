@@ -96,7 +96,7 @@ class GhostClient(ctx: ClientChallengeContext) : ClientChallenge(ctx) {
         private const val STEPS = 5
         private var active: GhostClient? = null
 
-        fun register() = HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, hudId("ghost_mist")) { graphics, _ ->
+        fun register() = HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, hudId("ghost_mist")) { graphics ->
             active?.render(graphics)
         }
     }

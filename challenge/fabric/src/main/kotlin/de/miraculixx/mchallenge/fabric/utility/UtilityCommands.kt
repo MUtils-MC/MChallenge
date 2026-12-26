@@ -1,7 +1,5 @@
 package de.miraculixx.mchallenge.fabric.utility
 
-import com.mojang.brigadier.arguments.BoolArgumentType
-import com.mojang.brigadier.arguments.IntegerArgumentType
 import de.miraculixx.mchallenge.fabric.command.*
 import de.miraculixx.mchallenge.fabric.utils.*
 import de.miraculixx.mchallenge.utils.config.configFolder
@@ -9,11 +7,15 @@ import de.miraculixx.mchallenge.utils.config.loadConfig
 import de.miraculixx.mchallenge.utils.config.saveConfig
 import de.miraculixx.mcommons.text.msg
 import de.miraculixx.mcommons.text.msgString
+import de.miraculixx.mutils.fabric.AdminCheck
 import kotlinx.serialization.Serializable
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.commands.Commands
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.arguments.BooleanArgument
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.IntegerArgument
+import net.minecraft.commands.suggestions.SuggestionContext
+import net.minecraft.commands.suggestions.SuggestionProviders
 import net.minecraft.core.GlobalPos
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -42,10 +44,10 @@ internal fun registerUtilityCommands() = CommandRegistrationCallback.EVENT.regis
 private const val PLAYER = "player"
 private fun playerArg() = Commands.argument(PLAYER, EntityArgument.player())
 private fun playersArg() = Commands.argument(PLAYER, EntityArgument.players())
-private fun boolArg(name: String) = Commands.argument(name, BoolArgumentType.bool())
+private fun boolArg(name: String) = Commands.argument(name, BooleanArgument.bool())
 private fun Ctx.target(): ServerPlayer = EntityArgument.getPlayer(this, PLAYER)
 private fun Ctx.targets(): Collection<ServerPlayer> = EntityArgument.getPlayers(this, PLAYER)
-private fun Ctx.bool(name: String) = BoolArgumentType.getBool(this, name)
+private fun Ctx.bool(name: String) = BooleanArgument.getBool(this, name)
 
 // Heal
 private fun healCommand() = literal("heal", true) {
@@ -127,8 +129,8 @@ private fun backpackCommand(name: String) = literal(name) {
             })
         })
         then(literal("size") {
-            then(Commands.argument("size", IntegerArgumentType.integer(1, 5)).run {
-                val size = IntegerArgumentType.getInteger(this, "size")
+            then(Commands.argument("size", IntegerArgument.integer(1, 5)).run {
+                val size = IntegerArgument.getInteger(this, "size")
                 backpackFile.saveConfig(backpackFile.loadConfig(BackpackSettings()).copy(size = size))
                 source.send("command.backpack.setSize", size.toString())
             })
@@ -140,7 +142,7 @@ private fun backpackCommand(name: String) = literal(name) {
             }
         })
     })
-    then(playerArg().requires { it.isAdmin }.run { openBackpack(player(), target()) })
+    then(playerArg().requires(Commands.hasPermission(AdminCheck)).run { openBackpack(player(), target()) })
 }
 
 private fun openBackpack(player: ServerPlayer, owner: ServerPlayer) {
@@ -161,10 +163,10 @@ private fun openBackpack(player: ServerPlayer, owner: ServerPlayer) {
 private val MinecraftServer.positions get() = dataStorage.computeIfAbsent(Positions.TYPE)
 private fun GlobalPos.text() = pos.let { "${it.x} ${it.y} ${it.z} (${dimension.identifier().path})" }
 
-private fun positionArg() = text("name").suggests { ctx, builder ->
-    val positions = ctx.source.server.positions.all
-    SharedSuggestionProvider.suggest(positions.keys, builder, { it }, { Component.literal(positions.getValue(it).text()) })
-}
+private fun positionArg() = text("name").suggests(SuggestionProviders.serverOnly { server, _, builder ->
+    val positions = server.positions.all
+    SuggestionContext.suggest(positions.keys, builder, { it }, { Component.literal(positions.getValue(it).text()) })
+})
 
 private fun positionCommand(name: String) = literal(name) {
     then(literal("get") {

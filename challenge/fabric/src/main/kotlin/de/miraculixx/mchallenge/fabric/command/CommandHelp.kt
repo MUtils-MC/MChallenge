@@ -9,10 +9,12 @@ import de.miraculixx.mchallenge.fabric.utils.send
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mcommons.text.*
 import de.miraculixx.mutils.fabric.network.CoreNetwork
+import de.miraculixx.mutils.fabric.root
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.event.HoverEvent
 import net.kyori.adventure.text.format.NamedTextColor
+import net.minecraft.commands.ParseContext
 
 enum class HelpGroup(val icon: String) {
     CHALLENGE("minecraft:command_block"), TEAM("minecraft:white_banner"), UTILITY("minecraft:chest"), MODS("minecraft:target")
@@ -89,10 +91,11 @@ object CommandHelp {
     internal fun show(source: Source) {
         val player = source.player
         if (player != null && CoreNetwork.hasMod(player)) return CoreNetwork.send(player, ChallengeChannels.HELP, source.isAdmin)
-        val root = source.server.commands.dispatcher.root
+        val root = source.server.commands.parseBox().root
+        val context = ParseContext.of(source)
         val locale = source.locale
         source.send("fabric.help.chat")
-        entries.filter { (!it.admin || source.isAdmin) && it.availableIn(root, source) }.forEach { entry ->
+        entries.filter { (!it.admin || source.isAdmin) && it.availableIn(root, context) }.forEach { entry ->
             val short = locale.msg("fabric.help.cmd.${entry.key}.n")
             val hover = if (entry.details) locale.msgList("fabric.help.cmd.${entry.key}.l", inline = "").fold(short) { all, line -> all + Component.newline() + line }
             else short

@@ -1,16 +1,19 @@
 package de.miraculixx.mtimer.fabric
 
-import com.mojang.brigadier.arguments.BoolArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
+import com.mojang.brigadier.builder.RequiredArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import de.miraculixx.mtimer.data.TimerDisplaySlot
 import de.miraculixx.mtimer.data.TimerFormat
+import de.miraculixx.mutils.fabric.AdminCheck
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.arguments.BooleanArgument
+import net.minecraft.commands.arguments.StringArgument
+import net.minecraft.commands.suggestions.SuggestionContext
+import net.minecraft.commands.suggestions.SuggestionProviders
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -53,10 +56,12 @@ fun parseTime(input: String): Duration? {
 
 private fun literal(name: String, setup: LiteralArgumentBuilder<Source>.() -> Unit): LiteralArgumentBuilder<Source> = Commands.literal(name).apply(setup)
 
-private fun word(name: String, suggest: (Ctx) -> Iterable<String>) = Commands.argument(name, StringArgumentType.word())
-    .suggests { ctx, builder -> SharedSuggestionProvider.suggest(suggest(ctx), builder) }
+private fun word(name: String, suggest: (CommandContext<*>) -> Iterable<String>) = Commands.argument(name, StringArgument.word()).suggests(suggest)
 
-private fun Ctx.arg(name: String): String = StringArgumentType.getString(this, name)
+private fun <T> RequiredArgumentBuilder<Source, T>.suggests(suggest: (CommandContext<*>) -> Iterable<String>) =
+    suggests(SuggestionProviders.serverOnly { _, ctx, builder -> SuggestionContext.suggest(suggest(ctx), builder) })
+
+private fun CommandContext<*>.arg(name: String): String = StringArgument.getString(this, name)
 
 private fun <T : ArgumentBuilder<Source, T>> T.run(personal: Boolean, action: Ctx.(TimerSession, FabricTimer) -> Unit): T = executes { ctx ->
     val session = TimerSession.of(ctx.source.server) ?: return@executes 0
@@ -67,7 +72,7 @@ private fun <T : ArgumentBuilder<Source, T>> T.run(personal: Boolean, action: Ct
 
 private fun timerCommand(name: String, personal: Boolean) = literal(name) {
     // The personal timer is for everyone, the global one only for admins
-    requires { if (personal) it.player != null else it.isAdmin }
+    if (!personal) requires(Commands.hasPermission(AdminCheck))
     run(personal) { _, _ ->
         val player = source.player
         if (player == null || !TimerNetwork.openMenu(player, personal)) source.send(if (personal) "fabric.help.personal" else "fabric.help.global")
@@ -90,9 +95,7 @@ private fun timerCommand(name: String, personal: Boolean) = literal(name) {
         })
         listOf("set", "add").forEach { mode ->
             then(literal(mode) {
-                then(Commands.argument("time", StringArgumentType.greedyString()).suggests { _, builder ->
-                    SharedSuggestionProvider.suggest(listOf("10m", "1h 30m", "1:30:00", "-5m"), builder)
-                }.run(personal) { session, timer ->
+                then(Commands.argument("time", StringArgument.greedyString()).suggests { listOf("10m", "1h 30m", "1:30:00", "-5m") }.run(personal) { session, timer ->
                     val time = parseTime(arg("time")) ?: return@run source.send("fabric.badTime")
                     session.change(timer) { this.time = if (mode == "add") this.time + time else time }
                     source.send("fabric.time", timer.simple())
@@ -102,8 +105,8 @@ private fun timerCommand(name: String, personal: Boolean) = literal(name) {
         }
     })
     then(literal("visible") {
-        then(Commands.argument("visible", BoolArgumentType.bool()).run(personal) { session, timer ->
-            session.change(timer) { visible = BoolArgumentType.getBool(this@run, "visible") }
+        then(Commands.argument("visible", BooleanArgument.bool()).run(personal) { session, timer ->
+            session.change(timer) { visible = BooleanArgument.getBool(this@run, "visible") }
             source.send(if (timer.visible) "fabric.shown" else "fabric.hidden")
             TimerNetwork.update(session)
         })
@@ -121,9 +124,7 @@ private fun timerCommand(name: String, personal: Boolean) = literal(name) {
         })
     })
     then(literal("design") {
-        then(Commands.argument("design", StringArgumentType.greedyString()).suggests { _, builder ->
-            SharedSuggestionProvider.suggest(TimerConfig.designs.values.map { it.name }, builder)
-        }.run(personal) { session, timer ->
+        then(Commands.argument("design", StringArgument.greedyString()).suggests { TimerConfig.designs.values.map { it.name } }.run(personal) { session, timer ->
             val input = arg("design")
             val id = TimerConfig.designs.entries.firstOrNull { it.key.toString() == input || it.value.name.equals(input, true) }?.key
                 ?: return@run source.send("fabric.noDesign", input)
@@ -145,9 +146,9 @@ private fun timerCommand(name: String, personal: Boolean) = literal(name) {
         }))
     })
     then(literal("goal") {
-        then(word("goal") { TimerNetwork.goalKeys }.then(Commands.argument("value", BoolArgumentType.bool()).run(false) { session, _ ->
+        then(word("goal") { TimerNetwork.goalKeys }.then(Commands.argument("value", BooleanArgument.bool()).run(false) { session, _ ->
             val key = arg("goal")
-            val value = BoolArgumentType.getBool(this, "value")
+            val value = BooleanArgument.getBool(this, "value")
             TimerConfig.changeGoals { TimerNetwork.setGoal(this, key, value) ?: return@run source.send("command.noCommand") }
             source.send("fabric.changed", key, value.toString())
             TimerNetwork.update(session)

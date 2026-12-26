@@ -1,5 +1,6 @@
 package de.miraculixx.mutils.fabric.mixin;
 
+import de.miraculixx.mutils.fabric.AdminCheck;
 import de.miraculixx.mutils.fabric.event.MixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -9,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -19,6 +21,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
+    @ModifyReturnValue(method = "permissions", at = @At("RETURN"))
+    private PermissionSet mutils$host(PermissionSet permissions) {
+        var self = (ServerPlayer) (Object) this;
+        return self.level().getServer().isSingleplayerOwner(self.nameAndId()) ? AdminCheck.withHost(permissions) : permissions;
+    }
+
     @ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
     private boolean mutils$hide(boolean visible) {
         return visible && !MixinHooks.isHidden((ServerPlayer) (Object) this);

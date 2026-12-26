@@ -12,7 +12,8 @@ import java.util.concurrent.CompletableFuture;
 
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin {
-    @ModifyReturnValue(method = "buildTerrain", at = @At("RETURN"))
+    @ModifyReturnValue(method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;)Ljava/util/concurrent/CompletableFuture;",
+        at = @At("RETURN"))
     private CompletableFuture<ChunkAccess> mutils$terrain(CompletableFuture<ChunkAccess> future) {
         var shaper = TempWorlds.shaper((ChunkGenerator) (Object) this);
         if (shaper == null) return future;

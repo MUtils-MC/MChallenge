@@ -1,10 +1,10 @@
 package de.miraculixx.mtimer.fabric
 
 import de.miraculixx.mcommons.serializer.miniMessage
+import de.miraculixx.mutils.fabric.AdminCheck
 import net.kyori.adventure.platform.modcommon.MinecraftAudiences
 import net.kyori.adventure.text.Component
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.commands.Commands
 import net.minecraft.core.RegistryAccess
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
@@ -64,5 +64,5 @@ fun MinecraftServer.broadcast(key: String, vararg input: String) {
 }
 
 /** Operators and the host of a singleplayer world, even without cheats */
-val CommandSourceStack.isAdmin get() = Commands.LEVEL_GAMEMASTERS.check(permissions()) || player?.let { server.isSingleplayerOwner(it.nameAndId()) } == true
+val CommandSourceStack.isAdmin get() = AdminCheck.check(permissions())
 val ServerPlayer.isAdmin get() = createCommandSourceStack().isAdmin

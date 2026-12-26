@@ -1,6 +1,5 @@
 package de.miraculixx.mchallenge.fabric.mods.multiplayer
 
-import com.mojang.brigadier.arguments.IntegerArgumentType
 import de.miraculixx.mchallenge.fabric.challenge.ChallengeContext
 import de.miraculixx.mchallenge.fabric.challenge.FabricChallenge
 import de.miraculixx.mchallenge.fabric.challenge.playing
@@ -13,6 +12,7 @@ import de.miraculixx.mchallenge.fabric.utils.*
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mcommons.text.*
+import de.miraculixx.mutils.fabric.AdminCheck
 import de.miraculixx.mutils.fabric.event.*
 import de.miraculixx.mutils.fabric.network.CoreNetwork
 import kotlinx.serialization.builtins.nullable
@@ -24,6 +24,7 @@ import net.kyori.adventure.text.format.TextColor
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.BuiltInRegistries
@@ -268,10 +269,10 @@ class RivalsCollect(ctx: ChallengeContext) : FabricChallenge(ctx) {
             fun instance(session: de.miraculixx.mchallenge.fabric.challenge.ChallengeSession) = session.instance(Challenges.RIVALS_COLLECT) as? RivalsCollect
             dispatcher.register(literal("rivalscollect") {
                 then(literal("joker", true) {
-                    then(Commands.argument("amount", IntegerArgumentType.integer(1, 64)).run { session ->
-                        instance(session)?.give(player(), IntegerArgumentType.getInteger(this, "amount")) ?: notRunning()
+                    then(Commands.argument("amount", IntegerArgument.integer(1, 64)).run { session ->
+                        instance(session)?.give(player(), IntegerArgument.getInteger(this, "amount")) ?: notRunning()
                     }.then(Commands.argument("players", EntityArgument.players()).run { session ->
-                        val amount = IntegerArgumentType.getInteger(this, "amount")
+                        val amount = IntegerArgument.getInteger(this, "amount")
                         val targets = EntityArgument.getPlayers(this, "players")
                         val challenge = instance(session) ?: return@run notRunning()
                         targets.forEach { challenge.give(it, amount) }
@@ -280,7 +281,7 @@ class RivalsCollect(ctx: ChallengeContext) : FabricChallenge(ctx) {
                 })
                 then(literal("score") {
                     run { session -> instance(session)?.sendScore(source, player().uuid) ?: notRunning() }
-                    then(Commands.argument("player", EntityArgument.player()).requires { it.isAdmin }.run { session ->
+                    then(Commands.argument("player", EntityArgument.player()).requires(Commands.hasPermission(AdminCheck)).run { session ->
                         instance(session)?.sendScore(source, EntityArgument.getPlayer(this, "player").uuid) ?: notRunning()
                     })
                 })

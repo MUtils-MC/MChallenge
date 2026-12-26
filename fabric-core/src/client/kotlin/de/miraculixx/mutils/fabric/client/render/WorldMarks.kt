@@ -9,8 +9,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.renderer.rendertype.RenderTypes
-import net.minecraft.client.renderer.texture.DynamicTexture
+import net.minecraft.client.renderer.texture.ExternalTextureProvider
 import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.client.renderer.texture.TextureResources
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.resources.Identifier
@@ -57,6 +58,7 @@ object WorldMarks {
     private val white = Identifier.fromNamespaceAndPath("mutils", "dynamic/white")
     private val sources = LinkedHashMap<String, List<Mark>>()
     private val textures = HashMap<Pair<Identifier, Int>, Identifier?>()
+    private val uploaded = ArrayList<TextureResources>()
     private var pieces: Map<Identifier, List<Piece>> = emptyMap()
     private var boxes: List<Box> = emptyList()
     private var faces: Map<Identifier, List<Face>> = emptyMap()
@@ -86,6 +88,9 @@ object WorldMarks {
         val manager = Minecraft.getInstance().textureManager
         textures.values.filterNotNull().forEach { manager.release(it) }
         textures.clear()
+        // The manager never closes external textures
+        uploaded.forEach { it.close() }
+        uploaded.clear()
     }
 
     private fun extract(level: ClientLevel, camera: Vec3) {
@@ -243,7 +248,7 @@ object WorldMarks {
             val image = Minecraft.getInstance().resourceManager.getResource(brush).orElseThrow().open().use { NativeImage.read(it) }
             brushWidth[brush] = image.width
             val id = Identifier.fromNamespaceAndPath("mutils", "dynamic/ring/${brush.namespace}/${brush.path.substringAfterLast('/').substringBefore('.')}_$radius")
-            Minecraft.getInstance().textureManager.register(id, DynamicTexture({ id.toString() }, rasterize(image, radius)))
+            upload(id, rasterize(image, radius))
             image.close()
             id
         } catch (e: Exception) {
@@ -271,10 +276,16 @@ object WorldMarks {
         return image
     }
 
+    private fun upload(id: Identifier, image: NativeImage) {
+        val texture = image.use { TextureResources.from2dImage({ id.toString() }, it) }
+        uploaded += texture
+        Minecraft.getInstance().textureManager.registerProvider(id, ExternalTextureProvider(texture))
+    }
+
     private fun whiteTexture() {
         if (textures.containsKey(white to 0)) return
         val image = NativeImage(1, 1, true).apply { setPixel(0, 0, -1) }
-        Minecraft.getInstance().textureManager.register(white, DynamicTexture({ white.toString() }, image))
+        upload(white, image)
         textures[white to 0] = white
     }
 }

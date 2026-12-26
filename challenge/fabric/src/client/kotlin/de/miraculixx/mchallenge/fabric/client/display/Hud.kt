@@ -2,7 +2,7 @@ package de.miraculixx.mchallenge.fabric.client.display
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.resources.Identifier
 import net.minecraft.util.Util
 
@@ -29,7 +29,7 @@ fun stepped(since: Long, duration: Long) = ((now() - since) / FRAME * FRAME / du
 fun argb(color: Int, alpha: Float = 1f) = ((alpha * 255).toInt().coerceIn(0, 255) shl 24) or color
 
 fun GuiGraphicsExtractor.sprite(path: String, x: Int, y: Int, width: Int, height: Int, color: Int = -1) =
-    blitSprite(RenderPipelines.GUI_TEXTURED, hudId(path), x, y, width, height, color)
+    blitSprite(GuiPipeline.TEXTURED, hudId(path), x, y, width, height, color)
 
 /** The accessibility options of the game also count for our effects */
 val calmFlashes: Boolean get() = Minecraft.getInstance().options.hideLightningFlash().get()

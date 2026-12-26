@@ -18,7 +18,7 @@ import net.minecraft.world.level.gamerules.GameRules
 import net.minecraft.world.scores.DisplaySlot
 
 class UtilityTests {
-    private fun GameTestHelper.console(command: String) = level.server.commands.performPrefixedCommand(level.server.createCommandSourceStack(), command)
+    private fun GameTestHelper.console(command: String) = level.server.commands.performPrefixedCommand(level.server.createCommandSourceStack(level), command)
     private fun GameTestHelper.command(player: ServerPlayer, command: String, admin: Boolean = false) {
         val source = player.createCommandSourceStack()
         level.server.commands.performPrefixedCommand(if (admin) source.withPermission(LevelBasedPermissionSet.GAMEMASTER) else source, command)

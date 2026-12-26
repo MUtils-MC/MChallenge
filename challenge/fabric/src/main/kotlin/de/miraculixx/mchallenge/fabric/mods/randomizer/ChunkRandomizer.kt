@@ -117,7 +117,7 @@ class ChunkRandomizer(ctx: ChallengeContext) : FabricChallenge(ctx) {
             else -> {
                 val block = ItemPools.fullBlocks.random().defaultBlockState()
                 replace(level, chunk, block)
-                player.play(block.soundType.breakSound, 0.7f, 0.8f)
+                block.getSounds(level).breakSound.ifPresent { player.play(it, 0.7f, 0.8f) }
                 Action(ChunkEnterMode.BLOCK)
             }
         }

@@ -83,7 +83,7 @@ object MinuteBattleTests : ChallengeTestGroup(Challenges.MINUTE_BATTLE) {
         test.server.runCommand("challenge resume")
         val plings = AtomicInteger()
         // The title of the resume plays a lower one
-        val listener = SoundEventListener { sound, _, _ -> if (sound.identifier.path == "block.note_block.pling" && sound.pitch == 2f) plings.incrementAndGet() }
+        val listener = SoundEventListener { sound, _, _, _ -> if (sound.identifier.path == "block.note_block.pling" && sound.pitch == 2f) plings.incrementAndGet() }
         test.context.runOnClient<Exception> { it.soundManager.addListener(listener) }
         test.player { _ ->
             kill(mate, 4)

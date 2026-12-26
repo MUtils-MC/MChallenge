@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.TooltipDisplay
 
 internal fun filler() = ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY)).apply {
-    set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay(true, TooltipDisplay.DEFAULT.hiddenComponents()))
+    set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay(true, true, TooltipDisplay.DEFAULT.hiddenComponents()))
 }
 
 /** Shows slots of another container in a different order. Slots that are not in [slots] show [fixed] and can not be changed */
@@ -48,7 +48,7 @@ private class ViewMenu(id: Int, inventory: Inventory, view: ViewContainer, rows:
         for (i in 0 until rows * 9) if (view.isFixed(i)) slots[i] = FixedSlot(view, slots[i])
     }
 
-    private class FixedSlot(view: ViewContainer, old: Slot) : Slot(view, old.containerSlot, old.x, old.y) {
+    private class FixedSlot(view: ViewContainer, old: Slot) : Slot(view, old.containerSlot, old.x, old.y, old.section) {
         init {
             index = old.index
         }

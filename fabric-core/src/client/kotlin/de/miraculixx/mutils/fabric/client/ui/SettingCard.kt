@@ -18,7 +18,7 @@ class SettingCard(name: Component, private val icon: ItemStack, private val desc
     private var wrappedWidth = -1
     override val controls = listOf(control)
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val t = theme
         val controlWidth = CONTROL
         val slot = if (compact) 3 else 4
@@ -35,9 +35,9 @@ class SettingCard(name: Component, private val icon: ItemStack, private val desc
             wrapped.forEachIndexed { i, line -> Small.text(graphics, font, line, x + 27, y + 17 + i * Small.lineHeight, t.colors.desc, t.colors.cardShadow) }
         }
         control.setPosition(right - controlWidth - (if (compact) 2 else 5), y + (height - control.height) / 2)
-        control.extractRenderState(graphics, mouseX, mouseY, a)
+        control.extractRenderState(graphics)
         if (isHovered && !control.isHovered) {
-            graphics.themeTooltip(font, listOf(message) + description.split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }, mouseX, mouseY)
+            graphics.themeTooltip(font, listOf(message) + description.split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }, graphics.mouseX(), graphics.mouseY())
         }
     }
 

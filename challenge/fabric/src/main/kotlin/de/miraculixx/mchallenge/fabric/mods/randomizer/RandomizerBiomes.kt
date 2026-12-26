@@ -9,10 +9,10 @@ import de.miraculixx.mutils.fabric.world.TempWorlds
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
 import net.minecraft.world.level.biome.Biome
-import net.minecraft.world.level.biome.BiomeResolver
 import net.minecraft.world.level.biome.BiomeSource
 import net.minecraft.world.level.biome.Biomes
 import net.minecraft.world.level.biome.Climate
+import net.minecraft.world.level.biome.NoiseBiomeResolver
 import java.util.stream.Stream
 import kotlin.random.Random
 
@@ -43,8 +43,8 @@ class RandomizerBiomes(ctx: ChallengeContext) : FabricChallenge(ctx), WorldRule 
         override fun createResolverForChunk(sampler: Climate.Sampler, x: Int, y: Int, z: Int, sizeX: Int, sizeY: Int, sizeZ: Int) =
             wrap(inner.createResolverForChunk(sampler, x, y, z, sizeX, sizeY, sizeZ))
 
-        private fun wrap(resolver: BiomeResolver) = BiomeResolver { x, y, z ->
-            if (!random) return@BiomeResolver resolver.getNoiseBiome(x, y, z).let { shuffled[it] ?: it }
+        private fun wrap(resolver: NoiseBiomeResolver) = NoiseBiomeResolver { x, y, z ->
+            if (!random) return@NoiseBiomeResolver resolver.getNoiseBiome(x, y, z).let { shuffled[it] ?: it }
             val hash = (x * 73856093) xor (y * 19349663) xor (z * 83492791) xor seed.toInt()
             pool[Math.floorMod(hash, pool.size)]
         }

@@ -26,9 +26,9 @@ class MenuButton(
 ) : Button(0, 0, width, 20, message, { press() }, { it.get() }) {
     var selected: () -> Boolean = { false }
 
-    override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractContents(graphics: GuiGraphicsExtractor) {
         val t = theme
-        graphics.sprite(if (!active) t.buttonOff else if (selected() || isHoveredOrFocused) t.buttonHover else t.button, x, y, width, height)
+        graphics.sprite(if (!active) t.buttonOff else if (selected() || isHighlighted) t.buttonHover else t.button, x, y, width, height)
         val color = if (!active) t.colors.textOff else if (selected()) t.colors.selected else color()
         val icon = icon
         val iconWidth = icon?.let { it.width + 3 } ?: 0
@@ -49,9 +49,9 @@ class MenuRadio(message: Component, private val selected: () -> Boolean, private
     AbstractButton(0, 0, 14 + font.width(message), 11, message) {
     override fun onPress(input: InputWithModifiers) = pick()
 
-    override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractContents(graphics: GuiGraphicsExtractor) {
         val t = theme
-        graphics.sprite(if (selected()) t.radioOn else if (isHoveredOrFocused) t.radioHover else t.radio, x, y)
+        graphics.sprite(if (selected()) t.radioOn else if (isHighlighted) t.radioHover else t.radio, x, y)
         graphics.text(font, message, x + 13, y + 1, t.colors.label, t.colors.labelShadow)
     }
 
@@ -65,11 +65,11 @@ class SearchField(font: Font, x: Int, y: Int, width: Int, hint: Component) : Edi
         setHint(hint)
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val t = theme
         graphics.sprite(if (isFocused) t.fieldFocus else t.field, x - 19, y - 6, width + 23, 20)
         graphics.sprite(t.icons.search, x - 15, y - 2)
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a)
+        super.extractWidgetRenderState(graphics)
     }
 
     override fun isMouseOver(mouseX: Double, mouseY: Double) = visible && mouseX >= x - 19 && mouseX < x + width + 4 && mouseY >= y - 6 && mouseY < y + 14
@@ -96,7 +96,7 @@ class MenuSlider(
         updateMessage()
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val t = theme
         graphics.sprite(if (isActive && isFocused && !canChangeValue) t.sliderFocus else t.slider, x, y, width, height)
         val handle = if (isActive && (isHovered || canChangeValue)) t.handleHover else t.handle
@@ -130,10 +130,10 @@ class MenuField(
     override fun setPosition(x: Int, y: Int) = super.setPosition(x + 4, y + 6)
     override fun getHeight() = 20
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val t = theme
         graphics.sprite(if (isFocused) t.fieldFocus else t.field, x - 4, y - 6, width + 8, 20)
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, a)
+        super.extractWidgetRenderState(graphics)
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
@@ -233,11 +233,11 @@ class MenuRangeSlider(
 
     override fun playDownSound(soundManager: SoundManager) {}
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val t = theme
         val l = pos(low)
         val h = pos(high)
-        val hover = part ?: if (isHovered) partAt(mouseX.toDouble()) else null
+        val hover = part ?: if (isHovered) partAt(graphics.mouseX().toDouble()) else null
         graphics.sprite(t.slider, x, y, width, height)
         graphics.sprite(t.button, l, y, maxOf(h + HANDLE - l, HANDLE), height)
         graphics.sprite(if (hover == Part.LOW || hover == Part.BOTH) t.handleHover else t.handle, l, y, HANDLE, height)

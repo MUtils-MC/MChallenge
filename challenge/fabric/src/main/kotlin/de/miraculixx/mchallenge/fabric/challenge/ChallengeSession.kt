@@ -180,7 +180,7 @@ class ChallengeSession private constructor(val scope: ServerScope) {
     private fun followTimer() = scope.events.listen<TimerStatusEvent> { event ->
         when {
             event.running && status == ChallengeStatus.PAUSED -> if (resume()) server.broadcast("command.challenge.continue", "Timer")
-            event.running && status == ChallengeStatus.STOPPED -> startChallenges(server.createCommandSourceStack(), this)
+            event.running && status == ChallengeStatus.STOPPED -> startChallenges(server.createCommandSourceStack(server.overworld()), this)
             !event.running && status == ChallengeStatus.RUNNING -> if (pause()) server.broadcast("command.challenge.pause", "Timer")
         }
     }

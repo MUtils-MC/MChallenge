@@ -21,7 +21,6 @@ import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.ConfirmLinkScreen
 import net.minecraft.client.gui.screens.ConfirmScreen
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.network.chat.CommonComponents
@@ -29,7 +28,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import java.net.URI
 
-class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
+class ChallengeScreen : MenuScreen(tr("fabric.menu.title")), MenuView {
     private val memory get() = ClientMenu.memory
     private var grid: CardGrid? = null
     private var search: SearchField? = null
@@ -41,7 +40,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
         val left = MARGIN + 7
         val top = MARGIN + 7
         val right = width - MARGIN - 7
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.sprite(t.panel, MARGIN, MARGIN, width - 2 * MARGIN, height - 2 * MARGIN)
             graphics.text(font, title, left + 1, top + 6, t.colors.label, t.colors.labelShadow)
             if (state.devPremium) Small.text(graphics, font, "DEV premium", left + 1, top + 16, t.colors.premium, t.colors.labelShadow)
@@ -98,7 +97,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
         }
         // Tags stand at the bottom. Clicking the selected one again shows all challenges
         val tagsTop = height - MARGIN - 7 - FILTERS.size * 12 - 12
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.text(font, tr("fabric.menu.tags"), left + 1, tagsTop, t.colors.label, t.colors.labelShadow)
         })
         FILTERS.forEachIndexed { i, tag ->
@@ -200,7 +199,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
 
         private fun overStar(mouseX: Double, mouseY: Double) = mouseX >= right - 14 && mouseX < right - 1 && mouseY >= y + 3 && mouseY < y + 17
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             val state = ClientMenu.get(challenge) ?: return
             val locked = locked(challenge)
@@ -229,7 +228,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
                     graphics.sprite(t.check, x + slot + 11, y + slot + 11)
                 }
                 if (locked) graphics.smallLock(x, y, width, height)
-                if (isHovered) tooltip(graphics, tooltipLines(state.active, locked), mouseX, mouseY)
+                if (isHovered) tooltip(graphics, tooltipLines(state.active, locked), graphics.mouseX(), graphics.mouseY())
                 return
             }
             graphics.text(font, cut(font, message.string, nameRight - nameX), nameX, nameY, t.colors.name, t.colors.cardShadow)
@@ -252,7 +251,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
                 graphics.sprite(t.check, x + 15, y + 15)
             }
             if (locked) graphics.chains(x, y, width, height)
-            if (isHovered) tooltip(graphics, tooltipLines(state.active, locked), mouseX, mouseY)
+            if (isHovered) tooltip(graphics, tooltipLines(state.active, locked), graphics.mouseX(), graphics.mouseY())
         }
 
         private fun tooltipLines(active: Boolean, locked: Boolean): List<Component> {
@@ -262,7 +261,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
                 lines += hint(if (active) "fabric.menu.hintToggle" else "fabric.menu.hintShop")
                 return lines
             }
-            lines += font.splitter.splitLines(description, 200, Style.EMPTY).map { Component.literal(it.string).withStyle(ChatFormatting.GRAY) }
+            lines += font.splitter.splitLines(description, 200, Style.EMPTY).map { Component.literal(it.getString(Int.MAX_VALUE)).withStyle(ChatFormatting.GRAY) }
             // Compact cards only show the tags as dots, so the tooltip names them
             if (compact && tags.isNotEmpty()) lines += tags.map { (tag, text) -> Component.literal(text).withColor(theme.colors.tags[tag.name] ?: -1) }
                 .reduce { all, tag -> all.append(Component.literal(", ").withStyle(ChatFormatting.GRAY)).append(tag) }
@@ -300,7 +299,7 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
 
         private fun at(mouseX: Double) = ((mouseX - x) / 18).toInt()
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             val (shown, rest) = slots()
             shown.forEachIndexed { i, challenge ->
@@ -314,13 +313,13 @@ class ChallengeScreen : Screen(tr("fabric.menu.title")), MenuView {
                 graphics.text(font, text, left + 17 - font.width(text), y + 9, t.colors.text, true)
             }
             if (!isHovered) return
-            val index = at(mouseX.toDouble())
+            val index = at(graphics.mouseX().toDouble())
             val challenge = shown.getOrNull(index)
             if (challenge != null) {
                 graphics.fill(x + index * 18 + 1, y + 1, x + index * 18 + 17, y + 17, 0x80FFFFFF.toInt())
-                tooltip(graphics, listOf(name(challenge), hint("fabric.menu.hintJump")), mouseX, mouseY)
+                tooltip(graphics, listOf(name(challenge), hint("fabric.menu.hintJump")), graphics.mouseX(), graphics.mouseY())
             } else if (rest > 0 && index == shown.size) {
-                tooltip(graphics, active().drop(shown.size).map { name(it) }, mouseX, mouseY)
+                tooltip(graphics, active().drop(shown.size).map { name(it) }, graphics.mouseX(), graphics.mouseY())
             }
         }
 

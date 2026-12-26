@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.particles.DustParticleOptions
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.CommonColors
 import net.minecraft.world.item.DyeColor
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
@@ -34,7 +35,7 @@ class Tron(ctx: ChallengeContext) : FabricChallenge(ctx) {
                 last.remove(player.uuid)
                 return@listen ctx.kill(player, "tron")
             }
-            if (previous != null && previous.first == level) trails.set(level, previous.second, color(player).textureDiffuseColor or OPAQUE)
+            if (previous != null && previous.first == level) trails.set(level, previous.second, CommonColors.TEXTURE_TINT_COLORS.pick(color(player)))
             last[player.uuid] = level to below.immutable()
         }
         ctx.listen<PlayerRespawnEvent>(whilePaused = true) { last.remove(it.player.uuid) }
@@ -54,11 +55,7 @@ class Tron(ctx: ChallengeContext) : FabricChallenge(ctx) {
     }
 
     private fun look(color: Int): BlockState {
-        val dye = DyeColor.entries.firstOrNull { (it.textureDiffuseColor or OPAQUE) == color } ?: DyeColor.WHITE
+        val dye = DyeColor.entries.firstOrNull { CommonColors.TEXTURE_TINT_COLORS.pick(it) == color } ?: DyeColor.WHITE
         return Blocks.CONCRETE.pick(dye).defaultBlockState()
-    }
-
-    private companion object {
-        const val OPAQUE = 0xFF shl 24
     }
 }

@@ -1,7 +1,5 @@
 package de.miraculixx.mchallenge.fabric.command
 
-import com.mojang.brigadier.arguments.BoolArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
@@ -16,17 +14,22 @@ import de.miraculixx.mchallenge.modules.challenges.*
 import de.miraculixx.mchallenge.utils.config.ConfigManager
 import de.miraculixx.mcommons.serializer.miniMessage
 import de.miraculixx.mcommons.text.*
+import de.miraculixx.mutils.fabric.AdminCheck
 import de.miraculixx.mutils.fabric.network.CoreNetwork
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.kyori.adventure.text.format.NamedTextColor
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.arguments.BooleanArgument
+import net.minecraft.commands.arguments.StringArgument
+import net.minecraft.commands.suggestions.SuggestionContext
+import net.minecraft.commands.suggestions.SuggestionProviders
 import net.minecraft.server.level.ServerPlayer
 import java.util.*
 
 typealias Source = CommandSourceStack
 typealias Ctx = CommandContext<CommandSourceStack>
+typealias SuggestCtx = CommandContext<out SuggestionContext>
 
 internal fun registerCommands() = CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
     listOf("challenge", "ch").forEach { dispatcher.register(challengeCommand(it)) }
@@ -34,13 +37,13 @@ internal fun registerCommands() = CommandRegistrationCallback.EVENT.register { d
 
 internal fun literal(name: String, admin: Boolean = false, setup: LiteralArgumentBuilder<Source>.() -> Unit): LiteralArgumentBuilder<Source> =
     Commands.literal(name).apply {
-        if (admin) requires { it.isAdmin }
+        if (admin) requires(Commands.hasPermission(AdminCheck))
         setup()
     }
 
-internal fun text(name: String, greedy: Boolean = false, suggest: ((Ctx) -> Iterable<String>)? = null) =
-    Commands.argument(name, if (greedy) StringArgumentType.greedyString() else StringArgumentType.word()).apply {
-        suggest?.let { suggests { ctx, builder -> SharedSuggestionProvider.suggest(it(ctx), builder) } }
+internal fun text(name: String, greedy: Boolean = false, suggest: ((SuggestCtx) -> Iterable<String>)? = null) =
+    Commands.argument(name, if (greedy) StringArgument.greedyString() else StringArgument.word()).apply {
+        suggest?.let { suggests(SuggestionProviders.serverOnly { _, ctx, builder -> SuggestionContext.suggest(it(ctx), builder) }) }
     }
 
 internal fun <T : ArgumentBuilder<Source, T>> T.run(action: Ctx.(ChallengeSession) -> Unit): T = executes { ctx ->
@@ -48,7 +51,7 @@ internal fun <T : ArgumentBuilder<Source, T>> T.run(action: Ctx.(ChallengeSessio
     1
 }
 
-internal fun Ctx.arg(name: String): String = StringArgumentType.getString(this, name)
+internal fun CommandContext<*>.arg(name: String): String = StringArgument.getString(this, name)
 internal fun Ctx.player(): ServerPlayer = source.playerOrException
 
 internal fun startChallenges(source: Source, session: ChallengeSession) {
@@ -125,16 +128,16 @@ private fun challengeCommand(name: String) = literal(name) {
     })
     then(literal("settings", true) {
         then(literal("debug") {
-            then(Commands.argument("active", BoolArgumentType.bool()).run {
-                val active = BoolArgumentType.getBool(this, "active")
+            then(Commands.argument("active", BooleanArgument.bool()).run {
+                val active = BooleanArgument.getBool(this, "active")
                 MUtilsBridge.debug = active
                 ConfigManager.settings.debug = active
                 source.send("command.debug", active.toString())
             })
         })
         then(literal("vanillaSpectators") {
-            then(Commands.argument("active", BoolArgumentType.bool()).run {
-                val active = BoolArgumentType.getBool(this, "active")
+            then(Commands.argument("active", BooleanArgument.bool()).run {
+                val active = BooleanArgument.getBool(this, "active")
                 ConfigManager.settings.vanillaSpectators = active
                 source.send("command.updateRule", "vanillaSpectators", active.toString())
             })
@@ -155,7 +158,7 @@ private fun challengeCommand(name: String) = literal(name) {
 
 private fun challenge() = text("challenge") { FabricChallenges.available.map { it.name } }
 
-private fun Ctx.values() = ChallengeSession.of(source.server)?.let { s -> FabricChallenges.find(arg("challenge"))?.let { s.data(it).settings.flatten() } } ?: emptyMap()
+private fun SuggestCtx.values() = source.server()?.let { ChallengeSession.of(it) }?.let { s -> FabricChallenges.find(arg("challenge"))?.let { s.data(it).settings.flatten() } } ?: emptyMap()
 
 private fun Ctx.findChallenge() = FabricChallenges.find(arg("challenge")) ?: run {
     source.send("fabric.command.unknown", arg("challenge"))

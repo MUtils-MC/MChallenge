@@ -14,7 +14,7 @@ class MenuTexts(
 )
 
 /** Settings of the menus of all MUtils mods, only for this client. Same layout as the settings of a challenge */
-class MenuSettingsScreen(private val parent: Screen, private val texts: MenuTexts) : Screen(texts.title) {
+class MenuSettingsScreen(private val parent: Screen, private val texts: MenuTexts) : MenuScreen(texts.title) {
     private val collapsed = mutableSetOf<String>()
 
     override fun init() {
@@ -22,7 +22,7 @@ class MenuSettingsScreen(private val parent: Screen, private val texts: MenuText
         val left = MARGIN + 7
         val top = MARGIN + 7
         val right = width - MARGIN - 7
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.sprite(t.panel, MARGIN, MARGIN, width - 2 * MARGIN, height - 2 * MARGIN)
             graphics.sprite(t.slot, left + 24, top + 1)
             graphics.sprite(t.icons.gear, left + 28, top + 5, color = t.colors.text)

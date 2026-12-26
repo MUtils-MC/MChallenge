@@ -57,7 +57,7 @@ class TimerPlate {
         lastSecond = second
         if (second <= 0) return
         flash()
-        if (sound) Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT.value(), 1f + 0.08f * (CRITICAL - second), 0.4f))
+        if (sound) Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, 1f + 0.08f * (CRITICAL - second), 0.4f))
     }
 
     fun state(running: Boolean, countUp: Boolean, time: Long) = when {
@@ -117,13 +117,13 @@ object TimerHud {
         }
         ClientTickEvents.END_CLIENT_TICK.register { tick(it) }
         // Before the hotbar, so it slides out behind it
-        HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, uiId("mtimer_timer")) { graphics, _ -> render(graphics) }
+        HudElementRegistry.attachElementBefore(VanillaHudElements.HOTBAR, uiId("mtimer_timer")) { graphics -> render(graphics) }
         HudElementRegistry.replaceElement(VanillaHudElements.OVERLAY_MESSAGE) { message ->
-            HudElement { graphics, delta ->
+            HudElement { graphics ->
                 val lift = lift()
                 graphics.pose().pushMatrix()
                 graphics.pose().translate(0f, -lift.toFloat())
-                message.extractRenderState(graphics, delta)
+                message.extractRenderState(graphics)
                 graphics.pose().popMatrix()
             }
         }

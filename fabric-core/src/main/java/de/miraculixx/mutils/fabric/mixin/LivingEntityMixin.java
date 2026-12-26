@@ -55,7 +55,7 @@ public abstract class LivingEntityMixin {
         original.set(changed);
     }
 
-    @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+    @ModifyVariable(method = {"heal", "healNaturally"}, at = @At("HEAD"), argsOnly = true)
     private float mutils$heal(float amount) {
         return MixinHooks.heal((LivingEntity) (Object) this, amount);
     }

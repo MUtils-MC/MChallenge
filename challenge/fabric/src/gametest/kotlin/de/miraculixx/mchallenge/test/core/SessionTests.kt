@@ -20,7 +20,7 @@ import java.io.File
 
 class SessionTests {
     private fun run(helper: GameTestHelper, command: String) =
-        helper.level.server.commands.performPrefixedCommand(helper.level.server.createCommandSourceStack(), command)
+        helper.level.server.commands.performPrefixedCommand(helper.level.server.createCommandSourceStack(helper.level), command)
 
     @GameTest
     fun urgency(helper: GameTestHelper) {

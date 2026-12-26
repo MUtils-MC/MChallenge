@@ -8,6 +8,7 @@ import de.miraculixx.mchallenge.fabric.network.MenuActionType
 import de.miraculixx.mchallenge.fabric.network.MenuState
 import de.miraculixx.mchallenge.modules.challenges.Challenges
 import de.miraculixx.mutils.fabric.client.ClientNetwork
+import de.miraculixx.mutils.fabric.root
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.minecraft.client.KeyMapping
@@ -67,7 +68,7 @@ object ClientMenu {
     /** Runs the command, so the server checks permissions and servers with the plugin open their menu too */
     private fun openMenu(mc: Minecraft) {
         val player = mc.player ?: return
-        if (player.connection.commands.root.getChild("challenge") != null) player.connection.sendCommand("challenge")
+        if (player.connection.commandSuggestions().root.getChild("challenge") != null) player.connection.sendCommand("challenge")
         else player.sendOverlayMessage(Component.translatable("mchallenge.menu.missing"))
     }
 

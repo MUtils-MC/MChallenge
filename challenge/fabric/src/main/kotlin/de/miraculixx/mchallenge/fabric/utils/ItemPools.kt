@@ -40,9 +40,12 @@ object ItemPools {
         }
     }
 
+    // The game also finds boats and minecarts here
+    private fun egg(type: EntityType<*>) = SpawnEggItem.byId(type).filter { it.value() is SpawnEggItem }
+
     /** Living mobs with a spawn egg, without the player */
     val mobs: List<EntityType<*>> by lazy {
-        BuiltInRegistries.ENTITY_TYPE.filter { type -> SpawnEggItem.byId(type).isPresent && type != EntityTypes.PLAYER && type.isEnabled(FeatureFlags.DEFAULT_FLAGS) }
+        BuiltInRegistries.ENTITY_TYPE.filter { type -> egg(type).isPresent && type != EntityTypes.PLAYER && type.isEnabled(FeatureFlags.DEFAULT_FLAGS) }
     }
 
     /** [mobs] that may appear at random, without the ender dragon */
@@ -59,5 +62,5 @@ object ItemPools {
     }
 
     fun id(item: Item) = BuiltInRegistries.ITEM.getKey(item).toString()
-    fun eggOf(type: EntityType<*>): String? = SpawnEggItem.byId(type).map { id(it.value()) }.orElse(null)
+    fun eggOf(type: EntityType<*>): String? = egg(type).map { id(it.value()) }.orElse(null)
 }

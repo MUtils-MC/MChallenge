@@ -575,10 +575,10 @@ class EventTests {
     fun blockDrops(helper: GameTestHelper) {
         val pos = helper.absolutePos(BlockPos(2, 1, 2))
         val state = Blocks.OAK_LOG.defaultBlockState()
-        val events = helper.recording<BlockDropsEvent> { check(Block.getDrops(state, helper.level, pos, null).isNotEmpty(), "normal drops") }
+        val events = helper.recording<BlockDropsEvent> { check(Block.getDrops(state, helper.level, pos, null, null, ItemStack.EMPTY).isNotEmpty(), "normal drops") }
         checkEquals(pos, events.single().pos, "position")
         val listener = ServerScope.of(helper.level.server)!!.events.listen<BlockDropsEvent> { it.items.clear() }
-        val drops = Block.getDrops(state, helper.level, pos, null)
+        val drops = Block.getDrops(state, helper.level, pos, null, null, ItemStack.EMPTY)
         listener.unregister()
         checkEquals(emptyList(), drops, "cleared drops")
         helper.succeed()

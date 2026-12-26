@@ -14,7 +14,6 @@ import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.ConfirmScreen
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.network.chat.CommonComponents
@@ -30,7 +29,7 @@ internal fun toggle(on: Boolean, press: () -> Unit) =
 internal fun hint(key: String): Component = tr(key).copy().withStyle(ChatFormatting.DARK_GRAY)
 
 /** The timer menu, same look as the challenge menu. Admins switch between the global and their personal timer */
-class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
+class TimerScreen : MenuScreen(tr("fabric.menu.title")), TimerView {
     private val memory = TimerMenu.memory
     private var grid: CardGrid? = null
     private var timeField: MenuField? = null
@@ -47,7 +46,7 @@ class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
         val left = MenuSettingsScreen.MARGIN + 7
         val top = MenuSettingsScreen.MARGIN + 7
         val right = width - MenuSettingsScreen.MARGIN - 7
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.sprite(t.panel, MenuSettingsScreen.MARGIN, MenuSettingsScreen.MARGIN, width - 2 * MenuSettingsScreen.MARGIN, height - 2 * MenuSettingsScreen.MARGIN)
             graphics.text(font, title, left + 1, top + 6, t.colors.label, t.colors.labelShadow)
         })
@@ -61,7 +60,7 @@ class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
         val contentX = left + sideWidth + 6
         val contentTop = top + 26
         // MChallenge is installed, so starting and pausing one also does it for the other
-        if (state.challenges) addRenderableOnly(Renderable { graphics, _, _, _ ->
+        if (state.challenges) addRenderableOnly(Renderable { graphics ->
             val lines = Small.wrap(font, trPlain("fabric.menu.synced"), sideWidth - 2, 3)
             val bottom = height - MenuSettingsScreen.MARGIN - 7
             lines.forEachIndexed { i, line -> Small.text(graphics, font, line, left + 1, bottom - (lines.size - i) * Small.lineHeight, t.colors.desc, t.colors.labelShadow) }
@@ -85,7 +84,7 @@ class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
             .setPosition(contentX + startWidth + 3, top)
         // The timer as it looks right now, on its plate
         val previewX = contentX + startWidth + resetWidth + 6
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             val design = TimerMenu.design(info.design)?.design ?: TimerPresets.CLASSIC.design
             val part = (if (info.running) design.running else design.idle) ?: return@Renderable
             val time = TimerMenu.time(info)
@@ -208,7 +207,7 @@ class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
         private var animator = 0f
         private var last = 0L
 
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             graphics.sprite(if (isHovered) t.cardHover else t.card, x, y, width, height)
             val part = entry.design.running ?: return
@@ -230,7 +229,7 @@ class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
                 Small.text(graphics, font, cut(font, owner, nameWidth), nameX, middle + 2, t.colors.desc, t.colors.cardShadow)
             }
             if (selected) graphics.sprite(t.cardOn, x - 1, y - 1, width + 2, height + 2)
-            if (isHovered) graphics.themeTooltip(font, listOf(message, hint("fabric.menu.hintUse"), hint(if (entry.editable) "fabric.menu.hintEdit" else "fabric.menu.hintCopy")), mouseX, mouseY)
+            if (isHovered) graphics.themeTooltip(font, listOf(message, hint("fabric.menu.hintUse"), hint(if (entry.editable) "fabric.menu.hintEdit" else "fabric.menu.hintCopy")), graphics.mouseX(), graphics.mouseY())
         }
 
         override fun isValidClickButton(buttonInfo: MouseButtonInfo) =
@@ -244,12 +243,12 @@ class TimerScreen : Screen(tr("fabric.menu.title")), TimerView {
     }
 
     private inner class NewDesignCard : AbstractWidget(0, 0, SettingCard.width(), SettingCard.height(), tr("items.createDesign.n")) {
-        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             val t = theme
             graphics.sprite(if (isHovered) t.cardHover else t.card, x, y, width, height)
             val text = "+ " + message.string
             graphics.text(font, text, x + (width - font.width(text)) / 2, y + (height - 8) / 2, if (isHovered) t.colors.selected else t.colors.name, t.colors.cardShadow)
-            if (isHovered) graphics.themeTooltip(font, listOf(message) + trPlain("items.createDesign.l").split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }, mouseX, mouseY)
+            if (isHovered) graphics.themeTooltip(font, listOf(message) + trPlain("items.createDesign.l").split('\n').map { Component.literal(it).withStyle(ChatFormatting.GRAY) }, graphics.mouseX(), graphics.mouseY())
         }
 
         override fun onClick(event: MouseButtonEvent, doubleClick: Boolean) = edit(null)

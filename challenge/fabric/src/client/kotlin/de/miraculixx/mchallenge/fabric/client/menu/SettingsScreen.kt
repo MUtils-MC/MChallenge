@@ -12,7 +12,6 @@ import de.miraculixx.mchallenge.modules.challenges.setText
 import de.miraculixx.mutils.fabric.client.ui.*
 import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Renderable
-import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.CommonComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -20,7 +19,7 @@ import net.minecraft.world.item.Items
 import kotlin.math.roundToInt
 
 /** Settings of one challenge. Back returns to the list, Esc closes the menu and opens this screen again next time */
-class SettingsScreen(private val parent: ChallengeScreen, private val challenge: Challenges) : Screen(tr("items.ch.${challenge.name}.n")), MenuView {
+class SettingsScreen(private val parent: ChallengeScreen, private val challenge: Challenges) : MenuScreen(tr("items.ch.${challenge.name}.n")), MenuView {
     private val defaults = challenge.getDefaultSettings()
     private val settings = defaults.flatten()
     private var shown = emptyMap<String, String>()
@@ -41,7 +40,7 @@ class SettingsScreen(private val parent: ChallengeScreen, private val challenge:
         val top = margin + 7
         val right = width - margin - 7
         val icon = iconOf(challenge.icon)
-        addRenderableOnly(Renderable { graphics, _, _, _ ->
+        addRenderableOnly(Renderable { graphics ->
             graphics.sprite(t.panel, margin, margin, width - 2 * margin, height - 2 * margin)
             graphics.sprite(t.slot, left + 24, top + 1)
             graphics.item(icon, left + 25, top + 2)
